@@ -38,6 +38,8 @@ object ClaveRespaldoLlave {
     private const val ARCHIVO = "archivo_boveda"
     private const val ULTIMA = "ultima_subida"
     private const val SUBIDA_MTIME = "subida_mtime"
+    /** Cuando se subio la copia, en ISO UTC, tal como lo dijo el servidor. */
+    private const val HORA_SUBIDA = "subida_hora"
     private const val ETIQUETA = "AES/GCM/NoPadding"
     private const val TAMANO_IV = 12
 
@@ -106,6 +108,7 @@ object ClaveRespaldoLlave {
                 .putString(ARCHIVO, archivo)
                 .remove(ULTIMA)
                 .remove(SUBIDA_MTIME)
+                .remove(HORA_SUBIDA)
                 .apply()
             android.util.Log.i("ClaveRespaldoLlave", "llave envuelta y guardada")
             true
@@ -159,21 +162,38 @@ object ClaveRespaldoLlave {
         // También se borra la fecha de la última subida: si la llave cambia el
         // mismo día que ya subió, la app creería que la copia de hoy está hecha
         // y la nube se quedaría con la llave vieja hasta mañana.
-        prefs(context).edit().remove(ENVUELTA).remove(ARCHIVO).remove(ULTIMA).remove(SUBIDA_MTIME).apply()
+        prefs(context).edit().remove(ENVUELTA).remove(ARCHIVO).remove(ULTIMA)
+            .remove(SUBIDA_MTIME).remove(HORA_SUBIDA).apply()
     }
 
     /** El día de la última copia subida, como 2026-12-16. Vacío si no hay. */
     fun ultimaSubida(context: Context): String =
         prefs(context).getString(ULTIMA, "").orEmpty()
 
-    fun marcarSubida(context: Context, dia: String, archivoMtime: Long = 0L) {
+    /**
+     * Apunta lo que se acaba de subir: el día, cuándo cambió el archivo y la
+     * hora exacta que dio el servidor. La hora hace falta para saber si la
+     * copia del portal es posterior a la nuestra sin depender de que el reloj
+     * del teléfono y el del servidor coincidan.
+     */
+    fun marcarSubida(
+        context: Context,
+        dia: String,
+        archivoMtime: Long = 0L,
+        horaServidor: String = ""
+    ) {
         prefs(context).edit()
             .putString(ULTIMA, dia)
             .putLong(SUBIDA_MTIME, archivoMtime)
+            .putString(HORA_SUBIDA, horaServidor)
             .apply()
     }
 
     /** Cuándo cambió por última vez el archivo que se subió. */
     fun subidaMtime(context: Context): Long =
         prefs(context).getLong(SUBIDA_MTIME, 0L)
+
+    /** La hora ISO UTC de la copia que subimos la última vez. Vacío si no se sabe. */
+    fun horaSubida(context: Context): String =
+        prefs(context).getString(HORA_SUBIDA, "").orEmpty()
 }

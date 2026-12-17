@@ -35,9 +35,17 @@ object ClaveRespaldoAuto {
     private const val ESPERA_TRAS_CAMBIO = 10L
     private const val PREFS = "clave_respaldo"
     private const val ACTIVO = "activo"
+    private const val CANAL_AVISOS = "clave_respaldo_avisos"
+    private const val ID_AVISO = 4101
 
     /** Lo que pasó al subir, para el registro y para la ventana del respaldo. */
-    class Resultado(val ok: Boolean, val mensaje: String, val reintentar: Boolean)
+    class Resultado(
+        val ok: Boolean,
+        val mensaje: String,
+        val reintentar: Boolean,
+        /** Cierto si no se subio nada porque se puso la copia del portal. */
+        val aplicadaDelPortal: Boolean = false
+    )
 
     /**
      * Apagado de fábrica: la app no manda nada a ningun sitio por su cuenta
@@ -126,6 +134,41 @@ object ClaveRespaldoAuto {
             return Resultado(false, "La bóveda no está en el teléfono", false)
         }
         return try {
+            // Antes de subir, se mira que hay arriba. La copia del portal puede
+            // ser mas nueva que la del telefono: en ese caso no se pisa.
+            val delServidor = ClaveRespaldo.pedirUltima(guardada.permiso)
+            val horaServidor = delServidor?.actualizado.orEmpty()
+            val diaServidor = delServidor?.fecha.orEmpty()
+            val horaUltima = ClaveRespaldoLlave.horaSubida(context)
+            val diaUltimo = ClaveRespaldoLlave.ultimaSubida(context)
+            val mtimeSubida = ClaveRespaldoLlave.subidaMtime(context)
+            val archivoCambio = mtimeSubida == 0L || archivo.lastModified() != mtimeSubida
+
+            when (ClaveRespaldoConflicto.decidir(
+                horaServidor = horaServidor,
+                diaServidor = diaServidor,
+                horaUltimaSubida = horaUltima,
+                diaUltimaSubida = diaUltimo,
+                archivoCambio = archivoCambio
+            )) {
+                ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL -> {
+                    val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
+                    return Resultado(true, mensaje, false, aplicadaDelPortal = true)
+                }
+                ClaveRespaldoConflicto.Decision.SUBIR_Y_GUARDAR_PORTAL -> {
+                    // Las dos cambiaron. Se guarda aparte la del portal y se
+                    // sigue con la subida de la del telefono. Nada se borra.
+                    val aparte = guardarPortalAparte(context, guardada, delServidor)
+                    avisar(
+                        context,
+                        "Copia del portal guardada aparte",
+                        "La copia del portal (" + diaServidor + ") tambien habia cambiado. " +
+                            "Se guardo como " + aparte + " y se subio la del telefono."
+                    )
+                }
+                ClaveRespaldoConflicto.Decision.SUBIR -> {}
+            }
+
             val original = archivo.readBytes()
             val cifrado = ClaveRespaldo.cifrar(original, guardada.llave)
             val copia = ClaveRespaldo.pedirSubida(guardada.permiso)
@@ -133,7 +176,18 @@ object ClaveRespaldoAuto {
             if (codigo !in 200..299) {
                 return Resultado(false, "El servidor no aceptó la subida (" + codigo + ")", true)
             }
-            ClaveRespaldoLlave.marcarSubida(context, copia.fecha, archivo.lastModified())
+            // La respuesta de /subir no trae la hora exacta: se vuelve a
+            // preguntar por la ultima copia para apuntarla. Si esa consulta
+            // falla, se guarda sin hora y la proxima vez se compara por dia.
+            val confirmada = try {
+                ClaveRespaldo.pedirUltima(guardada.permiso)
+            } catch (e: Exception) {
+                android.util.Log.i("ClaveRespaldoAuto", "sin hora del servidor: " + e.message)
+                null
+            }
+            ClaveRespaldoLlave.marcarSubida(
+                context, copia.fecha, archivo.lastModified(), confirmada?.actualizado.orEmpty()
+            )
             val hora = SimpleDateFormat("HH:mm", Locale.US).format(java.util.Date())
             val mensaje = "Subida la copia del " + copia.fecha + " a las " + hora + ": " +
                 cifrado.size + " bytes cifrados (la bóveda pesa " + original.size + ")"
@@ -148,6 +202,126 @@ object ClaveRespaldoAuto {
         } catch (e: Exception) {
             android.util.Log.e("ClaveRespaldoAuto", "no se pudo subir", e)
             Resultado(false, "No se pudo: " + (e.message ?: "error"), true)
+        }
+    }
+
+    /**
+     * Pone en el teléfono la copia del portal. Solo se llama cuando el servidor
+     * tiene algo mas nuevo y el archivo del telefono no cambio desde la ultima
+     * subida, o sea, cuando no hay nada del telefono que se pueda perder.
+     *
+     * Antes de escribir, la boveda que hay en el telefono se guarda aparte: si
+     * algo sale mal, esta ahi. Despues se escribe a un archivo temporal y se
+     * cambia de nombre, para no dejar la boveda a medias.
+     */
+    private fun aplicarDelPortal(
+        context: Context,
+        archivo: File,
+        guardada: ClaveRespaldoLlave.Guardada,
+        copia: ClaveRespaldo.Copia
+    ): String {
+        val cifrado = ClaveRespaldo.bajar(copia.url)
+        val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
+        if (!esBoveda(claro)) {
+            throw IllegalStateException("lo que bajo del portal no es una boveda")
+        }
+        val aparte = guardarAparte(archivo, "clave-telefono-")
+        val temporal = File(archivo.parentFile, archivo.name + ".nuevo")
+        temporal.writeBytes(claro)
+        if (!temporal.renameTo(archivo)) {
+            temporal.delete()
+            throw IllegalStateException("no se pudo poner la copia del portal")
+        }
+        // Lo que acaba de quedar en el telefono es la copia del servidor: se
+        // apunta como subida para no volver a subirla en la siguiente pasada.
+        ClaveRespaldoLlave.marcarSubida(
+            context, copia.fecha, archivo.lastModified(), copia.actualizado
+        )
+        val mensaje = "Copia del portal aplicada (" + copia.fecha + "): " + claro.size +
+            " bytes. La del telefono quedo en " + aparte.name + ". No se subio nada."
+        android.util.Log.i("ClaveRespaldoAuto", mensaje)
+        avisar(
+            context,
+            "Copia del portal aplicada",
+            "Se puso la copia del portal del " + copia.fecha +
+                ". Cierra y vuelve a abrir la boveda para verla."
+        )
+        return mensaje
+    }
+
+    /**
+     * Guarda la copia del portal aparte, descifrada y con nombre por fecha, sin
+     * pisar una que ya exista. Devuelve el nombre del archivo guardado.
+     */
+    private fun guardarPortalAparte(
+        context: Context,
+        guardada: ClaveRespaldoLlave.Guardada,
+        copia: ClaveRespaldo.Copia?
+    ): String {
+        if (copia == null) return "sin copia en el portal"
+        val archivo = File(guardada.archivo)
+        val cifrado = ClaveRespaldo.bajar(copia.url)
+        val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
+        if (!esBoveda(claro)) throw IllegalStateException("lo que bajo del portal no es una boveda")
+        val dia = if (copia.fecha.isNotEmpty()) copia.fecha else hoy()
+        var destino = File(archivo.parentFile, "clave-portal-" + dia + ".kdbx")
+        var numero = 2
+        while (destino.exists()) {
+            destino = File(archivo.parentFile, "clave-portal-" + dia + "-" + numero + ".kdbx")
+            numero++
+        }
+        destino.writeBytes(claro)
+        android.util.Log.i("ClaveRespaldoAuto", "copia del portal guardada aparte: " + destino.name)
+        return destino.name
+    }
+
+    /** Copia la boveda que hay ahora mismo, con fecha y hora en el nombre. */
+    private fun guardarAparte(archivo: File, prefijo: String): File {
+        val marca = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(java.util.Date())
+        var destino = File(archivo.parentFile, prefijo + marca + ".kdbx")
+        var numero = 2
+        while (destino.exists()) {
+            destino = File(archivo.parentFile, prefijo + marca + "-" + numero + ".kdbx")
+            numero++
+        }
+        archivo.copyTo(destino, overwrite = false)
+        return destino
+    }
+
+    /** KDBX empieza por 03 D9 A2 9A; KDB por 03 D9 A2 9B. */
+    private fun esBoveda(datos: ByteArray): Boolean =
+        datos.size > 4 &&
+            datos[0] == 0x03.toByte() && datos[1] == 0xD9.toByte() &&
+            datos[2] == 0xA2.toByte() &&
+            (datos[3] == 0x9A.toByte() || datos[3] == 0x9B.toByte())
+
+    /**
+     * Un aviso en la barra. El respaldo no molesta nunca; esto solo sale cuando
+     * hubo un choque de copias, para que no pase nada en silencio.
+     */
+    private fun avisar(context: Context, titulo: String, texto: String) {
+        try {
+            val gestor = context.getSystemService(Context.NOTIFICATION_SERVICE)
+                as? android.app.NotificationManager ?: return
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val canal = android.app.NotificationChannel(
+                    CANAL_AVISOS,
+                    "Avisos del respaldo",
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
+                )
+                gestor.createNotificationChannel(canal)
+            }
+            val constructor = androidx.core.app.NotificationCompat.Builder(context, CANAL_AVISOS)
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setContentTitle(titulo)
+                .setContentText(texto)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(texto))
+                .setAutoCancel(true)
+            gestor.notify(ID_AVISO, constructor.build())
+        } catch (e: Exception) {
+            // Sin permiso de notificaciones (Android 13 o mas) se queda en el
+            // registro; el mensaje del resultado ya lo cuenta igual.
+            android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar", e)
         }
     }
 
