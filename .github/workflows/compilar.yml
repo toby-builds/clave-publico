@@ -2,6 +2,9 @@ name: Compilar Clave (sin firmar)
 
 # Solo compila. No crea releases, no publica APK, no firma: el APK sale sin
 # firma y se firma fuera de GitHub con la llave que no vive aqui.
+#
+# Deja el APK sin firmar en la rama privada "apk" (un solo commit, se
+# sobrescribe en cada compilacion) para poder bajarlo sin entrar a la pagina.
 
 on:
   push:
@@ -16,6 +19,8 @@ jobs:
   compilar:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - name: Traer el codigo
         uses: actions/checkout@v5
@@ -47,6 +52,26 @@ jobs:
           else
             echo "Sin firma, como debe ser."
           fi
+
+      - name: Dejar el APK en la rama privada apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          CODE=$(sed -n 's/^VERSION_CODE=//p' version.properties)
+          NAME=$(sed -n 's/^VERSION_NAME=//p' version.properties)
+          APK=$(ls app/build/outputs/apk/libre/release/*.apk | head -1)
+          DEST="clave-${NAME}-sin-firmar.apk"
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          cp "$APK" "$RUNNER_TEMP/rama/$DEST"
+          cp version.properties "$RUNNER_TEMP/rama/version.properties"
+          cd "$RUNNER_TEMP/rama"
+          git init -q -b apk
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Clave $NAME ($CODE) sin firmar"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+          echo "Rama apk actualizada con $DEST"
 
       - name: Subir APK sin firmar
         uses: actions/upload-artifact@v4
