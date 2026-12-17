@@ -1,0 +1,57 @@
+name: Compilar Clave (sin firmar)
+
+# Solo compila. No crea releases, no publica APK, no firma: el APK sale sin
+# firma y se firma fuera de GitHub con la llave que no vive aqui.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/**"
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK 36, build-tools 36 y NDK 25.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;25.2.9519653" "cmake;3.22.1" > /dev/null
+
+      - name: Compilar release sin firmar
+        run: ./gradlew :app:assembleLibreRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Comprobar que el APK no lleva firma
+        run: |
+          APK=$(ls app/build/outputs/apk/libre/release/*.apk | head -1)
+          echo "APK: $APK"
+          stat -c '%s bytes' "$APK"
+          sha256sum "$APK"
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"; then
+            echo "El APK viene firmado y no deberia"; exit 1
+          else
+            echo "Sin firma, como debe ser."
+          fi
+
+      - name: Subir APK sin firmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: clave-sin-firmar
+          path: app/build/outputs/apk/libre/release/*.apk
+          retention-days: 7
+          if-no-files-found: error
