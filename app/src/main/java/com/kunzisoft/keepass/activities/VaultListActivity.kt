@@ -374,8 +374,12 @@ class VaultListActivity : DatabaseActivity() {
     override fun onResume() {
         super.onResume()
         // El respaldo automático se pone al día al abrir la bóveda: si hoy
-        // todavía no hay copia, se sube sola en segundo plano.
-        com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(this)
+        // todavía no hay copia, se sube sola en segundo plano. Va en su propio
+        // hilo porque dentro se abre la llave guardada con el chip de seguridad
+        // del teléfono, y eso puede tardar: en el hilo principal se notaba como
+        // un tirón al entrar.
+        val paraElRespaldo = applicationContext
+        Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(paraElRespaldo) }.start()
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
         pedirPermisoDeAvisos()
@@ -402,7 +406,8 @@ class VaultListActivity : DatabaseActivity() {
      */
     override fun onStop() {
         super.onStop()
-        com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(this)
+        val paraElRespaldo = applicationContext
+        Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(paraElRespaldo) }.start()
     }
 
     private fun openDrawer() {

@@ -134,39 +134,37 @@ object ClaveRespaldoAuto {
             return Resultado(false, "La bóveda no está en el teléfono", false)
         }
         return try {
-            // Antes de subir, se mira que hay arriba. La copia del portal puede
-            // ser mas nueva que la del telefono: en ese caso no se pisa.
+            // Antes de subir, se mira que hay arriba: la copia del portal puede
+            // ser mas nueva que el archivo del telefono, y entonces no se pisa.
             val delServidor = ClaveRespaldo.pedirUltima(guardada.permiso)
             val horaServidor = delServidor?.actualizado.orEmpty()
             val diaServidor = delServidor?.fecha.orEmpty()
             val horaUltima = ClaveRespaldoLlave.horaSubida(context)
-            val diaUltimo = ClaveRespaldoLlave.ultimaSubida(context)
-            val mtimeSubida = ClaveRespaldoLlave.subidaMtime(context)
-            val archivoCambio = mtimeSubida == 0L || archivo.lastModified() != mtimeSubida
-
-            when (ClaveRespaldoConflicto.decidir(
+            val decision = ClaveRespaldoConflicto.decidir(
                 horaServidor = horaServidor,
-                diaServidor = diaServidor,
-                horaUltimaSubida = horaUltima,
-                diaUltimaSubida = diaUltimo,
-                archivoCambio = archivoCambio
-            )) {
-                ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL -> {
-                    val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
-                    return Resultado(true, mensaje, false, aplicadaDelPortal = true)
-                }
-                ClaveRespaldoConflicto.Decision.SUBIR_Y_GUARDAR_PORTAL -> {
-                    // Las dos cambiaron. Se guarda aparte la del portal y se
-                    // sigue con la subida de la del telefono. Nada se borra.
-                    val aparte = guardarPortalAparte(context, guardada, delServidor)
-                    avisar(
-                        context,
-                        "Copia del portal guardada aparte",
-                        "La copia del portal (" + diaServidor + ") tambien habia cambiado. " +
-                            "Se guardo como " + aparte + " y se subio la del telefono."
-                    )
-                }
-                ClaveRespaldoConflicto.Decision.SUBIR -> {}
+                mtimeArchivo = archivo.lastModified()
+            )
+
+            if (decision == ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL) {
+                val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
+                return Resultado(true, mensaje, false, aplicadaDelPortal = true)
+            }
+
+            // Nunca se pisa una copia del servidor que no sea la nuestra sin
+            // dejar antes una copia aparte. Se cumple en los dos casos: cuando
+            // no se puede decidir y cuando gana el telefono.
+            val delServidorNoEsNuestra = delServidor != null &&
+                horaServidor.isNotEmpty() && horaServidor != horaUltima
+            if (delServidorNoEsNuestra) {
+                // Si no se puede guardar, no se sube: mejor reintentar despues
+                // que perder lo que escribio el portal.
+                val aparte = guardarPortalAparte(context, guardada, delServidor)
+                avisar(
+                    context,
+                    "Copia del portal guardada aparte",
+                    "La copia del portal (" + diaServidor + ") no es la que subio el telefono. " +
+                        "Se guardo como " + aparte + " y se sube la del telefono."
+                )
             }
 
             val original = archivo.readBytes()
@@ -322,6 +320,61 @@ object ClaveRespaldoAuto {
             // Sin permiso de notificaciones (Android 13 o mas) se queda en el
             // registro; el mensaje del resultado ya lo cuenta igual.
             android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar", e)
+        }
+    }
+
+    /**
+     * Las copias que se guardaron aparte (las que perdieron un choque y las del
+     * telefono que se sustituyeron). De la mas nueva a la mas vieja.
+     */
+    fun copiasAparte(context: Context): List<File> {
+        // Sin abrir la llave del Keystore: esto se llama al pintar la ventana,
+        // en el hilo principal, y la boveda vive siempre en filesDir.
+        val directorio = context.filesDir
+        val lista = directorio.listFiles()?.filter { archivo ->
+            archivo.isFile &&
+                (archivo.name.startsWith("clave-portal-") || archivo.name.startsWith("clave-telefono-")) &&
+                archivo.name.endsWith(".kdbx")
+        } ?: emptyList()
+        return lista.sortedByDescending { it.lastModified() }
+    }
+
+    /**
+     * Pone una copia aparte en el sitio de la boveda. Antes deja la boveda que
+     * hay ahora guardada aparte: nunca se sustituye nada sin dejar copia.
+     */
+    fun restaurarAparte(context: Context, elegida: File): Resultado {
+        if (!elegida.exists()) return Resultado(false, "Esa copia ya no esta", false)
+        val guardada = ClaveRespaldoLlave.cargar(context)
+        val archivo = if (guardada != null) File(guardada.archivo)
+            else File(context.filesDir, "vault.kdbx")
+        return try {
+            if (archivo.exists()) guardarAparte(archivo, "clave-telefono-")
+            val temporal = File(archivo.parentFile, archivo.name + ".nuevo")
+            elegida.copyTo(temporal, overwrite = true)
+            if (!temporal.renameTo(archivo)) {
+                temporal.delete()
+                return Resultado(false, "No se pudo poner la copia", false)
+            }
+            // Lo que hay ahora en el telefono es esa copia: se apunta como
+            // subida para no subirla otra vez en la siguiente pasada.
+            ClaveRespaldoLlave.marcarSubida(
+                context,
+                hoy(),
+                archivo.lastModified(),
+                ""
+            )
+            val mensaje = "Copia puesta: " + elegida.name
+            android.util.Log.i("ClaveRespaldoAuto", mensaje)
+            avisar(
+                context,
+                "Copia puesta en la boveda",
+                "Se puso " + elegida.name + ". Cierra y vuelve a abrir la boveda para verla."
+            )
+            Resultado(true, mensaje, false)
+        } catch (e: Exception) {
+            android.util.Log.e("ClaveRespaldoAuto", "no se pudo poner la copia", e)
+            Resultado(false, "No se pudo: " + (e.message ?: "error"), true)
         }
     }
 

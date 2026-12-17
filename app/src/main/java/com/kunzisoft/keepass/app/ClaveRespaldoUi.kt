@@ -56,6 +56,26 @@ object ClaveRespaldoUi {
         subir.text = "Subir ahora"
         caja.addView(subir)
 
+        // Las copias que se guardaron aparte por un choque de copias. Sin esta
+        // fila, "no se perdio nada" no sirve de nada: los archivos estaban ahi,
+        // pero no habia forma de verlos ni de abrirlos desde la app.
+        val aparte = TextView(contexto)
+        aparte.setTextColor(ContextCompat.getColor(contexto, R.color.clave_accent_soft))
+        aparte.textSize = 13f
+        aparte.setPadding(dp(4), dp(10), 0, dp(4))
+        aparte.contentDescription = "Copias aparte del respaldo"
+        caja.addView(aparte)
+        fun pintarAparte() {
+            val copias = ClaveRespaldoAuto.copiasAparte(contexto)
+            aparte.text = if (copias.isEmpty()) {
+                "Copias aparte: ninguna"
+            } else {
+                "Copias aparte: " + copias.size + " (toca para verlas)"
+            }
+            aparte.setOnClickListener { mostrarCopiasAparte(contexto, copias) { pintarAparte() } }
+        }
+        pintarAparte()
+
         // Lo tecnico vive en otra pantalla, para que esto quede limpio.
         val detalles = TextView(contexto)
         detalles.text = "Detalles del respaldo"
@@ -181,6 +201,59 @@ object ClaveRespaldoUi {
      * Lo tecnico: como se guarda la llave, que se sube y de donde se baja. Va
      * aparte para que la ventana del respaldo solo tenga lo que se usa.
      */
+    /** La lista de copias aparte, con su fecha, para poder poner una. */
+    private fun mostrarCopiasAparte(
+        contexto: Context,
+        copias: List<java.io.File>,
+        alVolver: () -> Unit
+    ) {
+        if (copias.isEmpty()) {
+            android.widget.Toast.makeText(
+                contexto, "No hay copias aparte", android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        val nombres = copias.map { archivo ->
+            archivo.name + "   (" + fecha(archivo.lastModified()) + ")"
+        }.toTypedArray()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(contexto, R.style.ClaveDialog)
+            .setTitle("Copias aparte")
+            .setItems(nombres) { _, cual -> confirmarRestaurar(contexto, copias[cual], alVolver) }
+            .setNegativeButton("Cerrar", null)
+            .create()
+            .show()
+    }
+
+    private fun confirmarRestaurar(
+        contexto: Context,
+        archivo: java.io.File,
+        alVolver: () -> Unit
+    ) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(contexto, R.style.ClaveDialog)
+            .setTitle("¿Poner esta copia en la bóveda?")
+            .setMessage(
+                archivo.name + ". La bóveda que hay ahora se guarda aparte antes de sustituirla."
+            )
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Poner") { _, _ ->
+                Thread {
+                    val resultado = ClaveRespaldoAuto.restaurarAparte(contexto, archivo)
+                    (contexto as? android.app.Activity)?.runOnUiThread {
+                        android.widget.Toast.makeText(
+                            contexto, resultado.mensaje, android.widget.Toast.LENGTH_LONG
+                        ).show()
+                        alVolver()
+                    }
+                }.start()
+            }
+            .create()
+            .show()
+    }
+
+    private fun fecha(milisegundos: Long): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+            .format(java.util.Date(milisegundos))
+
     private fun mostrarDetalles(contexto: Context) {
         val densidad = contexto.resources.displayMetrics.density
         fun dp(valor: Int) = (valor * densidad).toInt()

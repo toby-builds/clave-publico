@@ -306,28 +306,30 @@ class ClaveUnlockActivity : DatabaseActivity() {
      * volver a pedir la contraseña. La contraseña se borra al terminar.
      */
     private fun prepararRespaldo() {
-        android.util.Log.i(
-            "ClaveRespaldoAuto",
-            "preparar: contrasena=" + (contrasenaDelRespaldo != null) +
-                " hayLlave=" + ClaveRespaldoLlave.hayLlave(this)
-        )
         val contrasena = contrasenaDelRespaldo ?: return
         contrasenaDelRespaldo = null
         // La llave se prepara siempre, aunque el respaldo esté apagado: es local
         // y no manda nada. Así, el día que se enciende, sube sin volver a pedir
         // la contraseña. Lo que solo pasa con el respaldo encendido es subir.
         val encendido = ClaveRespaldoAuto.activo(this)
-        if (ClaveRespaldoLlave.hayLlave(this)) {
-            if (encendido) {
-                ClaveRespaldoAuto.programar(this)
-                ClaveRespaldoAuto.subirSiToca(this)
-            }
-            return
-        }
         val ruta = vaultFile.absolutePath
         val contexto = applicationContext
+        // Todo en su hilo: aquí dentro se abre la llave del chip de seguridad,
+        // que puede tardar, y antes se hacía en el hilo principal (se notaba
+        // como un tirón justo al entrar).
         Thread {
             try {
+                android.util.Log.i(
+                    "ClaveRespaldoAuto",
+                    "preparar: hayLlave=" + ClaveRespaldoLlave.hayLlave(contexto)
+                )
+                if (ClaveRespaldoLlave.hayLlave(contexto)) {
+                    if (encendido) {
+                        ClaveRespaldoAuto.programar(contexto)
+                        ClaveRespaldoAuto.subirSiToca(contexto)
+                    }
+                    return@Thread
+                }
                 val derivadas = ClaveRespaldo.derivar(String(contrasena))
                 val guardada = ClaveRespaldoLlave.guardar(
                     contexto, derivadas.llave, derivadas.permiso, ruta
