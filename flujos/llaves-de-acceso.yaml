@@ -1,0 +1,34 @@
+# Llaves de acceso: la fila de Ajustes abre la pantalla que ya trae la app.
+#
+# En el emulador (Android 14) la fila tiene que aparecer; en un teléfono con
+# Android 12 no aparece, que es lo correcto: Android no deja que una app sea
+# gestor de llaves antes de la 14.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+# Ajustes se abre desde el icono de perfil de la barra de abajo ("Ajustes" en el
+# cajón es el título de una sección, no una fila que se pueda tocar).
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Tema"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Llaves de acceso"
+    timeout: 20000
+- tapOn: "Llaves de acceso"
+- extendedWaitUntil:
+    visible: "Cerrar la bóveda al terminar"
+    timeout: 20000
+- assertVisible: "Elegir sola"
+- assertVisible: "Pedir la huella cuando el sitio la prefiere"

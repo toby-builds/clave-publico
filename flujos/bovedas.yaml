@@ -1,0 +1,109 @@
+# Las bovedas y la papelera de la tanda 0.5.36, en un telefono de verdad:
+#  1. una boveda se puede renombrar desde el cajon;
+#  2. se le puede poner icono;
+#  3. se puede eliminar avisando de que lo de dentro pasa a "Sin clasificar";
+#  4. en la papelera, ademas de restaurar, se puede borrar para siempre.
+#
+# Va la ultima: renombra "Personal" y borra lo que otras pruebas dejan.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Cambiar el nombre de la boveda.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- longPressOn: "Personal"
+- extendedWaitUntil:
+    visible: "Cambiar nombre"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-menu
+- tapOn: "Cambiar nombre"
+- extendedWaitUntil:
+    visible: "Nombre de la bóveda"
+    timeout: 15000
+- tapOn: "Nombre de la bóveda"
+- eraseText: 40
+- inputText: "Personal 2"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Personal 2"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-renombrada
+
+# 2. Ponerle icono (el mismo recorte circular de las entradas).
+- longPressOn: "Personal 2"
+- tapOn: "Poner icono"
+- extendedWaitUntil:
+    visible: "prueba-recorte.*"
+    timeout: 30000
+- tapOn: "prueba-recorte.*"
+- extendedWaitUntil:
+    visible: "Acomoda la imagen"
+    timeout: 30000
+- tapOn: "Usar esta imagen"
+- extendedWaitUntil:
+    visible: "Icono guardado"
+    timeout: 30000
+- takeScreenshot: evidencia/boveda-con-icono
+
+# 3. Eliminar la boveda: lo de dentro pasa a "Sin clasificar".
+- longPressOn: "Personal 2"
+- tapOn: "Eliminar bóveda"
+- extendedWaitUntil:
+    visible: "¿Eliminar la bóveda?"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-aviso-eliminar
+- tapOn: "Eliminar"
+- extendedWaitUntil:
+    visible: "Bóveda eliminada"
+    timeout: 30000
+- takeScreenshot: evidencia/boveda-eliminada
+
+# 4. En la papelera, borrar para siempre.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 15000
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+    duration: 300
+- scrollUntilVisible:
+    element:
+      text: "Papelera"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Papelera"
+- extendedWaitUntil:
+    visible: "Repetido Prueba"
+    timeout: 15000
+- longPressOn: "Repetido Prueba"
+- extendedWaitUntil:
+    visible: "Borrar para siempre"
+    timeout: 15000
+- tapOn: "Borrar para siempre"
+- extendedWaitUntil:
+    visible: "¿Borrar para siempre?"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-aviso-borrar
+- tapOn: "Borrar para siempre"
+- extendedWaitUntil:
+    visible: "Borrado"
+    timeout: 30000
+- takeScreenshot: evidencia/papelera-borrado

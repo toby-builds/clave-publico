@@ -1,0 +1,69 @@
+# Las notas de la tanda 0.5.36, en un telefono de verdad:
+#  1. se crea una nota con titulo y cuerpo desde el cajon;
+#  2. aparece en "Notas", su sitio propio, con su cuenta;
+#  3. al abrirla se ve el cuerpo que se escribio.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Una nota desde el cajon.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva nota"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Nueva nota"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Nueva nota"
+- extendedWaitUntil:
+    visible: "Nota"
+    timeout: 30000
+- tapOn: "Nombre"
+- inputText: "Nota de prueba"
+- tapOn: "Cuerpo de la nota"
+- inputText: "El cuerpo de la nota queda guardado y cifrado dentro de la boveda."
+- takeScreenshot: evidencia/nota-editor
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Nota de prueba"
+    timeout: 30000
+
+# 2. Su sitio propio en el cajon, con la cuenta.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Notas"
+    timeout: 15000
+- takeScreenshot: evidencia/notas-en-cajon
+- scrollUntilVisible:
+    element:
+      text: "Notas"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Notas"
+- extendedWaitUntil:
+    visible: "Nota de prueba"
+    timeout: 15000
+- takeScreenshot: evidencia/notas-lista
+
+# 3. El cuerpo sigue ahi al abrirla.
+- tapOn: "Nota de prueba"
+- extendedWaitUntil:
+    visible: "El cuerpo de la nota.*"
+    timeout: 30000
+- takeScreenshot: evidencia/nota-abierta

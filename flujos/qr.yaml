@@ -1,0 +1,95 @@
+# Los dos caminos del QR, en un teléfono de verdad:
+#  1. "Escanear QR para un código de dos pasos": se elige una imagen con el QR
+#     que da el sitio, se ve lo que se leyó y la entrada queda con su código;
+#  2. "Escanear QR para una entrada nueva": un QR con la dirección de un sitio
+#     abre el formulario ya relleno con el nombre y la dirección.
+#
+# Las dos imágenes las deja el molde en /sdcard/Download al preparar el
+# emulador (ci/prueba-qr.png y ci/prueba-qr-sitio.png).
+appId: com.cesarronier.clave
+---
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. El QR de dos pasos.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Escanear QR para un código de dos pasos"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Escanear QR para un código de dos pasos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Escanear QR para un código de dos pasos"
+- extendedWaitUntil:
+    visible: "Elegir una imagen"
+    timeout: 15000
+- tapOn: "Elegir una imagen"
+- extendedWaitUntil:
+    visible: "prueba-qr\\.png.*"
+    timeout: 30000
+- tapOn: "prueba-qr\\.png.*"
+- extendedWaitUntil:
+    visible: "Código leído"
+    timeout: 30000
+- takeScreenshot: evidencia/qr-leido
+- tapOn: "Crear entrada"
+- extendedWaitUntil:
+    visible: "Tienda Prueba"
+    timeout: 30000
+- takeScreenshot: evidencia/qr-entrada
+
+# 2. El QR del sitio: formulario ya puesto.
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- tapOn:
+    id: "vault_menu"
+# El cajón se abre arriba del todo: la fila del QR queda por debajo, así que se
+# baja hasta ella antes de pedirla. Exigirla visible antes de bajar fue lo que
+# hizo fallar esta parte en la corrida del 16.
+- scrollUntilVisible:
+    element:
+      text: "Escanear QR para una entrada nueva"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Escanear QR para una entrada nueva"
+- extendedWaitUntil:
+    visible: "Elegir una imagen"
+    timeout: 15000
+- tapOn: "Elegir una imagen"
+- extendedWaitUntil:
+    visible: "prueba-qr-sitio\\.png.*"
+    timeout: 30000
+- tapOn: "prueba-qr-sitio\\.png.*"
+- extendedWaitUntil:
+    visible: ".*tienda\\.ejemplo\\.com.*"
+    timeout: 30000
+- takeScreenshot: evidencia/qr-sitio-formulario
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+# Al guardar se vuelve a la lista y la entrada nueva queda la última, por debajo
+# de las que ya había: se baja hasta ella en vez de exigirla en pantalla.
+- scrollUntilVisible:
+    element:
+      text: ".*tienda\\.ejemplo\\.com.*"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 50
+- takeScreenshot: evidencia/qr-sitio-entrada

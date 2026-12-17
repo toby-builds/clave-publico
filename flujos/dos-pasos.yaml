@@ -1,0 +1,96 @@
+# El area de dos pasos de la tanda 0.5.36, en un telefono de verdad:
+#  1. el codigo va arriba de la ficha, grande, en monoespaciada y por grupos;
+#  2. el anillo se vacia con los segundos y cambia de color al final;
+#  3. tocarlo o el boton lo copia.
+appId: com.cesarronier.clave
+---
+# Se cierra del todo antes: si el flujo anterior dejo el cajon abierto, la
+# entrada no estaria a la vista.
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# Una entrada con dos pasos propia de este flujo: asi no depende de lo que
+# hayan dejado los demas.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Dos pasos prueba"
+- tapOn: "Verificación en dos pasos (2FA)"
+- inputText: "JBSWY3DPEHPK3PXP"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Dos pasos prueba"
+    timeout: 30000
+- tapOn: "Dos pasos prueba"
+- extendedWaitUntil:
+    visible: "Token 2FA (TOTP)"
+    timeout: 30000
+- takeScreenshot: evidencia/dos-pasos-recien
+- tapOn: "Copiar código"
+- takeScreenshot: evidencia/dos-pasos-copiado
+
+# El anillo a lo largo de un periodo entero: un gesto largo de 3 s y una foto,
+# diez veces. Asi alguna cae con pocos segundos y se ve el color de aviso.
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-01
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-02
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-03
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-04
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-05
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-06
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-07
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-08
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-09
+- swipe:
+    start: "50%,70%"
+    end: "50%,72%"
+    duration: 3000
+- takeScreenshot: evidencia/dos-pasos-anillo-10

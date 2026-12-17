@@ -1,0 +1,131 @@
+# La tanda 0.5.35 en un telefono de verdad:
+#  1. la imagen propia se acomoda dentro del circulo antes de guardarse (zoom y
+#     arrastre) y el icono queda nitido en la lista;
+#  2. una boveda creada desde el cajon recibe la entrada de verdad: el contador
+#     queda en 1, la entrada esta dentro y todo sigue igual al cerrar y abrir.
+#
+# Necesita la imagen de prueba que el workflow deja en /sdcard/Pictures.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. La boveda se crea desde el cajon.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 15000
+- tapOn: "Nueva bóveda"
+- tapOn: "Nombre de la bóveda"
+- inputText: "Personal"
+- tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-creada
+# Cerrar el cajon tocando fuera del panel (el atras ya no cierra la app, se va al fondo).
+- tapOn:
+    point: "92%,12%"
+- extendedWaitUntil:
+    visible: "Todos los elementos"
+    timeout: 20000
+
+# 2. Una entrada con imagen propia: el recorte circular.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Logo DIAN"
+- tapOn: "Sitio web"
+- inputText: "muisca.dian.gov.co"
+- tapOn: "Elegir imagen"
+# El selector de Android ensena miniaturas sin nombre: se toca la primera foto.
+- extendedWaitUntil:
+    visible: "prueba-recorte.*"
+    timeout: 30000
+- tapOn: "prueba-recorte.*"
+- extendedWaitUntil:
+    visible: "Acomoda la imagen"
+    timeout: 30000
+- takeScreenshot: evidencia/recorte-circulo
+# Se arrastra y se acerca: lo que se guarda es lo que se ve.
+- swipe:
+    start: "50%,50%"
+    end: "50%,42%"
+- takeScreenshot: evidencia/recorte-movido
+- tapOn: "Usar esta imagen"
+- extendedWaitUntil:
+    visible: "Crear|Guardar"
+    timeout: 15000
+- takeScreenshot: evidencia/recorte-en-formulario
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Logo DIAN"
+    timeout: 30000
+- takeScreenshot: evidencia/lista-icono-propio
+
+# 3. Mover a la boveda y comprobarlo.
+- longPressOn: "Logo DIAN"
+- tapOn: "Mover a bóveda"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- tapOn: "Personal"
+- tapOn: "Mover"
+- extendedWaitUntil:
+    visible: "Movido a Personal"
+    timeout: 15000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "1 elemento"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-contador-1
+- tapOn: "Personal"
+- extendedWaitUntil:
+    visible: "Logo DIAN"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-dentro
+
+# 4. Cerrar la app del todo y volver: tiene que seguir dentro.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "1 elemento"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-contador-1-tras-reabrir
+- tapOn: "Personal"
+- extendedWaitUntil:
+    visible: "Logo DIAN"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-dentro-tras-reabrir

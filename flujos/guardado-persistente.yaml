@@ -1,0 +1,84 @@
+# Prueba de que lo guardado sobrevive a cerrar sesión Y a matar la app.
+#
+# Cubre los dos estados de la pantalla de entrada:
+#  - primera vez: título "Crea tu contraseña maestra" (campos "Contraseña" y "Repite la contraseña", botón "Crear");
+#  - las siguientes: título "Escribe tu contraseña" (campo "Contraseña", botón "Entrar").
+#
+# Crea un inicio de sesión, lo guarda, comprueba que está, cierra sesión, vuelve
+# a entrar, y al final MATA la app y la abre de cero: ahí es donde se ve si la
+# bóveda se escribió de verdad en el archivo.
+appId: com.cesarronier.clave
+---
+- launchApp:
+    clearState: true
+
+# 1. Primera vez: crear la contraseña maestra
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+# Si ya existía: solo entrar
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 2. Crear un inicio de sesión y guardarlo
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Prueba guardado"
+- tapOn: "Usuario"
+- inputText: "toby@example.invalid"
+- tapOn: "Sitio web"
+- inputText: "example.invalid"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Prueba guardado"
+    timeout: 30000
+
+# 3. Cerrar sesión desde el cajón
+- tapOn:
+    id: "vault_menu"
+- tapOn: "Cerrar la bóveda"
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 30000
+
+# 4. Volver a entrar
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- assertVisible: "Prueba guardado"
+
+# 5. La prueba de verdad: matar la app y abrirla de cero
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- assertVisible: "Prueba guardado"

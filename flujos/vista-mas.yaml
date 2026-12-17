@@ -1,0 +1,26 @@
+# Captura de lo que hay dentro de "Más": el resto de tipos y el libre.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Más"
+    timeout: 15000
+- tapOn: "Más"
+- extendedWaitUntil:
+    visible: "Clave SSH"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Elemento personalizado"
+    timeout: 15000

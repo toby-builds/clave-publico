@@ -1,0 +1,82 @@
+# Los códigos de dos pasos, que es lo que más importaba:
+#  1. la pastilla de arriba dice cuántos códigos hay ("1 código"), no un número
+#     suelto que se leía como una cuenta atrás;
+#  2. el código de la fila son seis dígitos;
+#  3. la cuenta atrás baja sola, segundo a segundo;
+#  4. al llegar a cero empieza otra ventana de 30 segundos, o sea que el código
+#     cambia. Las dos capturas (codigos-5s y codigos-nuevo) lo enseñan.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 0. Un inicio de sesión con su secreto de dos pasos.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Codigo Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- scrollUntilVisible:
+    element:
+      text: "Verificación en dos pasos (2FA)"
+    direction: DOWN
+    visibilityPercentage: 50
+    timeout: 20000
+- tapOn: "Verificación en dos pasos (2FA)"
+- inputText: "JBSWY3DPEHPK3PXP"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Codigo Prueba"
+    timeout: 30000
+
+# 1. Su pantalla de códigos.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Códigos"
+    timeout: 15000
+- tapOn: "Códigos"
+- extendedWaitUntil:
+    visible: "1 código"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "[0-9]{3} · [0-9]{3}"
+    timeout: 20000
+- takeScreenshot: evidencia/codigos-abierto
+
+# 2 y 3. La cuenta atrás baja sola. No se espera un segundo exacto: en el
+# emulador cada segundo se ve menos de un segundo y se lo saltaba. Se espera a
+# que la cuenta entre en la zona baja y luego a que baje más.
+- extendedWaitUntil:
+    visible: "[1-5] s"
+    timeout: 45000
+- takeScreenshot: evidencia/codigos-5s
+# 40 s: si la espera anterior cayó en el último segundo de la cuenta, esta
+# tiene que esperar a la vuelta siguiente (un ciclo son 30 s).
+- extendedWaitUntil:
+    visible: "[1-3] s"
+    timeout: 40000
+- takeScreenshot: evidencia/codigos-3s
+
+# 4. Y vuelve a empezar: ventana nueva (la cuenta salta a la treintena), código
+# nuevo.
+- extendedWaitUntil:
+    visible: "[2-5][0-9] s"
+    timeout: 45000
+- extendedWaitUntil:
+    visible: "[0-9]{3} · [0-9]{3}"
+    timeout: 15000
+- takeScreenshot: evidencia/codigos-nuevo

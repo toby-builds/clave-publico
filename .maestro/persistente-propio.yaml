@@ -1,0 +1,55 @@
+# Prueba propia del guardado, con los selectores que ya se que funcionan.
+#
+# NO limpia el estado a proposito: abre la app tal como la dejo el flujo anterior,
+# comprueba que la fila sigue en la lista, mata el proceso sin borrar datos y la
+# vuelve a abrir. Con clearState:true esto no probaba la persistencia de lo que se
+# guardo antes: probaba desde cero, y ademas se llevaba por delante la boveda.
+# Si algun dia hace falta un arranque limpio, va en un flujo aparte y con otro nombre.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+# Si quedo cerrada la sesion, entrar con la clave de la prueba.
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn:
+          id: "clave_password"
+      - inputText: "ClavePrueba2026"
+      - hideKeyboard
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- assertVisible: "Prueba guardado"
+- takeScreenshot: evidencia/13b-antes-de-matar
+
+# Matar el proceso SIN borrar datos y volver a abrir.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn:
+          id: "clave_password"
+      - inputText: "ClavePrueba2026"
+      - hideKeyboard
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- assertVisible: "Prueba guardado"
+- takeScreenshot: evidencia/16-reabierta-sin-limpiar
+
+# Captura del inicio con el icono de Clave, con el aviso permanente puesto, para
+# ver si marca el punto de notificacion en el icono (arreglo de la 0.5.32).
+- pressKey: Home
+# El icono no esta en la pantalla de inicio (solo hay unos pocos): se abre el
+# cajon de aplicaciones para que salga y ahi se mira el punto de notificacion.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- takeScreenshot: evidencia/17-inicio-icono

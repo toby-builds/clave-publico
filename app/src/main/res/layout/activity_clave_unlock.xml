@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clave_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clave_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="88dp"
+        android:paddingBottom="32dp">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@null"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:id="@+id/clave_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Escribe tu contraseña"
+            android:textColor="@color/clave_text"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/clave_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Es la única que tienes que recordar."
+            android:textColor="@color/clave_text2"
+            android:textSize="15sp" />
+
+        <EditText
+            android:id="@+id/clave_password"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="36dp"
+            android:background="@drawable/bg_field_clave"
+            android:hint="Contraseña"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:singleLine="true"
+            android:textColor="@color/clave_text"
+            android:textColorHint="@color/clave_text2"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/clave_confirm"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_field_clave"
+            android:hint="Repite la contraseña"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:singleLine="true"
+            android:textColor="@color/clave_text"
+            android:textColorHint="@color/clave_text2"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clave_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/clave_peligro"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clave_action"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_button_clave"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:text="Entrar"
+            android:textColor="@color/clave_accent_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- En un teléfono nuevo, con solo la contraseña se baja la copia cifrada. -->
+        <TextView
+            android:id="@+id/clave_restaurar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Restaurar desde el respaldo cifrado"
+            android:textAlignment="center"
+            android:textColor="@color/clave_accent_soft"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clave_fingerprint"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:text="Usar huella digital"
+            android:textColor="@color/clave_accent_soft"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

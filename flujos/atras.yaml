@@ -1,0 +1,79 @@
+# El atras de Android en la 0.5.37, con el orden que pidio Toby:
+#   ficha -> lista -> boveda/Notas/papelera -> Todos los elementos
+#   cajon -> se cierra el cajon
+#   lista sin filtro -> se sale de la app
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. El cajon se abre con su boton y atras lo cierra: sigue la lista.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 15000
+- takeScreenshot: evidencia/atras-1-cajon
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- assertNotVisible: "Nueva bóveda"
+- takeScreenshot: evidencia/atras-2-cajon-cerrado
+
+# 2. Dentro de una boveda, atras vuelve a Todos los elementos.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- tapOn: "Personal"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/atras-3-vuelta-a-todos
+
+# 3. Dentro de la ficha, atras vuelve a la lista.
+- tapOn: "Personal"
+- extendedWaitUntil:
+    visible: "Repetido Prueba"
+    timeout: 20000
+- tapOn: "Repetido Prueba"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/atras-4-ficha-a-lista
+
+# 4. En la lista sin filtro, atras saca de la app (ya no abre el cajon).
+- back
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- takeScreenshot: evidencia/atras-5-vuelta

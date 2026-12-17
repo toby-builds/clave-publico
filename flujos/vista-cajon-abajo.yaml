@@ -1,0 +1,25 @@
+# Captura del final del cajón: Ajustes y Sesión, con Cerrar sesión aparte.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Crear"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Cerrar la bóveda"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50

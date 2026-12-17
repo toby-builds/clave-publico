@@ -1,0 +1,59 @@
+# La pantalla Seguridad, después de quitar "Sin revisar": cuenta lo que la app
+# sabe de verdad y ya no hay marcas por sitio.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 0. Un inicio de sesión con contraseña corta, para que la primera fila cuente.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Corta Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Contraseña"
+- inputText: "abc123"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Corta Prueba"
+    timeout: 30000
+
+# 1. La pantalla.
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible: "Seguridad"
+    timeout: 15000
+- assertVisible: "Contraseñas débiles"
+- assertVisible: "Contraseñas repetidas"
+- assertVisible: "Inicios de sesión sin código"
+- takeScreenshot: evidencia/seguridad
+
+# 2. "Sin revisar" ya no está, ni la marca por sitio.
+- assertNotVisible: "Sin revisar"
+- assertNotVisible: "Sitios sin dos pasos"
+- assertNotVisible: "marcar"
+
+# 3. La lista de débiles se abre y vuelve.
+- tapOn: "Contraseñas débiles"
+- extendedWaitUntil:
+    visible: "Corta Prueba"
+    timeout: 15000
+- takeScreenshot: evidencia/seguridad-debiles
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "Seguridad"
+    timeout: 15000

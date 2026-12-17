@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fondo de los dialogos de Clave: solido y con las esquinas redondeadas.
+  Sin esto la ventana del dialogo salia transparente y el texto se veia encima
+  de las filas de Ajustes, como si estuviera dibujado sobre la pantalla.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/clave_surface" />
+    <corners android:radius="20dp" />
+</shape>

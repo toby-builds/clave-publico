@@ -1,0 +1,22 @@
+# Captura de la hoja de crear: seis tipos y "Más", sin ninguna fila cortada.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Más"
+    timeout: 15000

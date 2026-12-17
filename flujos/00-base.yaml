@@ -1,0 +1,32 @@
+# El punto de partida de cualquier tanda corta: deja la app abierta con la
+# bóveda de prueba creada. Si la bóveda ya existe, solo entra. Así una tanda de
+# dos o tres flujos no depende de haber corrido los dieciocho anteriores.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+# Teléfono nuevo: se crea la bóveda con la contraseña de las pruebas.
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+      - extendedWaitUntil:
+          visible: "Buscar en todos los elementos"
+          timeout: 60000
+
+# Bóveda que ya existe: se entra con la misma contraseña.
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+      - extendedWaitUntil:
+          visible: "Buscar en todos los elementos"
+          timeout: 60000

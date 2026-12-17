@@ -1,0 +1,85 @@
+# Cambiar el icono propio de una entrada, en un telefono de verdad:
+# se pone la imagen A, se guarda, se cambia por la B y la lista tiene que
+# enseñar la B. Antes se quedaba la A para siempre (la cache de lo dibujado).
+#
+# Necesita las dos imagenes de prueba en /sdcard/Pictures.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. La imagen A.
+- tapOn: "GitHub con dos pasos"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 30000
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Elegir imagen"
+    timeout: 30000
+- tapOn: "Elegir imagen"
+- extendedWaitUntil:
+    visible: "prueba-recorte.*"
+    timeout: 30000
+- tapOn: "prueba-recorte.*"
+- extendedWaitUntil:
+    visible: "Acomoda la imagen"
+    timeout: 30000
+- tapOn: "Usar esta imagen"
+- extendedWaitUntil:
+    visible: "Crear|Guardar"
+    timeout: 30000
+- tapOn: "Crear|Guardar"
+# Se abrio desde la ficha, asi que al guardar se vuelve a la ficha.
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 30000
+- tapOn:
+    id: "entry_back"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- takeScreenshot: evidencia/icono-a
+
+# 2. La imagen B: la otra foto del selector.
+- tapOn: "GitHub con dos pasos"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 30000
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Elegir imagen"
+    timeout: 30000
+- tapOn: "Elegir imagen"
+- extendedWaitUntil:
+    visible: "prueba-qr.*"
+    timeout: 30000
+- tapOn: "prueba-qr.*"
+- extendedWaitUntil:
+    visible: "Acomoda la imagen"
+    timeout: 30000
+- tapOn: "Usar esta imagen"
+- extendedWaitUntil:
+    visible: "Crear|Guardar"
+    timeout: 30000
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 30000
+- tapOn:
+    id: "entry_back"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- takeScreenshot: evidencia/icono-b

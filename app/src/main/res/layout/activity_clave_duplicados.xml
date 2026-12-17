@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clave_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clave_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/duplicados_volver"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Volver"
+            android:padding="8dp"
+            android:src="@drawable/ic_back_clave"
+            android:tint="@color/clave_text" />
+
+        <TextView
+            android:id="@+id/duplicados_titulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:letterSpacing="0.01"
+            android:text="Duplicados"
+            android:textColor="@color/clave_text"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/duplicados_resumen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:textColor="@color/clave_text2"
+        android:textSize="14sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/duplicados_grupos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/duplicados_borrar"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/clave_accent"
+        android:gravity="center"
+        android:text="Borrar sobrantes"
+        android:textColor="@color/clave_accent_text"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+</LinearLayout>

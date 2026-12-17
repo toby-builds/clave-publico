@@ -1,0 +1,68 @@
+# El generador de contraseñas, en un teléfono de verdad:
+#  1. abre y enseña una contraseña de 20 caracteres y su insignia;
+#  2. pasar a Memorable y volver a Aleatoria no mueve la ventana (el fallo de
+#     los "brinquitos" era que cambiaba de alto al regenerar);
+#  3. "Otra" vuelve a generar;
+#  4. "Copiar y cerrar" deja la app donde estaba.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+- tapOn:
+    id: "vault_menu"
+# El cajón va por secciones: la fila puede quedar por debajo, se baja hasta ella.
+- scrollUntilVisible:
+    element:
+      text: "Generar una contraseña"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Generar una contraseña"
+- extendedWaitUntil:
+    visible: "Generar contraseña"
+    timeout: 15000
+
+# 1. Una contraseña de verdad: 20 caracteres del alfabeto del generador.
+- assertVisible: '[a-zA-Z0-9!@#$%&*+=?-]{20}'
+- assertVisible: "Segura"
+- assertVisible: "Largo: 20 caracteres"
+- takeScreenshot: evidencia/generador-aleatoria
+
+# 2. Memorable ocupa el mismo hueco: la ventana no encoge.
+- tapOn: "Memorable"
+- extendedWaitUntil:
+    visible: "Cuatro palabras y un número"
+    timeout: 10000
+- assertVisible: "Aleatoria"
+- takeScreenshot: evidencia/generador-memorable
+
+# Y de vuelta, sin saltos.
+- tapOn: "Aleatoria"
+- extendedWaitUntil:
+    visible: "Largo: 20 caracteres"
+    timeout: 10000
+- takeScreenshot: evidencia/generador-vuelta
+
+# 3. "Otra" genera otra.
+- tapOn: "Otra"
+- assertVisible: '[a-zA-Z0-9!@#$%&*+=?-]{20}'
+- takeScreenshot: evidencia/generador-otra
+
+# 4. Copiar y cerrar.
+- tapOn: "Copiar y cerrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/generador-cerrado

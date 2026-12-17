@@ -1,0 +1,41 @@
+# Recorrido de Clave en oscuro para Maestro.
+# Reusa la boveda que dejo el flujo claro, que ahora se cierra guardando.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn:
+          id: "clave_password"
+      - inputText: "ClavePrueba2026"
+      - hideKeyboard
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Todos los elementos"
+    timeout: 25000
+- takeScreenshot: evidencia/10-lista-oscuro
+- tapOn:
+    text: "OK"
+    optional: true
+
+- tapOn: "Perfil"
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 10000
+- takeScreenshot: evidencia/11-ajustes-oscuro
+- back
+
+- tapOn: "Bóvedas"
+- extendedWaitUntil:
+    visible: "Cerrar sesión"
+    timeout: 10000
+- takeScreenshot: evidencia/12-cajon-oscuro
+- tapOn:
+    text: "OK"
+    optional: true
+- tapOn: "Cerrar sesión"
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 20000

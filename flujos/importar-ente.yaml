@@ -1,0 +1,125 @@
+# Importar los codigos de Ente Auth, en un telefono de verdad:
+#  1. el archivo de texto con una linea otpauth:// por codigo;
+#  2. el export cifrado, con la contrasena del export;
+#  3. el conteo antes y despues, y que correrlo dos veces no duplique nada.
+#
+# Necesita los dos archivos de prueba que el workflow deja en /sdcard/Download.
+appId: com.cesarronier.clave
+---
+# Se cierra del todo antes de empezar: si el flujo anterior dejo abierto el
+# selector de archivos, el launchApp traeria eso en vez de la app.
+- stopApp
+- launchApp
+
+# Si quedo abierto el selector de fotos del flujo anterior, se cierra primero.
+- runFlow:
+    when:
+      visible: "Photos"
+    commands:
+      - tapOn:
+          point: "6%,9%"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# El conteo de antes: el cajon con las bovedas.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- takeScreenshot: evidencia/ente-antes
+
+# 1. Texto plano de Ente.
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+    duration: 300
+- scrollUntilVisible:
+    element:
+      text: "Importar contraseñas y códigos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "ente-codigos.*"
+    timeout: 30000
+- tapOn: "ente-codigos.*"
+- extendedWaitUntil:
+    visible: "Importar códigos de Ente Auth"
+    timeout: 30000
+- takeScreenshot: evidencia/ente-texto-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 30000
+- takeScreenshot: evidencia/ente-texto-resumen
+- tapOn: "Listo"
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Personal"
+    timeout: 15000
+- takeScreenshot: evidencia/ente-despues
+
+# 2. Otra vez el mismo archivo: no tiene que duplicar nada.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 15000
+
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "ente-codigos.*"
+    timeout: 30000
+- tapOn: "ente-codigos.*"
+- extendedWaitUntil:
+    visible: "Importar códigos de Ente Auth"
+    timeout: 30000
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 30000
+- takeScreenshot: evidencia/ente-repetido-resumen
+- tapOn: "Listo"
+
+# 3. El export cifrado, con su contrasena.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 15000
+
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "ente-cifrado.*"
+    timeout: 30000
+- tapOn: "ente-cifrado.*"
+- extendedWaitUntil:
+    visible: "Contrasena del export"
+    timeout: 30000
+- tapOn: "Contrasena del export"
+- inputText: "ClaveEnte2026"
+- takeScreenshot: evidencia/ente-cifrado-contrasena
+- tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Importar códigos de Ente Auth"
+    timeout: 60000
+- takeScreenshot: evidencia/ente-cifrado-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 60000
+- takeScreenshot: evidencia/ente-cifrado-resumen
+- tapOn: "Listo"
+- takeScreenshot: evidencia/ente-final

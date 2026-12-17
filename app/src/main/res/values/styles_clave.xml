@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Tema de las pantallas de Clave, version CLARA (values).
+      Sigue el tema del telefono: en values-night hay la version oscura con el
+      mismo nombre. Las dos barras del sistema se pintan del mismo color que el
+      fondo de la pantalla y los iconos de la barra se ponen oscuros aqui
+      (windowLightStatusBar / windowLightNavigationBar) para que se lean.
+      Todo declarativo: no se toca la ventana al arrancar.
+    -->
+    <style name="ClaveTheme" parent="KeepassDXStyle.Light">
+        <item name="colorPrimaryDark">@color/clave_bg</item>
+        <item name="alertDialogTheme">@style/ClaveDialog</item>
+        <item name="materialAlertDialogTheme">@style/ClaveDialog</item>
+        <item name="colorPrimary">@color/clave_accent</item>
+        <item name="colorPrimaryVariant">@color/clave_accent</item>
+        <item name="colorSecondary">@color/clave_accent</item>
+        <item name="colorAccent">@color/clave_accent</item>
+        <item name="colorOnPrimary">@color/clave_accent_text</item>
+        <item name="colorSurface">@color/clave_surface</item>
+        <item name="colorSurfaceVariant">@color/clave_surface</item>
+        <item name="colorOnSurface">@color/clave_text</item>
+        <item name="colorOnSurfaceVariant">@color/clave_text2</item>
+        <item name="colorOutline">@color/clave_border</item>
+        <item name="android:colorBackground">@color/clave_bg</item>
+        <item name="android:textColorPrimary">@color/clave_text</item>
+        <item name="android:textColorSecondary">@color/clave_text2</item>
+
+        <item name="android:statusBarColor">@color/clave_bg</item>
+        <item name="android:navigationBarColor">@color/clave_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/clave_bg</item>
+    </style>
+
+    <!--
+      El dialogo (los tres puntos, la papelera, el atras del formulario) saca su
+      fondo del tema padre, no de colorAccent. Este estilo propio le pone la
+      superficie y el acento de Clave, en claro y en oscuro.
+    -->
+    <style name="ClaveDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="colorPrimary">@color/clave_accent</item>
+        <item name="colorSecondary">@color/clave_accent</item>
+        <item name="colorSurface">@color/clave_surface</item>
+        <item name="colorSurfaceVariant">@color/clave_surface</item>
+        <item name="colorOnSurface">@color/clave_text</item>
+        <item name="colorOnSurfaceVariant">@color/clave_text2</item>
+        <item name="android:textColorPrimary">@color/clave_text</item>
+        <item name="android:textColorSecondary">@color/clave_text2</item>
+        <item name="android:background">@color/clave_surface</item>
+        <item name="android:windowBackground">@drawable/clave_dialog_fondo</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+        <item name="android:windowMinWidthMinor">80%</item>
+    </style>
+</resources>
+

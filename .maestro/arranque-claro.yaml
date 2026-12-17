@@ -1,0 +1,120 @@
+# Recorrido de Clave en claro para Maestro.
+# Los toques van por texto o por nombre accesible, nunca por posicion.
+# El cajon lateral se captura al final y se sale por "Cerrar sesion", que guarda
+# la boveda de verdad; matar la app se perdia lo escrito.
+appId: com.cesarronier.clave
+---
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Crea tu contraseña maestra"
+    # 60 s: con clearState, en el emulador la pantalla de crear la clave puede
+    # tardar mas de 25 s en pintarse (corrida 39: la app arranco creando la
+    # boveda, sin crash, y la espera de 25 s se quedo corta).
+    timeout: 60000
+- takeScreenshot: evidencia/01-crear
+- tapOn:
+    id: "clave_password"
+- inputText: "ClavePrueba2026"
+- tapOn:
+    id: "clave_confirm"
+- inputText: "ClavePrueba2026"
+- hideKeyboard
+- tapOn: "Crear"
+
+- extendedWaitUntil:
+    visible: "Todos los elementos"
+    timeout: 25000
+- takeScreenshot: evidencia/02-lista-claro
+
+- tapOn: "Nuevo elemento"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 10000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Guardar"
+    timeout: 15000
+- takeScreenshot: evidencia/03-formulario-claro
+- tapOn:
+    text: "GitHub"
+    optional: true
+- inputText: "GitHub"
+- tapOn:
+    text: "github.com"
+    optional: true
+- inputText: "github.com"
+- hideKeyboard
+- tapOn: "Guardar"
+- tapOn:
+    text: "OK"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "GitHub"
+    timeout: 15000
+- takeScreenshot: evidencia/04-lista-con-fila-claro
+- tapOn:
+    text: "OK"
+    optional: true
+- tapOn: "Acciones"
+- extendedWaitUntil:
+    visible: "Duplicar"
+    timeout: 10000
+- takeScreenshot: evidencia/05-menu-fila-claro
+- back
+
+- tapOn: "Seguridad"
+- extendedWaitUntil:
+    visible: "Contraseñas débiles"
+    timeout: 10000
+- takeScreenshot: evidencia/06-seguridad-claro
+- back
+
+- tapOn: "Perfil"
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 10000
+- takeScreenshot: evidencia/07-ajustes-claro
+- back
+
+# La puerta para salir: escribir algo, no guardar y pulsar atras.
+- tapOn: "Nuevo elemento"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 10000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Guardar"
+    timeout: 15000
+- tapOn:
+    text: "GitHub"
+    optional: true
+- inputText: "Sin guardar"
+- hideKeyboard
+- back
+- extendedWaitUntil:
+    visible: "¿Guardar antes de salir?"
+    timeout: 10000
+- takeScreenshot: evidencia/09-aviso-guardar-claro
+- tapOn:
+    text: "OK"
+    optional: true
+- tapOn: "Salir sin guardar"
+
+- extendedWaitUntil:
+    visible: "Todos los elementos"
+    timeout: 10000
+- tapOn: "Bóvedas"
+- extendedWaitUntil:
+    visible: "Cerrar sesión"
+    timeout: 10000
+- takeScreenshot: evidencia/08-cajon-claro
+- tapOn:
+    text: "OK"
+    optional: true
+- tapOn: "Cerrar sesión"
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 20000

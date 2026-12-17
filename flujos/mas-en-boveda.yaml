@@ -1,0 +1,65 @@
+# El "+" de dentro de una boveda: la entrada nueva tiene que entrar en ESA
+# boveda, no en "Sin clasificar". Se prueba sola, sin depender de otros flujos.
+appId: com.cesarronier.clave
+---
+- launchApp:
+    clearState: true
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Una boveda nueva.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 15000
+- tapOn: "Nueva bóveda"
+- extendedWaitUntil:
+    visible: "Nombre de la bóveda"
+    timeout: 15000
+- tapOn: "Nombre de la bóveda"
+- inputText: "Trabajo"
+- tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Trabajo"
+    timeout: 20000
+
+# 2. Se abre la boveda y se usa SU "+" de arriba.
+- tapOn: "Trabajo"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-abierta
+- tapOn:
+    id: "vault_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 15000
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Dentro de Trabajo"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Dentro de Trabajo"
+    timeout: 30000
+- takeScreenshot: evidencia/boveda-con-la-entrada
+
+# 3. Y en el cajon, la boveda cuenta la entrada nueva.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Trabajo"
+    timeout: 15000
+- takeScreenshot: evidencia/boveda-cuenta

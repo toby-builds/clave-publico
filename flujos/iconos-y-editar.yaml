@@ -1,0 +1,106 @@
+# Los tres arreglos de la tanda 0.5.33, en un telefono de verdad:
+#  1. el "Editar" de la barra de arriba de la ficha abre el formulario;
+#  2. el campo de dos pasos acepta un secreto Base32 y la ficha pinta el codigo
+#     con los segundos que le quedan;
+#  3. la lista pinta el icono del sitio (aqui github.com, con red) y la inicial
+#     con color cuando no hay icono (example.invalid, que no existe).
+appId: com.cesarronier.clave
+---
+- launchApp:
+    clearState: true
+
+# El borrado de datos puede matar el proceso justo cuando arranca (el sistema
+# quita la tarea): se cierra y se vuelve a abrir para no quedarse con un
+# proceso muerto que Maestro no puede usar.
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Una entrada con sitio real (icono del dominio) y 2FA.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "GitHub con dos pasos"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Sitio web"
+- inputText: "github.com"
+- tapOn: "Verificación en dos pasos (2FA)"
+- inputText: "JBSWY3DPEHPK3PXP"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "GitHub con dos pasos"
+    timeout: 30000
+
+# 2. Otra sin sitio valido: tiene que salir la inicial, no un hueco.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Sin icono"
+- tapOn: "Sitio web"
+- inputText: "example.invalid"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Sin icono"
+    timeout: 30000
+
+# Se espera a que la descarga del icono termine antes de la foto.
+- extendedWaitUntil:
+    visible: "GitHub con dos pasos"
+    timeout: 15000
+- takeScreenshot: evidencia/lista-iconos
+
+# 3. La ficha: codigo de un solo uso con segundos.
+- tapOn: "GitHub con dos pasos"
+- extendedWaitUntil:
+    visible: "Token 2FA (TOTP)"
+    timeout: 15000
+- takeScreenshot: evidencia/ficha-dos-pasos
+
+# 4. El "Editar" de arriba abre el formulario (antes no hacia nada).
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Crear|Guardar"
+    timeout: 15000
+- assertVisible: "Verificación en dos pasos (2FA)"
+- takeScreenshot: evidencia/editar-desde-arriba
+
+# 5. El menu de la entrada tiene que ofrecer mover a boveda (0.5.34).
+- tapOn:
+    id: "form_volver"
+# El formulario se abrio desde la ficha, asi que al cerrar se vuelve a la ficha,
+# no a la lista: primero se comprueba la ficha y despues se sale de ella.
+- extendedWaitUntil:
+    visible: "Token 2FA (TOTP)"
+    timeout: 15000
+- tapOn:
+    id: "entry_back"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- longPressOn: "GitHub con dos pasos"
+- assertVisible: "Mover a bóveda"
+- takeScreenshot: evidencia/menu-con-boveda

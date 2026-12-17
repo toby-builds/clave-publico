@@ -1,0 +1,33 @@
+# Captura de la pantalla de Detalles del respaldo, donde vive lo técnico.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Crear"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Respaldo automático"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Respaldo automático"
+- extendedWaitUntil:
+    visible: "Detalles del respaldo"
+    timeout: 15000
+- tapOn: "Detalles del respaldo"
+- extendedWaitUntil:
+    visible: "Bajar la última"
+    timeout: 15000

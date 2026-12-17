@@ -1,0 +1,13 @@
+# Respaldo cifrado de Clave.
+# El Worker corre en el servidor tres (cuenta de Instinct); el cubo es el de
+# boveda-respaldo de la cuenta principal de Toby, con carpeta propia, que él
+# autorizó el 3 de diciembre. El cubo no se puede enlazar entre cuentas, así que
+# el Worker firma contra la API S3 de R2 con sus llaves, guardadas como secretos.
+name = "clave-respaldo"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+R2_CUENTA = "74d3a8c8ff9357aca6c0fd816b735b23"
+R2_CUBO = "boveda-respaldo"
+R2_PREFIJO = "clave/respaldos/"

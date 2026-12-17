@@ -1,0 +1,75 @@
+# Las categorías nuevas: nombres de verdad, con su número, y al tocar una la
+# lista se queda solo con esas. Antes eran letras sueltas (A, B, C…) con un
+# número al lado.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 0. Una entrada de cada cosa: un inicio de sesión y una nota.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Entrada Login"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Entrada Login"
+    timeout: 30000
+
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva nota"
+    timeout: 15000
+- tapOn: "Nueva nota"
+- extendedWaitUntil:
+    visible: "Nota"
+    timeout: 15000
+- tapOn: "Nombre"
+- inputText: "Nota Categoria"
+- tapOn: "Cuerpo de la nota"
+- inputText: "Una nota para que la categoria de notas no este vacia."
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Nota Categoria"
+    timeout: 30000
+
+# 1. Las categorías: nombres, números y nada de letras.
+- tapOn:
+    id: "nav_grid"
+- extendedWaitUntil:
+    visible: "Categorías"
+    timeout: 15000
+- assertVisible: "Inicios de sesión"
+- assertVisible: "Notas"
+- assertVisible: "Tarjetas"
+- takeScreenshot: evidencia/categorias
+
+# 2. Al tocar una, la lista se queda con esas.
+- tapOn: "Inicios de sesión"
+- extendedWaitUntil:
+    visible: "Entrada Login"
+    timeout: 15000
+- assertNotVisible: "Nota Categoria"
+- takeScreenshot: evidencia/categorias-filtrado
+
+# 3. Y se vuelve a todo con la primera pestaña.
+- tapOn:
+    id: "nav_list"
+- extendedWaitUntil:
+    visible: "Nota Categoria"
+    timeout: 15000

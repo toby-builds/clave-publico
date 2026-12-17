@@ -1,0 +1,120 @@
+# Los importadores de la tanda 0.5.36, en un telefono de verdad:
+#  1. el CSV de Enpass entra con sus columnas por nombre;
+#  2. el CSV de KeePass entra con la cabecera "Account","Login Name",...
+#  3. el XML de KeePass entra con sus grupos como bovedas.
+#
+# Necesita los tres archivos de prueba que el workflow deja en /sdcard/Download.
+appId: com.cesarronier.clave
+---
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# El cajon nuevo: dos lineas por fila y separadores.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 15000
+- takeScreenshot: evidencia/cajon-dos-lineas
+
+# 1. CSV de Enpass.
+- scrollUntilVisible:
+    element:
+      text: "Importar contraseñas y códigos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "enpass-prueba.*"
+    timeout: 30000
+- tapOn: "enpass-prueba.*"
+- extendedWaitUntil:
+    visible: "Importar"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-enpass-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-enpass-resumen
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "PayPal"
+    timeout: 30000
+
+# 2. CSV de KeePass.
+- tapOn:
+    id: "vault_menu"
+- scrollUntilVisible:
+    element:
+      text: "Importar contraseñas y códigos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "keepass-prueba.csv"
+    timeout: 30000
+- tapOn: "keepass-prueba.csv"
+- extendedWaitUntil:
+    visible: "Importar"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-keepass-csv-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-keepass-csv-resumen
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "KeePass Demo"
+    timeout: 30000
+
+# 3. XML de KeePass, con sus grupos.
+- tapOn:
+    id: "vault_menu"
+- scrollUntilVisible:
+    element:
+      text: "Importar contraseñas y códigos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "keepass-prueba.xml"
+    timeout: 30000
+- tapOn: "keepass-prueba.xml"
+- extendedWaitUntil:
+    visible: "Importar"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-keepass-xml-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-keepass-xml-resumen
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "XML Trabajo"
+    timeout: 30000
+- takeScreenshot: evidencia/importar-keepass-xml-lista
+
+# El cajon con las bovedas que trajo el XML.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "XML Personal"
+    timeout: 15000
+- takeScreenshot: evidencia/cajon-con-bovedas-xml
+- tapOn:
+    point: "92%,12%"

@@ -1,0 +1,77 @@
+# La bateria completa, de noche y aparte.
+#
+# Durante el dia cada corrida prueba solo lo que cambio (dos o tres flujos).
+# La tanda entera de los 19 flujos corre aqui, una vez al dia, para que un
+# cambio en un sitio no rompa otro sin que nadie se entere.
+name: Bateria de noche
+
+on:
+  schedule:
+    # 3:15 de la mañana en Venezuela (UTC-4) = 07:15 UTC.
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 8.14.2
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK 36 y NDK 25.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;25.2.9519653" "cmake;3.22.1" > /dev/null
+
+      - name: Preparar la llave de firma
+        id: firma
+        env:
+          CLAVE_KEYSTORE_B64: ${{ secrets.CLAVE_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$CLAVE_KEYSTORE_B64" ]; then
+            echo "Sin llave en los secretos: se compila la variante de depuracion."
+            echo "tarea=:app:assembleLibreDebug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$CLAVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma/clave.jks"
+          echo "tarea=:app:assembleLibreRelease" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/firma/clave.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.CLAVE_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.CLAVE_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.CLAVE_KEY_PASSWORD }}
+        run: ./gradlew ${{ steps.firma.outputs.tarea }} --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-clave
+          path: app/build/outputs/apk/**/*.apk
+
+  pruebas:
+    needs: apk
+    uses: ./.github/workflows/molde-pruebas.yml
+    with:
+      app_id: com.cesarronier.clave
+      texto_listo: "Buscar en todos los elementos"
+      artefacto_apk: apk-clave
+      flujo_base: flujos/00-base.yaml
+      flujos: "todos"
+      api_level: 34
+      perfil: pixel_6
+      tope_flujo: 300
+      tope_tanda: 2400

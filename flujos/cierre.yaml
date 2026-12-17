@@ -1,0 +1,39 @@
+# Cierre automatico de la boveda: viene en "Nunca" (la boveda no se cierra
+# sola) y el ajuste se puede cambiar y se queda guardado.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Cerrar la bóveda sola"
+    timeout: 20000
+# Viene en Nunca.
+- assertVisible: "Nunca"
+- tapOn: "Cerrar la bóveda sola"
+- extendedWaitUntil:
+    visible: "5 minutos"
+    timeout: 15000
+- tapOn: "5 minutos"
+- extendedWaitUntil:
+    visible: "5 minutos"
+    timeout: 15000
+# Y se puede volver a Nunca.
+- tapOn: "Cerrar la bóveda sola"
+- extendedWaitUntil:
+    visible: "Nunca"
+    timeout: 15000
+- tapOn: "Nunca"
+- extendedWaitUntil:
+    visible: "Nunca"
+    timeout: 15000

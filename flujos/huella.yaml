@@ -1,0 +1,69 @@
+# La huella, al estilo de Notas: al elegir "Biométrico" en Ajustes, la app pide
+# la contraseña ahí mismo y la guarda con la huella en el acto.
+#
+# En el emulador NO hay ninguna huella registrada en el sistema, así que el
+# paso de guardar no puede completarse. Lo que este flujo comprueba aquí:
+#   1. que el diálogo de la contraseña sale al elegir Biométrico;
+#   2. que cancelar no deja el ajuste mentiroso (sigue en Ninguno);
+#   3. que con la contraseña escrita el error se VE ("Este teléfono no tiene
+#      ninguna huella registrada") en vez de tragarse en silencio;
+#   4. que entrar con la contraseña sigue funcionando.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Ajustes y "Bloquear con: Biométrico".
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Bloquear con"
+    timeout: 15000
+- tapOn: "Bloquear con"
+- extendedWaitUntil:
+    visible: "Biométrico"
+    timeout: 15000
+- tapOn: "Biométrico"
+
+# 2. El diálogo de la contraseña sale. Cancelar lo cierra sin tocar el ajuste.
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña para activar la huella"
+    timeout: 15000
+- tapOn: "Cancelar"
+- extendedWaitUntil:
+    visible: "Bloquear con"
+    timeout: 15000
+- assertVisible: "Ninguno"
+
+# 3. Otra vez, ahora con la contraseña escrita: el motivo se ve en el diálogo.
+- tapOn: "Bloquear con"
+- extendedWaitUntil:
+    visible: "Biométrico"
+    timeout: 15000
+- tapOn: "Biométrico"
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña para activar la huella"
+    timeout: 15000
+- tapOn: "Contraseña de la bóveda"
+- inputText: "ClavePrueba2026"
+- tapOn: "Activar"
+- extendedWaitUntil:
+    visible: "Este teléfono no tiene ninguna huella registrada."
+    timeout: 20000
+- tapOn: "Cancelar"
+
+# 4. Vuelta a la lista: entrar con la contraseña sigue funcionando.
+- tapOn:
+    id: "ajustes_volver"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000

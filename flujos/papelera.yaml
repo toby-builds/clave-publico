@@ -1,0 +1,96 @@
+# La papelera, de principio a fin y sin depender de los demas flujos:
+#  1. dos entradas repetidas, y el sobrante se manda a la Papelera;
+#  2. la Papelera aparece en el cajon con lo que tiene dentro;
+#  3. desde ahi se borra para siempre y ya no queda.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. La misma entrada dos veces.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Papelera Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Papelera Prueba"
+    timeout: 30000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Papelera Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Papelera Prueba"
+    timeout: 30000
+
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Duplicados"
+    timeout: 15000
+- tapOn: "Duplicados"
+- extendedWaitUntil:
+    visible: ".*sobrante.*"
+    timeout: 30000
+- tapOn: "Borrar .* sobrante.*"
+- extendedWaitUntil:
+    visible: "¿Mandar los sobrantes a la Papelera?"
+    timeout: 15000
+- tapOn: "Borrar"
+- extendedWaitUntil:
+    visible: "Listo"
+    timeout: 30000
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+
+# 2. La Papelera tiene que estar en el cajon.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Papelera"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-en-cajon
+- tapOn: "Papelera"
+- extendedWaitUntil:
+    visible: "Papelera Prueba"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-dentro
+
+# 3. Borrar para siempre desde la papelera.
+- longPressOn: "Papelera Prueba"
+- extendedWaitUntil:
+    visible: "Borrar para siempre"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-menu
+- tapOn: "Borrar para siempre"
+- extendedWaitUntil:
+    visible: "¿Borrar para siempre?"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-aviso
+- tapOn: "Borrar para siempre"
+- extendedWaitUntil:
+    visible: "Borrado"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-hecho
+- assertNotVisible: "Papelera Prueba"

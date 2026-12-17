@@ -1,0 +1,61 @@
+# Los adjuntos de la tanda 0.5.36, en un telefono de verdad:
+#  1. se adjunta una imagen a una entrada nueva;
+#  2. queda guardada en la entrada (se ve al volver a abrirla);
+#  3. se puede abrir con el visor del telefono.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Con adjunto"
+- tapOn: "Usuario"
+- inputText: "toby"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Adjuntar archivo"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Adjuntar archivo"
+# El selector de Android ensena miniaturas sin nombre: se toca la primera foto.
+- extendedWaitUntil:
+    visible: "prueba-recorte.*"
+    timeout: 30000
+- tapOn: "prueba-recorte.*"
+- extendedWaitUntil:
+    visible: ".*se guarda al dar Guardar.*"
+    timeout: 30000
+- takeScreenshot: evidencia/adjunto-en-formulario
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Con adjunto"
+    timeout: 30000
+
+# La entrada guardada: el adjunto sigue ahi al volver a abrirla.
+- tapOn: "Con adjunto"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 30000
+- tapOn: "Editar"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: '.*\.png.*'
+    direction: DOWN
+    visibilityPercentage: 50
+- takeScreenshot: evidencia/adjunto-guardado

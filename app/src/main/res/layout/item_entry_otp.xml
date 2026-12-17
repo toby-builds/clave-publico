@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El codigo de dos pasos dentro de su tarjeta, como en Proton: la etiqueta,
+     el codigo en dos bloques y, a la derecha, el arco que se cierra con los
+     segundos que quedan al lado. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/otp_caja"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="14dp">
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_lock_white_24dp"
+        android:tint="@color/clave_accent_soft" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/otp_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Token 2FA (TOTP)"
+            android:textColor="@color/clave_text2"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/otp_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:contentDescription="Código de dos pasos"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.06"
+            android:textColor="@color/clave_text"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+    <com.kunzisoft.keepass.app.ClaveAnillo
+        android:id="@+id/otp_anillo"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:contentDescription="Segundos que le quedan al código" />
+
+    <TextView
+        android:id="@+id/otp_segundos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:textColor="@color/clave_text"
+        android:textSize="15sp" />
+
+    <ImageView
+        android:id="@+id/otp_copy"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="2dp"
+        android:contentDescription="Copiar código"
+        android:padding="9dp"
+        android:src="@drawable/ic_copy_clave"
+        android:tint="@color/clave_accent_soft" />
+</LinearLayout>

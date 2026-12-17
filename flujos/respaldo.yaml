@@ -1,0 +1,132 @@
+# El respaldo automático, sin escribir la contraseña ni una vez:
+#  1. viene apagado de fábrica; al encenderlo sube la copia del día sola;
+#  2. "Subir ahora" fuerza una subida con la llave ya guardada;
+#  3. un cambio después de la subida del día (una entrada nueva) y la app al
+#     fondo: la copia vuelve a subir sola, sin esperar al día siguiente;
+#  4. "Detalles del respaldo" tiene lo técnico y la bajada de la última copia.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Crear"
+    timeout: 15000
+# El cajón ahora va por secciones: la fila del respaldo está más abajo.
+- scrollUntilVisible:
+    element:
+      text: "Respaldo automático"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Respaldo automático"
+- extendedWaitUntil:
+    visible: "Detalles del respaldo"
+    timeout: 15000
+- takeScreenshot: evidencia/respaldo-ventana
+
+# 1. Se enciende (por su nombre accesible: el texto es el mismo de la fila).
+- tapOn: "Encender el respaldo automático"
+- takeScreenshot: evidencia/respaldo-encendido
+
+# 2. Subida forzada, para ver el mensaje con la fecha.
+- tapOn: "Subir ahora"
+- extendedWaitUntil:
+    visible: "Subida la copia del .*"
+    timeout: 90000
+- takeScreenshot: evidencia/respaldo-subido
+
+- tapOn: "Cerrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+
+# 3. Un cambio después de la copia del día: una entrada nueva.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Cambio Respaldo"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Cambio Respaldo"
+    timeout: 30000
+- takeScreenshot: evidencia/respaldo-cambio
+
+# 4. La app al fondo: ahí es donde sube lo que cambió (con unos segundos de
+#    espera para no subir cinco veces si guarda cinco cosas seguidas).
+- pressKey: Home
+- launchApp
+# Al irse al fondo la app se cierra con llave (es lo que debe hacer), así que al
+# volver hay que entrar otra vez antes de seguir.
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- takeScreenshot: evidencia/respaldo-vuelto
+
+# 5. Lo técnico, en su pantalla: bajar la última y comprobar que se descifra.
+- tapOn:
+    id: "vault_menu"
+- scrollUntilVisible:
+    element:
+      text: "Respaldo automático"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Respaldo automático"
+- extendedWaitUntil:
+    visible: "Detalles del respaldo"
+    timeout: 15000
+- tapOn: "Detalles del respaldo"
+- extendedWaitUntil:
+    visible: "Bajar la última"
+    timeout: 15000
+# La red del emulador a veces se cae a mitad: si la bajada no llega, se
+# reintenta una vez antes de darla por fallada.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Bajar la última"
+      - extendedWaitUntil:
+          visible: "Bajada la copia del .*"
+          timeout: 90000
+- takeScreenshot: evidencia/respaldo-bajado
+# Se cierra Detalles y la ventana, y se vuelve a abrir: ahí la línea tiene que
+# traer la fecha Y la hora de la copia.
+- tapOn: "Cerrar"
+- tapOn: "Cerrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- tapOn:
+    id: "vault_menu"
+- scrollUntilVisible:
+    element:
+      text: "Respaldo automático"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Respaldo automático"
+- extendedWaitUntil:
+    visible: "Última copia: .* [0-9]{2}:[0-9]{2}"
+    timeout: 30000

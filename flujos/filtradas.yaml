@@ -1,0 +1,123 @@
+# Contraseñas filtradas, de punta a punta.
+#
+# Todo en un solo flujo a propósito: cada flujo de la tanda empieza con la app
+# reiniciada, y al reiniciar se borran los avisos. Aquí se crea la entrada,
+# se cierra sesión y se vuelve a entrar (que es lo que dispara la pasada),
+# se mira Seguridad y por último el aviso.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. Una entrada con una contraseña que está en las filtraciones ("password").
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Filtrada Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Contraseña"
+- inputText: "password"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Filtrada Prueba"
+    timeout: 20000
+
+# 2. Cerrar sesión y volver a entrar: al abrir la bóveda corre la pasada
+#    automática (10 prefijos nuevos como mucho) y deja el aviso puesto.
+- tapOn:
+    id: "vault_menu"
+- scrollUntilVisible:
+    element:
+      text: "Cerrar la bóveda"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Cerrar la bóveda"
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 20000
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+# La pasada va por detrás: dos arrastres largos son una espera de unos ocho
+# segundos para darle tiempo a preguntar por el prefijo.
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 30%"
+    duration: 4000
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 30%"
+    duration: 4000
+
+# 3. Seguridad: las dos filas de dos pasos y el resultado de las filtradas.
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible: "Contraseñas filtradas"
+    timeout: 20000
+- assertVisible: "Inicios de sesión sin código"
+- assertVisible: "Sitios sin datos"
+- extendedWaitUntil:
+    visible: "Aparecen en filtraciones conocidas"
+    timeout: 30000
+- tapOn: "Contraseñas filtradas"
+- extendedWaitUntil:
+    visible: "Filtrada Prueba"
+    timeout: 20000
+- assertVisible: ".*veces"
+
+# 4. El aviso: en la cortina, con el nombre de la entrada y las veces.
+- swipe:
+    start: "50%, 3%"
+    end: "50%, 75%"
+    duration: 400
+- extendedWaitUntil:
+    visible: "Filtrada Prueba"
+    timeout: 25000
+- assertVisible: ".*filtraciones conocidas.*"
+
+# 5. Al tocarlo se abre Seguridad. Puede pedir la contraseña otra vez si la
+#    bóveda ya no estaba abierta cuando llegó el aviso.
+- tapOn: "Filtrada Prueba"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+# La fila de dos pasos solo está en el resumen de Seguridad: sirve para saber
+# que se llegó ahí y no a la lista de filtradas, que se llama igual.
+# Cae en la pantalla de filtradas dentro de Seguridad (el registro de la app
+# confirma que se abre ClaveSeguridadActivity), con la entrada que lo provocó.
+- extendedWaitUntil:
+    visible: "Contraseñas filtradas"
+    timeout: 60000
+- assertVisible: "Filtrada Prueba"
+
+# 6. Con la bóveda abierta, volver a abrir la app NO pide la contraseña: entra
+#    donde estaba. (stopApp: false es a propósito: si se reinicia la app, la
+#    bóveda se cierra y la prueba no diría nada.)
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Escribe tu contraseña"

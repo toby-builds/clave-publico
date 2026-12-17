@@ -1,0 +1,135 @@
+# Cambiar la contraseña de la bóveda, con bóveda de prueba.
+#
+# Lo que comprueba, en orden:
+#   1. la fila de Ajustes y su pantalla, con la línea que aclara que esta
+#      contraseña no es la del ecosistema;
+#   2. que con la contraseña actual equivocada no se toca nada y lo dice;
+#   3. que con la actual buena se cambia y sale el aviso;
+#   4. que la nueva abre la bóveda de verdad, con la app cerrada y vuelta a abrir;
+#   5. que la vieja ya no abre;
+#   6. que se puede volver a la de siempre, y que entonces la otra deja de abrir.
+#
+# Al final la bóveda queda con la contraseña de siempre (ClavePrueba2026), para
+# que los demás flujos no dependan del orden.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. La fila y su pantalla.
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Cambiar la contraseña de la bóveda"
+    timeout: 20000
+- tapOn: "Cambiar la contraseña de la bóveda"
+- extendedWaitUntil:
+    visible: "Esta es la contraseña de tu bóveda de Contraseñas. No es la del ecosistema."
+    timeout: 20000
+
+# 2. Con la actual equivocada: no se toca nada y se dice.
+- tapOn: "Contraseña actual"
+- inputText: "NoEsLaBuena2026"
+- tapOn: "Contraseña nueva"
+- inputText: "ZanahoriaLarga2026"
+- tapOn: "Repite la contraseña nueva"
+- inputText: "ZanahoriaLarga2026"
+- tapOn: "Cambiar la contraseña"
+- extendedWaitUntil:
+    visible: "La contraseña actual no abre la bóveda. No se cambió nada."
+    timeout: 30000
+
+# 3. Con la actual buena: se cambia y sale el aviso.
+- tapOn: "Contraseña actual"
+- eraseText: 40
+- inputText: "ClavePrueba2026"
+- tapOn: "Cambiar la contraseña"
+- extendedWaitUntil:
+    visible: "Contraseña cambiada"
+    timeout: 60000
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Tema"
+    timeout: 20000
+
+# 4. La nueva abre la bóveda de verdad: app cerrada y vuelta a abrir.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 30000
+- tapOn: "Contraseña"
+- inputText: "ZanahoriaLarga2026"
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 5. Y la vieja ya no abre.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 30000
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Entrar"
+# El aviso sale debajo de los campos: con el teclado puesto queda tapado.
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Contraseña incorrecta."
+    timeout: 30000
+# Y no entra: la lista no aparece con la contraseña vieja.
+- assertNotVisible: "Buscar en todos los elementos"
+
+# 6. Se vuelve a la de siempre.
+- tapOn: "Contraseña"
+- eraseText: 40
+- inputText: "ZanahoriaLarga2026"
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Cambiar la contraseña de la bóveda"
+    timeout: 20000
+- tapOn: "Cambiar la contraseña de la bóveda"
+- extendedWaitUntil:
+    visible: "Contraseña actual"
+    timeout: 20000
+- tapOn: "Contraseña actual"
+- inputText: "ZanahoriaLarga2026"
+- tapOn: "Contraseña nueva"
+- inputText: "ClavePrueba2026"
+- tapOn: "Repite la contraseña nueva"
+- inputText: "ClavePrueba2026"
+- tapOn: "Cambiar la contraseña"
+- extendedWaitUntil:
+    visible: "Contraseña cambiada"
+    timeout: 60000
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Tema"
+    timeout: 20000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña"
+    timeout: 30000
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000

@@ -1,0 +1,97 @@
+# La pantalla de duplicados de la tanda 0.5.36, en un telefono de verdad:
+#  1. dos entradas con el mismo nombre y usuario se agrupan;
+#  2. la vista previa dice cual se queda y cual sobra, sin tocar nada;
+#  3. "Borrar sobrantes" manda el sobrante a la Papelera, de donde se recupera.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# 1. La misma entrada dos veces, a mano.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Repetido Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Repetido Prueba"
+    timeout: 30000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Repetido Prueba"
+- tapOn: "Usuario"
+- inputText: "toby"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Repetido Prueba"
+    timeout: 30000
+
+# 2. La pantalla de duplicados: vista previa antes de tocar nada.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Duplicados"
+    timeout: 15000
+- takeScreenshot: evidencia/duplicados-en-cajon
+- tapOn: "Duplicados"
+# Con muchos repetidos la pantalla es larga: se comprueba el resumen de arriba.
+- extendedWaitUntil:
+    visible: ".*con repetidos.*"
+    timeout: 30000
+- takeScreenshot: evidencia/duplicados-vista-previa
+
+# 3. Elegir cuál se va (nada se elige solo) y mandarlo a la Papelera.
+- tapOn: "Elegir Repetido Prueba"
+- extendedWaitUntil:
+    visible: "Mandar .* a la Papelera"
+    timeout: 15000
+- tapOn: "Mandar .* a la Papelera"
+- extendedWaitUntil:
+    visible: "¿Mandar a la Papelera lo marcado?"
+    timeout: 15000
+- tapOn: "Mandar"
+- extendedWaitUntil:
+    visible: "Listo"
+    timeout: 30000
+- takeScreenshot: evidencia/duplicados-hecho
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+
+# 4. La lista de atras se rehace sola al volver, y la Papelera aparece en el
+# cajon con lo que se movio. La fila de Papelera solo existe si la entrada ya
+# cuenta como papelera, y solo sale si la lista se ha vuelto a recorrer: eso
+# comprueba las dos cosas de una vez.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Papelera"
+    timeout: 15000
+- takeScreenshot: evidencia/duplicados-cajon
+
+# 5. Y se recupera: dentro de la Papelera esta la que se mando.
+- tapOn: "Papelera"
+- extendedWaitUntil:
+    visible: "Repetido Prueba"
+    timeout: 15000
+- takeScreenshot: evidencia/duplicados-en-papelera

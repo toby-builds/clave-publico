@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clave_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clave_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:id="@+id/vault_menu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Bóvedas"
+                android:padding="8dp"
+                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+
+            <!-- Como Proton: el nombre de lo que se esta viendo, con la flecha
+                 que abre la lista de bovedas, y el boton de crear a la derecha. -->
+            <TextView
+                android:id="@+id/vault_list_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:letterSpacing="0.01"
+                android:text="Todos los elementos"
+                android:textColor="@color/clave_text"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/vault_chevron"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="⌄"
+                android:textColor="@color/clave_text2"
+                android:textSize="18sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/vault_crear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="8dp"
+                android:text="Crear"
+                android:textColor="@color/clave_accent_soft"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Dentro de una boveda, el "+" para anadir una entrada a esa
+                 boveda, que es donde Toby lo buscaba. -->
+            <ImageView
+                android:id="@+id/vault_add"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Nuevo elemento en esta bóveda"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_add_clave"
+                android:tint="@color/clave_text"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_search_field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search_clave" android:tint="@color/clave_text2" />
+
+            <EditText
+                android:id="@+id/vault_search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Buscar en todos los elementos"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/clave_text"
+                android:textColorHint="@color/clave_text2"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/vault_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingTop="8dp" />
+
+        <!-- Barra de 56 dp, la medida de Proton (PassHomeBottomBar.kt), con los
+             iconos centrados. Medido sobre la captura de Proton de su telefono:
+             los centros caen en el mismo sitio (36/108/180/251/323 contra
+             35/107/179/250/322), asi que no hay que bajar nada. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@color/clave_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/nav_list"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:contentDescription="Elementos"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+
+            <ImageView
+                android:id="@+id/nav_shield"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:contentDescription="Seguridad"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_shield" android:tint="@color/clave_text" />
+
+            <ImageView
+                android:id="@+id/nav_add"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:contentDescription="Nuevo elemento"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_add_clave" android:tint="@color/clave_text" />
+
+            <ImageView
+                android:id="@+id/nav_grid"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:contentDescription="Categorías"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_grid" android:tint="@color/clave_text" />
+
+            <ImageView
+                android:id="@+id/nav_profile"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:contentDescription="Perfil"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_person" android:tint="@color/clave_text" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/drawer_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/clave_scrim"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/drawer_panel"
+        android:layout_width="300dp"
+        android:layout_height="match_parent"
+        android:background="@color/clave_bg"
+        android:orientation="vertical"
+        android:paddingTop="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Bóvedas"
+            android:textColor="@color/clave_text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Las bovedas y las acciones del cajon, en una sola lista que se
+             puede desplazar: con dos lineas por fila no caben todas de una. -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/drawer_vaults"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/clave_border" />
+
+                <LinearLayout
+                    android:id="@+id/drawer_acciones"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

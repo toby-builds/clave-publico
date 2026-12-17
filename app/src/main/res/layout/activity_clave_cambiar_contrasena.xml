@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clave_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clave_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:id="@+id/contrasena_volver"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Volver"
+                android:padding="8dp"
+                android:src="@drawable/ic_back_clave"
+                android:tint="@color/clave_text" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:letterSpacing="0.01"
+                android:text="Cambiar la contraseña"
+                android:textColor="@color/clave_text"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/contrasena_formulario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="32dp">
+
+            <!-- Lo que Toby cree que es una sola contraseña para todo: se dice aquí, sin tecnicismos. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Esta es la contraseña de tu bóveda de Contraseñas. No es la del ecosistema."
+                android:textColor="@color/clave_text2"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/contrasena_actual"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_field_clave"
+                android:hint="Contraseña actual"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:singleLine="true"
+                android:textColor="@color/clave_text"
+                android:textColorHint="@color/clave_text2"
+                android:textSize="16sp" />
+
+            <EditText
+                android:id="@+id/contrasena_nueva"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_field_clave"
+                android:hint="Contraseña nueva"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:singleLine="true"
+                android:textColor="@color/clave_text"
+                android:textColorHint="@color/clave_text2"
+                android:textSize="16sp" />
+
+            <EditText
+                android:id="@+id/contrasena_repetir"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_field_clave"
+                android:hint="Repite la contraseña nueva"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:singleLine="true"
+                android:textColor="@color/clave_text"
+                android:textColorHint="@color/clave_text2"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/contrasena_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/clave_peligro"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="La contraseña nueva no se guarda en ningún sitio. Si la olvidas, no hay quien la recupere."
+                android:textColor="@color/clave_text2"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/contrasena_cambiar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_button_clave"
+                android:gravity="center"
+                android:text="Cambiar la contraseña"
+                android:textAlignment="center"
+                android:textColor="@color/clave_accent_text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/contrasena_hecho"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="32dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/contrasena_hecho_titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Contraseña cambiada"
+                android:textColor="@color/clave_text"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/contrasena_hecho_texto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Tu bóveda ya abre con la nueva. La nueva no se guarda en ningún sitio: si la olvidas, no hay quien la recupere."
+                android:textColor="@color/clave_text2"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/contrasena_listo"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/bg_button_clave"
+                android:gravity="center"
+                android:text="Listo"
+                android:textAlignment="center"
+                android:textColor="@color/clave_accent_text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

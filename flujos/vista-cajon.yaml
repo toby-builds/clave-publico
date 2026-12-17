@@ -1,0 +1,20 @@
+# Captura del cajón por secciones, arriba: Crear, Herramientas y Respaldo.
+# El flujo termina con el cajón abierto; la captura la saca el molde al cerrar.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Crear"
+    timeout: 15000

@@ -1,0 +1,36 @@
+# El ojo de la contraseña en el formulario de crear una entrada.
+#
+# Mismo control que en la pantalla de ver la entrada: se puede mirar lo que se
+# escribe y se vuelve a tapar.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Ojo Prueba"
+- tapOn: "Contraseña"
+- inputText: "claveOjo2026"
+# Tapada: no se lee.
+- assertNotVisible: "claveOjo2026"
+# Se toca el ojo y se lee.
+- tapOn: "Mostrar u ocultar"
+- assertVisible: "claveOjo2026"
+# Y se vuelve a tapar.
+- tapOn: "Mostrar u ocultar"
+- assertNotVisible: "claveOjo2026"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Ojo Prueba"
+    timeout: 20000

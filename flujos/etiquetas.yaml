@@ -1,0 +1,47 @@
+# Etiquetas: se escriben al crear o editar y salen en la fila de la lista.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Con Etiquetas"
+- tapOn: "Contraseña"
+- inputText: "claveEtiquetas2026"
+# El campo de etiquetas queda debajo del teclado, que tapa media pantalla: con
+# el teclado puesto no hay forma de llegar a él. Se baja el teclado, se baja
+# hasta la sección ETIQUETAS y se toca el campo por su nombre accesible
+# ("Etiquetas" a secas es también la etiqueta de arriba).
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "ETIQUETAS"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn: "Etiquetas de la entrada"
+- inputText: "casa, trabajo"
+# Otra vez el teclado: lo escrito está en el campo, pero tapado. Se baja para
+# poder comprobarlo y para ver el formulario entero antes de guardar.
+- hideKeyboard
+- assertVisible: "casa, trabajo"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Con Etiquetas"
+    timeout: 20000
+- assertVisible: ".*#casa #trabajo.*"
+# Y se encuentra buscando por la etiqueta.
+- tapOn: "Buscar en todos los elementos"
+- inputText: "trabajo"
+- assertVisible: "Con Etiquetas"
