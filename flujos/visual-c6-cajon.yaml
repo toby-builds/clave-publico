@@ -16,5 +16,12 @@ appId: com.cesarronier.clave.prueba
 - tapOn:
     id: "vault_menu"
 - extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Papelera"
+    timeout: 20000
+- tapOn: "Organizar bóvedas"
+- extendedWaitUntil:
     visible: "Nueva bóveda"
     timeout: 20000

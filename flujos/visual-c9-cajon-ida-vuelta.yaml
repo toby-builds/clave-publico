@@ -28,6 +28,9 @@ appId: com.cesarronier.clave.prueba
 - extendedWaitUntil:
     visible: "Bóvedas"
     timeout: 20000
+- extendedWaitUntil:
+    visible: "Papelera"
+    timeout: 20000
 - back
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"
@@ -38,6 +41,9 @@ appId: com.cesarronier.clave.prueba
     id: "vault_menu"
 - extendedWaitUntil:
     visible: "Bóvedas"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Papelera"
     timeout: 20000
 - tapOn:
     id: "drawer_scrim"
