@@ -16,6 +16,15 @@ name: Version final (paquete oficial, firmada)
 # Toby diga. El sabor de prueba sigue compilandose en su workflow de siempre.
 
 on:
+  # Se puede lanzar a mano desde Actions, y tambien sale sola cuando cambia la
+  # version: un paquete nuevo se compila y se firma sin depender de la pagina.
+  # (GitHub solo deja lanzar a mano los workflows que estan en la rama por
+  # defecto, y este vive en clon-proton.)
+  push:
+    branches: [clon-proton]
+    paths:
+      - version.properties
+      - ".github/workflows/final.yml"
   workflow_dispatch:
     inputs:
       flujos:
