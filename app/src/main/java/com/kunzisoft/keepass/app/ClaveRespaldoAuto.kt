@@ -139,15 +139,24 @@ object ClaveRespaldoAuto {
     private fun prefsPortal(context: Context) =
         context.getSharedPreferences("clave_portal", Context.MODE_PRIVATE)
 
-    fun marcarPendienteDeRecargar(context: Context) {
-        prefsPortal(context).edit().putBoolean("pendiente", true).apply()
+    /**
+     * @param aparte ruta de la copia del telefono que se guardo aparte justo
+     * antes de poner la del portal. Vacia si no hay ninguna (por ejemplo al
+     * restaurar una copia a mano).
+     */
+    fun marcarPendienteDeRecargar(context: Context, aparte: String = "") {
+        prefsPortal(context).edit().putString("pendiente", aparte).apply()
     }
 
     fun hayPendienteDeRecargar(context: Context): Boolean =
-        prefsPortal(context).getBoolean("pendiente", false)
+        prefsPortal(context).contains("pendiente")
+
+    /** La copia del telefono que se aparto, para poder fusionarla. */
+    fun apartePendiente(context: Context): String =
+        prefsPortal(context).getString("pendiente", "").orEmpty()
 
     fun olvidarPendienteDeRecargar(context: Context) {
-        prefsPortal(context).edit().putBoolean("pendiente", false).apply()
+        prefsPortal(context).edit().remove("pendiente").apply()
     }
 
     /** La fecha del archivo la ultima vez que la app lo miro. */
@@ -338,8 +347,10 @@ object ClaveRespaldoAuto {
         val mensaje = "Copia del portal aplicada (" + copia.fecha + "): " + claro.size +
             " bytes. La del telefono quedo en " + aparte.name + ". No se subio nada."
         // Queda anotado para que la pantalla recargue la boveda abierta en
-        // cuanto pueda, sin pedir la contrasena otra vez.
-        marcarPendienteDeRecargar(context)
+        // cuanto pueda, sin pedir la contrasena otra vez. Se apunta tambien la
+        // copia del telefono que se guardo aparte: con ella se fusionan las dos
+        // en cuanto la boveda este abierta.
+        marcarPendienteDeRecargar(context, aparte.absolutePath)
         android.util.Log.i("ClaveRespaldoAuto", mensaje)
         // Se avisa a la pantalla para que recargue la boveda sin cerrarla, si
         // esta abierta.
