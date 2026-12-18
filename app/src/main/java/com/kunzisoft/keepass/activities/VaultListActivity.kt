@@ -1026,7 +1026,8 @@ class VaultListActivity : DatabaseActivity() {
         fila.gravity = android.view.Gravity.CENTER_VERTICAL
         // 50 dp de alto con las dos lineas dentro: lo que se aprobo.
         // Proton (HomeDrawerRow.kt:79-82): 16 dp a la izquierda y 12 arriba y
-        // abajo; el icono de 44 y 12 dp hasta el texto.
+        // abajo; el icono de 40 y 12 dp hasta el texto (VaultIcon.kt:49-56, que
+        // lo dibuja en un circulo de 40).
         fila.minimumHeight = dp(68)
         fila.setPadding(dp(16), dp(12), dp(16), dp(12))
 
@@ -1043,14 +1044,14 @@ class VaultListActivity : DatabaseActivity() {
         // El hueco del icono va siempre, con icono o sin el, para que los
         // nombres queden alineados en toda la columna.
         val marco = android.widget.FrameLayout(this)
-        marco.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        marco.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         if (bitmap != null) {
             val vista = android.widget.ImageView(this)
-            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
+            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(40), dp(40))
                 .apply { gravity = android.view.Gravity.CENTER }
             vista.setImageBitmap(
                 ClaveIconos.iconoRedondo(
-                    bitmap, dp(44),
+                    bitmap, dp(40),
                     ContextCompat.getColor(this, R.color.clave_logo_box),
                     "boveda|" + label
                 )
@@ -1059,20 +1060,20 @@ class VaultListActivity : DatabaseActivity() {
             marco.addView(vista)
         } else if (inicial != null) {
             val vista = android.widget.ImageView(this)
-            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
+            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(40), dp(40))
                 .apply { gravity = android.view.Gravity.CENTER }
             vista.setImageBitmap(
-                ClaveIconos.letraBitmap(inicial, dp(44), ClaveIconos.color(inicial))
+                ClaveIconos.letraBitmap(inicial, dp(40), ClaveIconos.color(inicial))
             )
             vista.contentDescription = label
             marco.addView(vista)
         } else if (icono != 0) {
             val fondo = android.widget.ImageView(this)
-            fondo.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
+            fondo.layoutParams = android.widget.FrameLayout.LayoutParams(dp(40), dp(40))
                 .apply { gravity = android.view.Gravity.CENTER }
             fondo.setImageBitmap(
                 ClaveIconos.circuloBitmap(
-                    dp(44), ContextCompat.getColor(this, R.color.clave_logo_box)
+                    dp(40), ContextCompat.getColor(this, R.color.clave_logo_box)
                 )
             )
             marco.addView(fondo)
