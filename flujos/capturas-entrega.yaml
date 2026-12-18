@@ -1,0 +1,53 @@
+# Capturas para la revision de una entrega: boveda abierta, lista con una
+# entrada y la entrada abierta. No comprueba nada mas.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+# Telefono nuevo: se crea la boveda con la contrasena de las pruebas.
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+# Boveda que ya existe: se entra con la misma.
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- takeScreenshot: evidencia/01-boveda-abierta
+
+# Una entrada con sitio web, para ver el logo del sitio en la fila.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Facebook"
+- tapOn: "Usuario"
+- inputText: "toby@example.invalid"
+- tapOn: "Sitio web"
+- inputText: "facebook.com"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- takeScreenshot: evidencia/02-lista-entradas
+
+# Abrir la entrada: aqui se veria si revienta.
+- tapOn: "Facebook"
+- extendedWaitUntil:
+    visible: "Facebook"
+    timeout: 30000
+- takeScreenshot: evidencia/03-entrada-abierta

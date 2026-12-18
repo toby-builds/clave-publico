@@ -1,0 +1,87 @@
+name: Capturas en emulador
+
+# Instala un APK ya firmado en un emulador, abre la app, crea una entrada de
+# prueba y deja las capturas en la rama "capturas". No compila nada y no
+# publica nada fuera del repositorio.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama_apk:
+        description: "Rama donde esta el APK firmado"
+        required: false
+        default: "apk-firmada"
+      archivo_apk:
+        description: "Nombre del APK dentro de esa rama"
+        required: false
+        default: "clave-0.5.70-firmada.apk"
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Traer el APK firmado
+        env:
+          RAMA: ${{ inputs.rama_apk }}
+          ARCHIVO: ${{ inputs.archivo_apk }}
+        run: |
+          set -e
+          mkdir -p apk
+          git fetch --depth 1 origin "$RAMA"
+          git show "FETCH_HEAD:$ARCHIVO" > "apk/$ARCHIVO"
+          ls -l apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y capturas
+        env:
+          APP_ID: com.cesarronier.clave
+          TEXTO_LISTO: "Buscar en todos los elementos"
+          APK_GLOB: apk/*.apk
+          TOPE_FLUJO: 300
+          TOPE_TANDA: 1200
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash ci/molde/molde.sh flujos/capturas-entrega.yaml
+
+      - name: Dejar las capturas en la rama capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          fi
+          cd "$RUNNER_TEMP/rama"
+          ls -l
+          git init -q -b capturas
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas de la entrega" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas
