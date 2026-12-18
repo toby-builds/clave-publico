@@ -190,7 +190,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             "Contraseñas comunes encontradas en vulneraciones de datos",
             0, R.drawable.ic_nav_shield
         ) {
-            if (filtradas.isNotEmpty()) pintarLista("Contraseñas comprometidas", filtradas)
+            // Sin el "si hay algo": esa guarda dejaba la fila muerta al tocarla
+            // cuando el contador estaba en cero. Proton siempre entra en la lista.
+            pintarLista("Contraseñas comprometidas", filtradas)
         }
         numeroFiltradas = numeroComprometidas
         fraseFiltradas = fraseComprometidas

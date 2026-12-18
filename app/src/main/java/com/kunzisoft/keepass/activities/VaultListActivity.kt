@@ -212,6 +212,11 @@ class VaultListActivity : DatabaseActivity() {
      */
     private val pantallaLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            // Si se venia buscando algo, el filtro dejaba fuera justo lo que se
+            // acaba de guardar: la entrada existia y la lista parecia vacia.
+            // Al volver se limpia la busqueda, como cuando Proton cierra el
+            // buscador al cambiar de pantalla.
+            if (!searchView.text.isNullOrEmpty()) searchView.text.clear()
             hayQueRecargar = true
             mDatabase?.let { database -> onDatabaseRetrieved(database) }
         }
