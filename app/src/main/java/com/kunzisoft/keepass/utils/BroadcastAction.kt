@@ -43,6 +43,8 @@ const val DATABASE_START_TASK_ACTION = "com.kunzisoft.keepass.DATABASE_START_TAS
 const val DATABASE_STOP_TASK_ACTION = "com.kunzisoft.keepass.DATABASE_STOP_TASK_ACTION"
 
 const val LOCK_ACTION = "com.kunzisoft.keepass.LOCK"
+/** Se puso en el telefono la copia del portal: hay que recargar la boveda. */
+const val RESPALDO_APLICADO_ACTION = "com.kunzisoft.keepass.RESPALDO_APLICADO"
 const val UPDATE_TIMEOUT_PROGRESS_ACTION = "com.kunzisoft.keepass.UPDATE_TIMEOUT_PROGRESS"
 const val EXTRA_PROGRESS = "com.kunzisoft.keepass.EXTRA_PROGRESS"
 const val REMOVE_ENTRY_MAGIKEYBOARD_ACTION = "com.kunzisoft.keepass.REMOVE_ENTRY_MAGIKEYBOARD"

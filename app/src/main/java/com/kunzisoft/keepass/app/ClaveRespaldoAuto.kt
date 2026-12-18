@@ -139,6 +139,16 @@ object ClaveRespaldoAuto {
     }
 
     /**
+     * Pregunta al servidor aunque la boveda del telefono no haya cambiado. Es
+     * lo que se hace al abrir la app: si lo ultimo se edito en el navegador, la
+     * copia del portal es mas nueva y se pone en el telefono sin tocar nada.
+     */
+    fun preguntarAlServidor(context: Context) {
+        if (!activo(context)) return
+        encolarSubida(context)
+    }
+
+    /**
      * Encola la subida con los 10 segundos de freno. Con KEEP: si ya hay una
      * pedida, no se reinicia su espera. Con REPLACE, entrar y salir de la lista
      * reiniciaba la cuenta y el trabajo podia no llegar a correr nunca.
@@ -181,6 +191,15 @@ object ClaveRespaldoAuto {
             if (decision == ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL) {
                 val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
                 return Resultado(true, mensaje, false, aplicadaDelPortal = true)
+            }
+
+            // Si el telefono no cambio y el servidor no tiene nada mas nuevo,
+            // no hay nada que hacer: asi el trabajo de cada 15 minutos puede
+            // preguntar siempre sin volver a subir la misma boveda.
+            if (decision == ClaveRespaldoConflicto.Decision.SUBIR &&
+                archivo.lastModified() <= ClaveRespaldoLlave.subidaMtime(context)
+            ) {
+                return Resultado(true, "La boveda no cambio: no hay nada que subir", false)
             }
 
             // Nunca se pisa una copia del servidor que no sea la nuestra sin
@@ -271,6 +290,16 @@ object ClaveRespaldoAuto {
         val mensaje = "Copia del portal aplicada (" + copia.fecha + "): " + claro.size +
             " bytes. La del telefono quedo en " + aparte.name + ". No se subio nada."
         android.util.Log.i("ClaveRespaldoAuto", mensaje)
+        // Se avisa a la pantalla para que recargue la boveda sin cerrarla, si
+        // esta abierta.
+        try {
+            com.kunzisoft.keepass.utils.sendInternalBroadcast(
+                context,
+                com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar a la pantalla", e)
+        }
         avisar(
             context,
             "Copia del portal aplicada",

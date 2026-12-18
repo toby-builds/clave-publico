@@ -28,10 +28,9 @@ class ClaveRespaldoWorker(
             android.util.Log.i("ClaveRespaldoAuto", "trabajo: no hay boveda que subir")
             return Result.success()
         }
-        if (archivo.lastModified() <= ClaveRespaldoLlave.subidaMtime(contexto)) {
-            android.util.Log.i("ClaveRespaldoAuto", "trabajo: la boveda no cambio, no se sube")
-            return Result.success()
-        }
+        // Aunque la boveda no haya cambiado, se pregunta al servidor: lo ultimo
+        // pudo editarse en el navegador, y entonces lo que hay que hacer es
+        // bajarlo, no subir. subir() decide, y si no hay nada nuevo no sube.
         if (!ClaveRespaldoLlave.hayLlave(contexto)) {
             // Antes se iba en silencio. Ahora se apunta el intento y se
             // reintenta: lo mas normal es que el telefono este bloqueado y la

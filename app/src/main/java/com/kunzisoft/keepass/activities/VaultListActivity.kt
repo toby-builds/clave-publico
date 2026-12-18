@@ -379,7 +379,12 @@ class VaultListActivity : DatabaseActivity() {
         // del teléfono, y eso puede tardar: en el hilo principal se notaba como
         // un tirón al entrar.
         val paraElRespaldo = applicationContext
-        Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(paraElRespaldo) }.start()
+        Thread {
+            // Al abrir la app se pregunta al servidor aunque la boveda no haya
+            // cambiado: si lo ultimo se edito en el navegador, la copia del
+            // portal es mas nueva y se pone aqui sin tocar nada.
+            com.kunzisoft.keepass.app.ClaveRespaldoAuto.preguntarAlServidor(paraElRespaldo)
+        }.start()
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
         pedirPermisoDeAvisos()
@@ -404,8 +409,45 @@ class VaultListActivity : DatabaseActivity() {
      * Al irse la app a segundo plano se sube lo que haya cambiado: si añade una
      * contraseña y cierra, la copia sube sin esperar al día siguiente.
      */
+    /**
+     * Cuando el respaldo pone en el telefono la copia del portal, se recarga la
+     * boveda abierta para que se vea lo nuevo sin cerrar sesion. Si la recarga
+     * no puede, la app lo dice y la boveda se queda como estaba.
+     */
+    private val receptorRespaldo = object : android.content.BroadcastReceiver() {
+        override fun onReceive(contexto: android.content.Context, intencion: android.content.Intent) {
+            if (intencion.action != com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION) return
+            runOnUiThread {
+                try {
+                    if (mDatabase?.loaded == true) {
+                        mDatabaseViewModel.reloadDatabase(
+                            fixDuplicateUuid = false,
+                            forceReload = true
+                        )
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("ClaveRespaldoAuto", "no se pudo recargar", e)
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            receptorRespaldo,
+            android.content.IntentFilter(com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
     override fun onStop() {
         super.onStop()
+        try {
+            unregisterReceiver(receptorRespaldo)
+        } catch (_: Exception) {
+        }
         val paraElRespaldo = applicationContext
         Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(paraElRespaldo) }.start()
     }
