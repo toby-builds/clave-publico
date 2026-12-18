@@ -1,21 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paleta oscura de Clave, copiada token por token del codigo de Proton Pass
+  (protonpass/android-pass, rama main, GPLv3 como esta app):
+
+    pass/common-ui/api/.../PassColors.kt, bloque Dark  -> que token usa cada cosa
+    pass/common-ui/api/.../PassPalette.kt               -> el hexadecimal del token
+
+  Cada valor de aqui es el token de Proton que le toca, con su nombre de alla:
+    clave_bg          = backgroundNorm            = EerieBlack        #191927
+    clave_surface     = backgroundWeak            = DarkGunmetal      #1F1F31
+    clave_border      = inputBorderNorm           = NightHorizon      #343441
+    clave_text        = textNorm                  = MistyGray         #D1D1D4
+    clave_text2       = textWeak                  = StoneHarbor       #8C8C93
+    clave_hint        = textHint                  = NightSlate        #50505B
+    clave_accent      = interactionNormMajor2     = BlueIris          #9292F9
+    clave_accent_soft = interactionNormMajor1     = Cornflower        #7777F8
+    clave_accent_text = interactionNormContrast   = EerieBlack        #191927
+    clave_peligro     = signalDanger              = VanillaIce        #F08FA4
+    clave_logo_box    = inputBackgroundStrong     = MysticNightFall   #282839
+    clave_scrim       = backdrop                  = Black32           #52000000
+    clave_verde       = signalSuccess             = OceanGreen        #4AB89A
+    clave_verde_suave = aliasInteractionNormMinor1 = MoonlitWave      #26333D
+    clave_search_bg   = searchBarBackground       = SmokyBlack        #0E0E0E
+    clave_bar         = bottomBarBackground       = ShadowyCove       #13131D
+    clave_icon_weak   = textWeak                  = StoneHarbor       #8C8C93
+-->
 <resources>
-    <!-- Paleta oscura de Clave, basada en Proton Pass -->
     <color name="clave_bg">#191927</color>
     <color name="clave_surface">#1F1F31</color>
     <color name="clave_border">#343441</color>
     <color name="clave_text">#D1D1D4</color>
     <color name="clave_text2">#8C8C93</color>
-    <color name="clave_hint">#5F5F69</color>
-    <color name="clave_accent">#A779FF</color>
-    <color name="clave_accent_soft">#A779FF</color>
+    <color name="clave_hint">#50505B</color>
+    <color name="clave_accent">#9292F9</color>
+    <color name="clave_accent_soft">#7777F8</color>
     <color name="clave_accent_text">#191927</color>
-    <color name="clave_peligro">#F0647E</color>
-    <color name="clave_logo_box">#2A2A3D</color>
-    <color name="clave_scrim">#B3000000</color>
-    <color name="clave_verde">#4FD1A5</color>
-    <color name="clave_verde_suave">#1F3D35</color>
-    <color name="clave_search_bg">#252538</color>
+    <color name="clave_peligro">#F08FA4</color>
+    <color name="clave_logo_box">#282839</color>
+    <color name="clave_scrim">#52000000</color>
+    <color name="clave_verde">#4AB89A</color>
+    <color name="clave_verde_suave">#26333D</color>
+    <color name="clave_search_bg">#0E0E0E</color>
     <color name="clave_bar">#13131D</color>
     <color name="clave_icon_weak">#8C8C93</color>
 </resources>
