@@ -91,8 +91,18 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
           BT="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p apk "$RUNNER_TEMP/firma"
-          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
-          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          echo "Secreto recibido: ${#FIRMA_B64} caracteres"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz" \
+            || { echo "El secreto ANDROID_SIGNING_B64 no es base64 valido." >&2; exit 1; }
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma" \
+            || { echo "No se pudo descomprimir el tar.gz del secreto (vacio o cortado)." >&2; exit 1; }
+          for f in llave.jks alias.txt pass.txt; do
+            if [ ! -s "$RUNNER_TEMP/firma/$f" ]; then
+              echo "Falta $f dentro del secreto." >&2
+              exit 1
+            fi
+          done
+          echo "Keystore, alias y contrasena listos; alias=$(cat "$RUNNER_TEMP/firma/alias.txt")"
           APK=$(ls app/build/outputs/apk/prueba/release/*.apk | head -1)
           echo "APK compilado: $APK"
           "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
