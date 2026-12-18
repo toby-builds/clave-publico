@@ -342,7 +342,8 @@ class VaultEntryActivity : AppCompatActivity() {
         vistaEtiqueta.setTextColor(
             androidx.core.content.ContextCompat.getColor(this, R.color.clave_text2)
         )
-        vistaEtiqueta.textSize = 13f
+        // Etiqueta del campo: la SectionTitle de Proton, 14 sp en peso normal.
+        vistaEtiqueta.textSize = 14f
         columna.addView(vistaEtiqueta)
 
         val vistaValor = TextView(this)
@@ -350,7 +351,8 @@ class VaultEntryActivity : AppCompatActivity() {
         vistaValor.setTextColor(
             androidx.core.content.ContextCompat.getColor(this, colorValor)
         )
-        vistaValor.textSize = if (monospace) 20f else 17f
+        // Valor del campo: body1 de Proton, 16 sp.
+        vistaValor.textSize = 16f
         if (monospace) vistaValor.typeface = android.graphics.Typeface.MONOSPACE
         vistaValor.setPadding(0, dp(2), 0, 0)
         columna.addView(vistaValor)
