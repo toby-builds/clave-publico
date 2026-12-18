@@ -773,7 +773,7 @@ class VaultListActivity : DatabaseActivity() {
         }
     }
 
-    /** Como Proton: las bovedas y, debajo, la papelera cuando tiene algo. Sin plantillas. */
+    /** Como Proton: las bovedas y, debajo, la papelera cuando tiene algo. */
     private fun buildDrawer(database: ContextualDatabase) {
         drawerVaults.removeAllViews()
         accionesCajon.removeAllViews()
@@ -878,7 +878,7 @@ class VaultListActivity : DatabaseActivity() {
             icono = R.drawable.ic_tipo_nota
         )
 
-        // Lo que se puede hacer desde el cajon, agrupado por para que es.
+        // Lo que se puede hacer desde el cajon: solo "Crear" y "Sesión".
         addDrawerSeccion("Crear")
         addDrawerRow(
             "Nueva nota", -1, null,
@@ -898,60 +898,9 @@ class VaultListActivity : DatabaseActivity() {
             icono = R.drawable.ic_tipo_password,
             accion = { closeDrawer(); ClaveGenerador.mostrar(this) { } }
         )
-        addDrawerSeccion("Herramientas")
-        addDrawerRow(
-            "Duplicados", -1, null,
-            detalle = detalleDuplicados(),
-            icono = R.drawable.ic_content_copy_white_24dp,
-            accion = {
-                // El cajon se cierra antes de salir: si se queda abierto, al
-                // volver tapa la lista y parece que la pantalla no hizo nada.
-                closeDrawer()
-                duplicadosLauncher.launch(ClaveDuplicadosActivity.intent(this))
-            }
-        )
-        addDrawerRow(
-            "Escanear QR para un código de dos pasos", -1, null,
-            detalle = "El QR que da el sitio al activar los dos pasos",
-            icono = R.drawable.ic_shield_white_24dp,
-            accion = { elegirOrigenQr(paraDosPasos = true) }
-        )
-        addDrawerRow(
-            "Escanear QR para una entrada nueva", -1, null,
-            detalle = "De un QR con la dirección del sitio",
-            icono = R.drawable.ic_add_clave,
-            accion = { elegirOrigenQr(paraDosPasos = false) }
-        )
-        addDrawerSeccion("Respaldo")
-        addDrawerRow(
-            "Guardar una copia en el teléfono", -1, null,
-            detalle = "Un archivo .kdbx; eliges dónde (Descargas, Drive, Dropbox)",
-            icono = R.drawable.ic_file_key_white_24dp,
-            accion = {
-                closeDrawer()
-                exportarLauncher.launch(ClaveExportar.nombreSugerido())
-            }
-        )
-        addDrawerRow(
-            "Respaldo automático", -1, null,
-            detalle = "Una copia al día, cifrada con tu contraseña",
-            icono = R.drawable.ic_nube_clave,
-            accion = {
-                val base = mDatabase
-                closeDrawer()
-                if (base == null) aviso("La bóveda no está abierta") else
-                    com.kunzisoft.keepass.app.ClaveRespaldoUi.mostrar(this, base)
-            }
-        )
-        addDrawerSeccion("Ajustes")
-        temaDetalle = addDrawerRow(
-            "Tema", -1, null,
-            detalle = "Ahora: del sistema",
-            accion = { elegirTema() }
-        )
-        pintarEtiquetaTema()
+
         // Cerrar sesión va aparte, abajo del todo: no es un ajuste que se toca
-        // a menudo y no debe quedar pegado a Tema.
+        // a menudo y no debe quedar pegado a Crear.
         addDrawerSeccion("Sesión")
         addDrawerRow(
             "Cerrar la bóveda", -1, null,

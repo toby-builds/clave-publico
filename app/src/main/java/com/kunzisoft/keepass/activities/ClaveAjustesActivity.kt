@@ -8,14 +8,20 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.activities.legacy.DatabaseActivity
 import com.kunzisoft.keepass.activities.ClaveBiometric
 import com.kunzisoft.keepass.app.ClaveAjustes
 import com.kunzisoft.keepass.app.ClaveBarras
+import com.kunzisoft.keepass.app.ClaveExportar
+import com.kunzisoft.keepass.app.ClaveGuardado
+import com.kunzisoft.keepass.app.ClaveQr
+import com.kunzisoft.keepass.app.ClaveRespaldoUi
 import com.kunzisoft.keepass.app.ClaveTema
+import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.settings.PreferencesUtil
 
 /**
@@ -27,7 +33,50 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
  * se cierra al apagar la pantalla ni al salir, solo al cerrar sesion. Con PIN o
  * Biometrico se pide al abrir.
  */
-class ClaveAjustesActivity : AppCompatActivity() {
+class ClaveAjustesActivity : DatabaseActivity() {
+
+    /** La boveda abierta. La trae DatabaseActivity, igual que en Duplicados. */
+    private var baseAbierta: ContextualDatabase? = null
+
+    private var qrParaDosPasos = false
+
+    override val mostrarProgreso: Boolean = false
+    override fun applyCustomStyle(): Boolean = false
+
+    /** Copia de la boveda en un archivo, como la fila del cajon. */
+    private val exportarLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { destino ->
+            if (destino == null) return@registerForActivityResult
+            val base = baseAbierta
+            if (base == null) {
+                android.widget.Toast.makeText(
+                    this, "La bóveda no está abierta", android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@registerForActivityResult
+            }
+            val guardada = ClaveGuardado.guardar(this, base)
+            val copiada = ClaveExportar.copiar(this, base, destino)
+            android.util.Log.i(
+                "ClaveExportar",
+                "copia terminada=" + copiada + " bovedaEscrita=" + guardada
+            )
+            android.widget.Toast.makeText(
+                this,
+                if (copiada) "Copia guardada" else "No se pudo guardar la copia",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+
+    /** El QR de una imagen del telefono. La camara no esta en esta pantalla. */
+    private val qrImagenLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) leerQrDeImagen(uri)
+        }
+
+    override fun onDatabaseRetrieved(database: ContextualDatabase) {
+        baseAbierta = database
+        pintar()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,6 +185,36 @@ class ClaveAjustesActivity : AppCompatActivity() {
             }
         }
 
+        // Herramientas y Respaldo viven aqui desde que salieron del cajon: el
+        // cajon queda como el de Proton, solo con las bovedas y lo que se crea.
+        bloque(contenedor, "Herramientas") { tarjeta ->
+            selector(tarjeta, "Duplicados", "Abrir") {
+                startActivity(ClaveDuplicadosActivity.intent(this))
+            }
+            selector(tarjeta, "Escanear QR para un código de dos pasos", "Elegir imagen") {
+                elegirImagenParaQr(paraDosPasos = true)
+            }
+            selector(tarjeta, "Escanear QR para una entrada nueva", "Elegir imagen") {
+                elegirImagenParaQr(paraDosPasos = false)
+            }
+        }
+
+        bloque(contenedor, "Respaldo") { tarjeta ->
+            selector(tarjeta, "Guardar una copia en el teléfono", "Elegir") {
+                exportarLauncher.launch(ClaveExportar.nombreSugerido())
+            }
+            selector(tarjeta, "Respaldo automático", "Abrir") {
+                val base = baseAbierta
+                if (base == null) {
+                    android.widget.Toast.makeText(
+                        this, "La bóveda no está abierta", android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    ClaveRespaldoUi.mostrar(this, base)
+                }
+            }
+        }
+
         // Cierre de sesion al final, fuera de los bloques de ajustes.
         val hueco = View(this)
         hueco.layoutParams = LinearLayout.LayoutParams(1, 20)
@@ -205,6 +284,64 @@ class ClaveAjustesActivity : AppCompatActivity() {
                 finish()
             }
             .show()
+    }
+
+    /**
+     * El QR se lee de una imagen ya guardada. La camara y la creacion de la
+     * entrada con el secreto de dos pasos siguen viviendo en la lista, que es
+     * quien tiene la boveda a mano: aqui solo se abre el formulario.
+     */
+    private fun elegirImagenParaQr(paraDosPasos: Boolean) {
+        qrParaDosPasos = paraDosPasos
+        try {
+            qrImagenLauncher.launch(arrayOf("image/*"))
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(
+                this, "No hay app para elegir imágenes", android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun leerQrDeImagen(uri: android.net.Uri) {
+        val texto = ClaveQr.leerUri(this, uri)
+        if (texto.isNullOrBlank()) {
+            android.widget.Toast.makeText(
+                this, "No se encontró ningún código QR en la imagen", android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        if (qrParaDosPasos) {
+            val codigo = ClaveQr.codigo(texto)
+            if (codigo == null) {
+                android.widget.Toast.makeText(
+                    this, "El QR no es de dos pasos", android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return
+            }
+            // Crear la entrada con el secreto se hace en la lista, que es la que
+            // tiene la boveda y la pantalla de la entrada nueva.
+            android.widget.Toast.makeText(
+                this, "Abre este QR desde la lista: allí se crea la entrada", android.widget.Toast.LENGTH_LONG
+            ).show()
+        } else {
+            val direccion = ClaveQr.direccion(texto)
+            if (direccion.isNullOrBlank()) {
+                android.widget.Toast.makeText(
+                    this, "El QR no tiene una dirección web", android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return
+            }
+            startActivity(
+                ClaveFormularioActivity.intent(
+                    this,
+                    ClaveFormularioActivity.TIPO_LOGIN,
+                    null,
+                    null,
+                    direccion,
+                    direccion
+                )
+            )
+        }
     }
 
     private fun nombreTema(): String = when (ClaveTema.actual(this)) {
