@@ -232,25 +232,24 @@
         android:background="@color/clave_scrim"
         android:visibility="gone" />
 
-    <LinearLayout
+<LinearLayout
         android:id="@+id/drawer_panel"
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:background="?attr/colorSurface"
         android:orientation="vertical"
-        android:paddingStart="16dp"
+        android:paddingStart="@dimen/clave_margin_start"
         android:paddingTop="16dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="@dimen/clave_margin_end"
         android:visibility="gone">
 
         <TextView
+            style="@style/ClaveText.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.01"
             android:text="Bóvedas"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textColor="?attr/colorOnSurface" />
 
         <!-- Las bovedas y las acciones del cajon, en una sola lista que se
              puede desplazar: con dos lineas por fila no caben todas de una. -->
@@ -274,7 +273,7 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"
+                    android:layout_height="@dimen/clave_divider_height"
                     android:background="?attr/colorOutline" />
 
                 <LinearLayout
