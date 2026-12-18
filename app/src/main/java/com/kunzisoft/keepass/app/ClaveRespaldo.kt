@@ -102,7 +102,11 @@ object ClaveRespaldo {
 
     /** Pide al servidor la firma para subir la copia de hoy. */
     fun pedirSubida(permiso: String): Copia {
-        val texto = llamar("$SERVIDOR/subir", permiso, "POST")
+        // "origen=telefono": el servidor no avisa al telefono de su propia subida.
+        val texto = llamar(
+            "$SERVIDOR/subir", permiso, "POST",
+            mapOf("X-Clave-Origen" to "telefono")
+        )
         val url = campo(texto, "url")
         return Copia(url, campo(texto, "clave"), campo(texto, "fecha"), campo(texto, "actualizado"))
     }
@@ -116,6 +120,25 @@ object ClaveRespaldo {
             android.util.Log.i("ClaveRespaldo", "sin copia previa: " + e.message)
             null
         }
+    }
+
+    /**
+     * Apunta en el servidor el identificador del teléfono para los avisos.
+     * Va con el mismo permiso que la subida: el servidor no ve la contraseña.
+     */
+    fun registrarDispositivo(permiso: String, token: String, paquete: String): Boolean {
+        val conexion = URL("$SERVIDOR/token").openConnection() as HttpURLConnection
+        conexion.requestMethod = "POST"
+        conexion.doOutput = true
+        conexion.setRequestProperty("Authorization", "Bearer $permiso")
+        conexion.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+        conexion.connectTimeout = 20000
+        conexion.readTimeout = 30000
+        val cuerpo = "{\"token\":\"" + token + "\",\"paquete\":\"" + paquete + "\"}"
+        conexion.outputStream.use { it.write(cuerpo.toByteArray(Charsets.UTF_8)) }
+        val codigo = conexion.responseCode
+        android.util.Log.i("ClaveRespaldo", "token registrado=" + codigo)
+        return codigo in 200..299
     }
 
     /** Sube los bytes ya cifrados a la dirección firmada. Devuelve el código. */
@@ -141,10 +164,16 @@ object ClaveRespaldo {
         return conexion.inputStream.use { it.readBytes() }
     }
 
-    private fun llamar(direccion: String, permiso: String, metodo: String): String {
+    private fun llamar(
+        direccion: String,
+        permiso: String,
+        metodo: String,
+        cabeceras: Map<String, String> = emptyMap()
+    ): String {
         val conexion = URL(direccion).openConnection() as HttpURLConnection
         conexion.requestMethod = metodo
         conexion.setRequestProperty("Authorization", "Bearer $permiso")
+        for ((nombre, valor) in cabeceras) conexion.setRequestProperty(nombre, valor)
         conexion.connectTimeout = 20000
         conexion.readTimeout = 30000
         val codigo = conexion.responseCode

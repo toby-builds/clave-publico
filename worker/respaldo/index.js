@@ -15,6 +15,8 @@
  *   POST /subir?nueva=1    -> igual, pero solo si el objeto no existe todavía
  *   GET  /ultimo           -> { url, clave, fecha }   firma la bajada de la última
  *   GET  /lista            -> { copias: [...] }       lo que hay, sin firmar nada
+ *   POST /token            -> { ok, dispositivos }    apunta el identificador del
+ *                             telefono para los avisos de Firebase
  *
  * La subida condicional es lo que hace falta para que dos teléfonos no se pisen:
  * la firma incluye la cabecera If-Match, así que el teléfono está obligado a
@@ -25,15 +27,27 @@
  * autorizó el 3 de diciembre, con una carpeta propia para Clave. El Worker
  * corre en la cuenta del servidor tres: ahí no hay nada de él.
  *
- * Variables: R2_CUENTA, R2_CUBO, R2_PREFIJO, R2_ACCESS_KEY, R2_SECRET_KEY.
+ * Variables: R2_CUENTA, R2_CUBO, R2_PREFIJO, R2_ACCESS_KEY, R2_SECRET_KEY,
+ * FCM_SERVICE_ACCOUNT (el JSON de la cuenta de servicio de Firebase) y
+ * FCM_PROYECTO (por defecto calendario-toby).
+ *
+ * Avisos: cuando la copia se sube desde el portal (navegador), el Worker manda
+ * un mensaje de datos de Firebase al tema "clave". El telefono lo recibe y hace
+ * lo mismo que al abrirse: preguntar al servidor y ponerse al dia. El mensaje no
+ * lleva nada de la boveda, solo dice que hay algo nuevo. El telefono no se avisa
+ * a si mismo: manda la cabecera X-Clave-Origen: telefono y el Worker lo calla.
  */
 
 const DIAS_QUE_SE_GUARDAN = 20;
+/** Tema de Firebase al que se suscribe Clave. Uno propio, aparte de Recordatorios. */
+const TEMA = 'clave';
+/** El acceso a Firebase dura una hora: se guarda y se reusa. */
+let accesoGuardado = { valor: '', hasta: 0 };
 const REGION = 'auto';
 const SERVICIO = 's3';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const token = (request.headers.get('Authorization') || '').replace('Bearer ', '').trim();
     if (!token || token.length < 32) {
@@ -75,6 +89,11 @@ export default {
       }
       const firmada = await presign(env, 'PUT', clave, 900, {}, cabeceras);
       await limpiar(env, carpeta);
+      // Si el que sube es el telefono, no hace falta avisarle a si mismo.
+      const origen = (request.headers.get('X-Clave-Origen') || '').trim().toLowerCase();
+      if (origen !== 'telefono') {
+        ctx.waitUntil(avisar(env));
+      }
       return json({
         url: firmada,
         clave,
@@ -97,6 +116,14 @@ export default {
         fecha: ultima.fecha,
         actualizado: enIso(cabeza.actualizado),
       });
+    }
+
+    if (url.pathname === '/token' && request.method === 'POST') {
+      const cuerpo = await request.json().catch(() => ({}));
+      const delTelefono = String(cuerpo.token || '').trim();
+      if (delTelefono.length < 20) return json({ error: 'falta el token' }, 400);
+      const dispositivos = await apuntarDispositivo(env, carpeta, delTelefono);
+      return json({ ok: true, dispositivos: dispositivos.length });
     }
 
     if (url.pathname === '/lista' && request.method === 'GET') {
@@ -184,6 +211,147 @@ function json(cuerpo, estado = 200) {
     status: estado,
     headers: { 'content-type': 'application/json' },
   });
+}
+
+// ------------------------------------------------------------- avisos (FCM)
+
+/** La lista de telefonos apuntados para los avisos. Vive en el cubo, en la
+ * carpeta del usuario, y no lleva nada de la boveda: solo identificadores. */
+async function leerDispositivos(env, carpeta) {
+  try {
+    const url = await presign(env, 'GET', `${carpeta}dispositivos.json`, 60);
+    const respuesta = await fetch(url);
+    if (!respuesta.ok) return [];
+    const datos = await respuesta.json();
+    return Array.isArray(datos) ? datos : [];
+  } catch (e) {
+    console.log('dispositivos ilegibles', e && e.message);
+    return [];
+  }
+}
+
+/** Apunta el telefono si no estaba ya. Devuelve la lista entera. */
+async function apuntarDispositivo(env, carpeta, token) {
+  const lista = await leerDispositivos(env, carpeta);
+  const ya = lista.find((d) => d.token === token);
+  const ahora = new Date().toISOString();
+  if (ya) {
+    ya.visto = ahora;
+  } else {
+    lista.push({ token, visto: ahora });
+  }
+  const url = await presign(env, 'PUT', `${carpeta}dispositivos.json`, 120);
+  const respuesta = await fetch(url, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(lista),
+  });
+  if (!respuesta.ok) console.log('no se pudo guardar el dispositivo', respuesta.status);
+  return lista;
+}
+
+/**
+ * Avisa al telefono de que hay copia nueva. Es un mensaje de datos, sin bloque
+ * de notificacion: el aviso lo pinta la app cuando ya ha aplicado el cambio.
+ */
+async function avisar(env) {
+  try {
+    const acceso = await accesoFcm(env);
+    if (!acceso) return;
+    const proyecto = env.FCM_PROYECTO || 'calendario-toby';
+    const respuesta = await fetch(
+      `https://fcm.googleapis.com/v1/projects/${proyecto}/messages:send`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${acceso}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          message: {
+            topic: TEMA,
+            data: { tipo: 'respaldo-nuevo', cuando: new Date().toISOString() },
+            android: { priority: 'high' },
+          },
+        }),
+      }
+    );
+    if (!respuesta.ok) {
+      console.log('aviso fcm fallo', respuesta.status, (await respuesta.text()).slice(0, 300));
+    }
+  } catch (e) {
+    console.log('aviso fcm error', e && e.message);
+  }
+}
+
+/** El acceso de Firebase, firmando un JWT con la cuenta de servicio. */
+async function accesoFcm(env) {
+  if (!env.FCM_SERVICE_ACCOUNT) {
+    console.log('sin FCM_SERVICE_ACCOUNT: no se avisa');
+    return '';
+  }
+  const ahora = Math.floor(Date.now() / 1000);
+  if (accesoGuardado.valor && accesoGuardado.hasta > ahora + 60) return accesoGuardado.valor;
+
+  const cuenta = JSON.parse(env.FCM_SERVICE_ACCOUNT);
+  const cabecera = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const cuerpo = b64url(
+    JSON.stringify({
+      iss: cuenta.client_email,
+      scope: 'https://www.googleapis.com/auth/firebase.messaging',
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: ahora,
+      exp: ahora + 3600,
+    })
+  );
+  const llave = await crypto.subtle.importKey(
+    'pkcs8',
+    pemAbytes(cuenta.private_key),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const firma = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    llave,
+    new TextEncoder().encode(`${cabecera}.${cuerpo}`)
+  );
+  const jwt = `${cabecera}.${cuerpo}.${b64urlBytes(new Uint8Array(firma))}`;
+
+  const respuesta = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt,
+    }),
+  });
+  if (!respuesta.ok) {
+    console.log('acceso fcm fallo', respuesta.status, (await respuesta.text()).slice(0, 300));
+    return '';
+  }
+  const datos = await respuesta.json();
+  accesoGuardado = { valor: datos.access_token || '', hasta: ahora + 3000 };
+  return accesoGuardado.valor;
+}
+
+/** La llave privada del JSON (texto PEM) en bytes. */
+function pemAbytes(pem) {
+  const limpio = String(pem)
+    .replace(/-----BEGIN [^-]+-----/, '')
+    .replace(/-----END [^-]+-----/, '')
+    .replace(/\s+/g, '');
+  const binario = atob(limpio);
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+  return bytes;
+}
+
+function b64url(texto) {
+  return b64urlBytes(new TextEncoder().encode(texto));
+}
+
+function b64urlBytes(bytes) {
+  let binario = '';
+  for (const b of bytes) binario += String.fromCharCode(b);
+  return btoa(binario).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 // ---------------------------------------------------------------- firma S3

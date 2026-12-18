@@ -353,6 +353,14 @@
             android:enabled="true"
             android:exported="false" />
         <!-- Receiver for Autofill -->
+        <!-- Avisos del portal: despierta la app para aplicar el cambio. -->
+        <service
+            android:name="com.kunzisoft.keepass.app.ClaveAvisosFcm"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <service
             android:name="com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService"
             android:label="@string/app_name"

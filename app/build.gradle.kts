@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Los avisos del portal necesitan la configuracion de Firebase. Si el archivo
+// no esta (por ejemplo en una copia del codigo sin la configuracion), la app se
+// compila igual y simplemente no recibe avisos: no se rompe la compilacion.
+val hayFirebase = file("google-services.json").exists()
+if (hayFirebase) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
@@ -27,7 +35,8 @@ android {
 
     defaultConfig {
         applicationId = "com.cesarronier.clave"
-        minSdk = 19
+        // 21 por firebase-messaging; el telefono de Toby es Android 12.
+        minSdk = 21
         targetSdk = 36
         versionCode = (versionProps["VERSION_CODE"] ?: "50000").toInt()
         versionName = versionProps["VERSION_NAME"] ?: "0.0.0"
@@ -193,6 +202,10 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.work.runtime)
+    // Avisos del portal por Firebase. La libreria va siempre para que el codigo
+    // compile; sin google-services.json no hay configuracion y no llega ningun
+    // aviso, pero la app funciona igual.
+    implementation(libs.firebase.messaging)
     // Modules import
     implementation(project(":database"))
     implementation(project(":icon-pack"))

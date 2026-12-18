@@ -388,6 +388,9 @@ class VaultListActivity : DatabaseActivity() {
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
         pedirPermisoDeAvisos()
+        // Si el telefono ya tenia su identificador de avisos de una sesion
+        // anterior, se manda al servidor en cuanto hay permiso de respaldo.
+        com.kunzisoft.keepass.app.ClaveAvisos.asegurarSuscripcion(paraElRespaldo)
         // Viniendo de un aviso de contraseña filtrada, se abre Seguridad.
         if (com.kunzisoft.keepass.app.ClaveFiltradas.consumirPedidoDeSeguridad()) {
             com.kunzisoft.keepass.app.ClaveFiltradas.olvidarPendientes(this)
