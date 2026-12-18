@@ -67,7 +67,9 @@ appId: com.cesarronier.clave.prueba
     timeout: 120000
 - takeScreenshot: evidencia/v02-importar-resumen
 - tapOn: "Listo"
+# La lista se ve con lo que se importo; no se afirma un nombre concreto
+# porque el orden no es alfabetico y cambia con cada importacion.
 - extendedWaitUntil:
-    visible: "Amazon"
+    visible: "Hoy"
     timeout: 60000
 - takeScreenshot: evidencia/v03-lista
