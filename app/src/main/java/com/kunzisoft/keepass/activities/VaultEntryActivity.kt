@@ -62,7 +62,7 @@ class VaultEntryActivity : AppCompatActivity() {
         tipo = intent.getStringExtra(EXTRA_TIPO) ?: ClaveFormularioActivity.TIPO_LOGIN
 
         findViewById<ImageView>(R.id.entry_back).setOnClickListener { finish() }
-        findViewById<ImageView>(R.id.entry_edit).setOnClickListener { abrirEdicion() }
+        findViewById<TextView>(R.id.entry_edit).setOnClickListener { abrirEdicion() }
         findViewById<ImageView>(R.id.entry_more).setOnClickListener { masAcciones() }
         findViewById<TextView>(R.id.entry_open_site).setOnClickListener {
             if (sitioActual.isNotEmpty()) {

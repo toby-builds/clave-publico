@@ -62,20 +62,20 @@
                     android:textSize="18sp" />
             </LinearLayout>
 
-            <!-- La accion de la derecha, con la letra de cuerpo de Proton
-                 (body1Medium: 16 sp, peso 500) y su morado de accion. -->
+            <!-- Proton lleva en la esquina una pildora morada con la palabra
+                 "Crear" (recorte 05-boton-crear). Se copia tal cual. -->
             <TextView
                 android:id="@+id/vault_crear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.03"
-                android:paddingStart="12dp"
+                android:background="@drawable/bg_pildora_acento"
+                android:paddingStart="18dp"
                 android:paddingTop="8dp"
-                android:paddingEnd="12dp"
+                android:paddingEnd="18dp"
                 android:paddingBottom="8dp"
                 android:text="Crear"
-                android:textColor="@color/clave_accent"
-                android:textSize="16sp"
+                android:textColor="@color/clave_accent_text"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <!-- Dentro de una boveda, el "+" para anadir una entrada a esa

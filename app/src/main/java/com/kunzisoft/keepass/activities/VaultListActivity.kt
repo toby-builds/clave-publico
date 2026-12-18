@@ -3030,7 +3030,6 @@ class VaultListActivity : DatabaseActivity() {
             private val logo: android.widget.ImageView = view.findViewById(R.id.row_logo)
             private val title: TextView = view.findViewById(R.id.row_title)
             private val subtitle: TextView = view.findViewById(R.id.row_subtitle)
-            private val more: android.widget.ImageView = view.findViewById(R.id.row_more)
             private val otpIcono: android.widget.ImageView = view.findViewById(R.id.row_otp)
 
             fun bind(row: VaultRow) {
@@ -3092,7 +3091,6 @@ class VaultListActivity : DatabaseActivity() {
                 } else {
                     View.GONE
                 }
-                more.setOnClickListener { onLongPress(row) }
                 itemView.setOnLongClickListener {
                     onLongPress(row)
                     true
