@@ -286,12 +286,14 @@ class ClaveFormularioActivity : DatabaseActivity() {
             Campo("alias", "Alias de correo", TEXTO, pista = "nombre@dominio"),
             Campo("nota", "Nota", MULTILINEA)
         )
+        // El orden y los nombres de Proton (CreateSshKeyScreen.kt): la clave,
+        // luego el usuario y luego el anfitrion, cada uno en su tarjeta.
         TIPO_SSH -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "Servidor de casa"),
-            Campo("host", "Servidor (host)", TEXTO, pista = "192.168.1.10"),
-            Campo("puerto", "Puerto", NUMERO, pista = "22"),
-            Campo("usuario", "Usuario", TEXTO, pista = "root"),
-            Campo("contrasena", "Contraseña o clave privada", CONTRASENA, protegido = true),
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("contrasena", "Clave privada o contraseña", CONTRASENA, protegido = true, tarjeta = "clave"),
+            Campo("usuario", "Nombre de usuario", TEXTO, tarjeta = "usuario"),
+            Campo("host", "Anfitrión", TEXTO, tarjeta = "anfitrion"),
+            Campo("puerto", "Puerto", NUMERO, tarjeta = "anfitrion"),
             Campo("nota", "Nota", MULTILINEA)
         )
         TIPO_WIFI -> listOf(
