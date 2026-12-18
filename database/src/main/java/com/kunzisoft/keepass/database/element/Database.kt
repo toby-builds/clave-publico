@@ -1259,7 +1259,10 @@ open class Database {
         entry.parent?.let { padre ->
             if (padre.getChildEntries().any { it.nodeId == entry.nodeId }) return padre
         }
-        return getGroupIndexes().firstOrNull { grupo ->
+        val grupos: Collection<Group> = mDatabaseKDBX?.getGroupIndexes()
+            ?: mDatabaseKDB?.getGroupIndexes()
+            ?: emptyList()
+        return grupos.firstOrNull { grupo ->
             grupo.getChildEntries().any { it.nodeId == entry.nodeId }
         }
     }
