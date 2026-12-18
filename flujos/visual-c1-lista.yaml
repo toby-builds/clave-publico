@@ -3,8 +3,11 @@
 # escribir en /sdcard en Android 14).
 appId: com.cesarronier.clave.prueba
 ---
-- launchApp:
-    clearState: true
+# Sin clearState: el borrado de datos deja la tarea vieja a medio quitar y el
+# sistema mata el proceso recien creado (logcat: "Force stopping ... clear data"
+# y 150 ms despues "remove task"). El molde ya instala sobre emulador limpio.
+- stopApp
+- launchApp
 - runFlow:
     when:
       visible: "isn't responding"
