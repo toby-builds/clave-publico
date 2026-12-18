@@ -483,7 +483,7 @@ class VaultListActivity : DatabaseActivity() {
         // en Android. Al volver de esa pantalla se comprueba otra vez y se va.
         avisoRelleno.visibility = if (
             android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
-            !esServicioDeRelleno()
+            !isCredentialProviderActivated()
         ) View.VISIBLE else View.GONE
         // Si el respaldo puso la copia del portal mientras la app estaba en
         // segundo plano, se aplica ahora en la boveda abierta.
@@ -633,29 +633,6 @@ class VaultListActivity : DatabaseActivity() {
         }
         val paraElRespaldo = applicationContext
         Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subirSiToca(paraElRespaldo) }.start()
-    }
-
-    /**
-     * Si Android tiene a esta app como servicio de relleno. Se mira el ajuste del
-     * sistema y no `hasEnabledAutofillServices()`, que devolvia falso con Clave
-     * ya elegida y dejaba el aviso puesto para siempre.
-     */
-    private fun esServicioDeRelleno(): Boolean {
-        // Dos señales y basta con que una diga que sí: el ajuste del sistema, que
-        // es el que manda, y lo que conteste el propio gestor de autofill.
-        try {
-            val guardado = android.provider.Settings.Secure.getString(
-                contentResolver, "autofill_service"
-            )
-            // Viene como "paquete/servicio": basta con que el paquete sea este.
-            if (guardado != null && guardado.substringBefore('/') == packageName) return true
-        } catch (e: Exception) {
-        }
-        return try {
-            isCredentialProviderActivated()
-        } catch (e: Exception) {
-            false
-        }
     }
 
     private fun openDrawer() {
