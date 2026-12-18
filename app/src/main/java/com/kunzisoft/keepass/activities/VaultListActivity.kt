@@ -340,9 +340,6 @@ class VaultListActivity : DatabaseActivity() {
                 ContextCompat.getColor(this, color)
             )
         }
-        // El "+" de dentro de una boveda: la entrada nueva entra en esa boveda.
-        findViewById<View>(R.id.vault_add).setOnClickListener { showAddMenu() }
-
         // Con "Bloquear con: Ninguno" el atras no cierra la boveda: la app se va
         // al fondo y al volver sigue abierta. Antes el atras la cerraba aunque el
         // ajuste dijera que no se cerrara nunca.
@@ -1062,15 +1059,6 @@ class VaultListActivity : DatabaseActivity() {
     private fun applyFilter() {
         val query = searchView.text?.toString()?.trim()?.lowercase().orEmpty()
         val verPapelera = selectedVault == PAPELERA
-        // El "+" solo tiene sentido dentro de una boveda de verdad.
-        findViewById<View>(R.id.vault_add)?.visibility =
-            if (selectedVault != null && selectedVault != PAPELERA &&
-                selectedVault != SIN_BOVEDA && selectedVault != NOTAS
-            ) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
         val tipoPedido = filtroTipo
         val filtered = allRows.filter { row ->
             val enSuSitio = if (verPapelera) {
