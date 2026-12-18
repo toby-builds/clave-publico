@@ -76,7 +76,9 @@ class ClaveFormularioActivity : DatabaseActivity() {
         /** La seccion que lo agrupa, si va dentro de una que se abre y se cierra. */
         val seccion: String = "",
         /** La tarjeta en la que va: los campos de la misma clave van juntos. */
-        val tarjeta: String = ""
+        val tarjeta: String = "",
+        /** Si trae opciones, la fila es una lista que se elige, no un texto. */
+        val opciones: List<String> = emptyList()
     )
 
     private val vistas = LinkedHashMap<String, EditText>()
@@ -296,11 +298,16 @@ class ClaveFormularioActivity : DatabaseActivity() {
             Campo("puerto", "Puerto", NUMERO, tarjeta = "anfitrion"),
             Campo("nota", "Nota", MULTILINEA)
         )
+        // Como Proton (CreateWifiScreen.kt): el nombre de la red, la contrasena
+        // y el tipo de seguridad, que alli es una lista y no un texto.
         TIPO_WIFI -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "WiFi de casa"),
-            Campo("ssid", "Nombre de la red (SSID)", TEXTO, pista = "MiCasa-5G"),
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("ssid", "Nombre (SSID)", TEXTO),
             Campo("contrasena", "Contraseña", CONTRASENA, protegido = true),
-            Campo("seguridad", "Seguridad", TEXTO, pista = "WPA2, WPA3, abierta"),
+            Campo(
+                "seguridad", "Tipo de seguridad", TEXTO,
+                opciones = listOf("Sin especificar", "WPA2", "WPA3", "WEP", "Abierta")
+            ),
             Campo("nota", "Nota", MULTILINEA)
         )
         TIPO_MAS -> listOf(
@@ -648,6 +655,28 @@ class ClaveFormularioActivity : DatabaseActivity() {
             override fun afterTextChanged(s: android.text.Editable?) = refrescarNombre()
         })
 
+        // Las filas con opciones (el tipo de seguridad del WiFi) no se
+        // escriben: se tocan y se elige, como la lista de Proton.
+        if (campo.opciones.isNotEmpty()) {
+            entrada.isFocusable = false
+            entrada.isClickable = true
+            entrada.setOnClickListener {
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                    this, R.style.ClaveDialog
+                )
+                    .setTitle(campo.etiqueta)
+                    .setItems(campo.opciones.toTypedArray()) { _, cual ->
+                        entrada.setText(campo.opciones[cual])
+                    }
+                    .show()
+            }
+            val flecha = TextView(this)
+            flecha.text = "⌄"
+            flecha.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+            flecha.textSize = 16f
+            flecha.setPadding(dp(8), 0, dp(8), 0)
+            fila.addView(flecha)
+        }
         // La contraseña se puede generar aquí mismo.
         if (campo.clave == "contrasena") {
             val generar = TextView(this)
