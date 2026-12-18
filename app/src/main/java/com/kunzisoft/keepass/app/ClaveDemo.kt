@@ -12,8 +12,9 @@ import com.kunzisoft.keepass.database.element.security.ProtectedString
  * La app es para comparar pantallas con Proton Pass, no para guardar nada de
  * verdad: si la boveda se abre vacia hay que crear las entradas a mano antes de
  * poder mirar nada. Esto siembra unas cuantas una sola vez, la primera vez que
- * se abre una boveda vacia, y no vuelve a hacerlo nunca mas (aunque Toby las
- * borre todas, que es lo que espera si las borra).
+ * se abre la boveda, mire lo que mire dentro (asi entran tambien en la copia de
+ * prueba que ya tiene cosas guardadas), y no vuelve a hacerlo nunca mas: si
+ * Toby las borra, se quedan borradas.
  *
  * Todo es inventado: nombres, correos, contrasenas y los codigos de dos pasos.
  */
@@ -29,21 +30,6 @@ object ClaveDemo {
     fun marcarSembrada(context: Context) {
         context.getSharedPreferences("clave_demo", Context.MODE_PRIVATE)
             .edit().putBoolean(SEMBRADA, true).apply()
-    }
-
-    /**
-     * Una boveda sin nada del usuario: ni entradas ni bovedas. La papelera y las
-     * plantillas no cuentan, que esas las crea el motor solo.
-     */
-    fun vacia(database: ContextualDatabase): Boolean = try {
-        val raiz = database.rootGroup ?: return false
-        val papelera = try { database.recycleBin } catch (e: Exception) { null }
-        val plantillas = try { database.templatesGroup } catch (e: Exception) { null }
-        val sinEntradas = raiz.getChildEntries().isEmpty()
-        val grupos = raiz.getChildGroups().filter { it != papelera && it != plantillas }
-        sinEntradas && grupos.isEmpty()
-    } catch (e: Exception) {
-        false
     }
 
     /**

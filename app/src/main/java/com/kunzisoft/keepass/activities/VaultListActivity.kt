@@ -664,8 +664,9 @@ class VaultListActivity : DatabaseActivity() {
         }
         // La copia de prueba es para comparar pantallas con Proton: si la boveda
         // se abre vacia hay que crear las entradas a mano antes de poder mirar
-        // nada. Se siembran una vez, la primera vez que la boveda esta vacia.
-        if (!ClaveDemo.yaSembrada(this) && ClaveDemo.vacia(database)) {
+        // nada. Se siembra una vez, y solo se mira la marca: da igual lo que
+        // Toby tenga ya guardado, no tiene que borrar nada para verlas.
+        if (!ClaveDemo.yaSembrada(this)) {
             ClaveDemo.marcarSembrada(this)
             if (ClaveDemo.sembrar(database)) {
                 android.util.Log.i("ClaveDemo", "datos de ejemplo sembrados")
@@ -2133,17 +2134,11 @@ class VaultListActivity : DatabaseActivity() {
                     ClaveGuardado.guardar(this, database)
                     hayQueRecargar = true
                     onDatabaseRetrieved(database)
-                    // Con Deshacer, y anclado a la barra de abajo: si no, el
-                    // aviso se pinta encima del boton de crear y lo tapa.
-                    com.google.android.material.snackbar.Snackbar
-                        .make(
-                            findViewById(R.id.clave_root),
-                            "Movido a la papelera",
-                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                        )
-                        .setAnchorView(findViewById(R.id.barra_inferior))
-                        .setAction("Deshacer") { restaurar(row) }
-                        .show()
+                    android.widget.Toast.makeText(
+                        this,
+                        "Movido a la papelera. Puedes recuperarlo en Papelera.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
                 } catch (e: Exception) {
                     android.util.Log.e("VaultListActivity", "No se pudo mover a la papelera", e)
                 }
