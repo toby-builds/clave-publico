@@ -81,6 +81,13 @@ class VaultListActivity : DatabaseActivity() {
     override val mostrarProgreso: Boolean = false
 
     /**
+     * Verdadero mientras se esta recargando porque la copia del portal cambio
+     * el archivo. Sirve para no preguntarle al usuario por un cambio que ya
+     * estamos resolviendo nosotros.
+     */
+    private var copiaDelPortalEnCurso = false
+
+    /**
      * El tema lo pone ClaveTheme (values y values-night), que sigue el tema del
      * telefono. Si devolviera true, StylishActivity pisaria ese tema con el
      * estilo de KeePassDX y la app iria a dos aguas con las barras del sistema.
@@ -437,6 +444,7 @@ class VaultListActivity : DatabaseActivity() {
      * archivo, por si lo escribio otro camino (el trabajo diario, por ejemplo).
      */
     private fun revisarCopiaDelPortal() {
+        if (copiaDelPortalEnCurso) return
         val respaldo = com.kunzisoft.keepass.app.ClaveRespaldoAuto
         val ruta = respaldo.rutaDeLaBoveda(this)
         if (ruta.isEmpty()) return
@@ -467,7 +475,10 @@ class VaultListActivity : DatabaseActivity() {
         // guardar no se pisa nada: se reintenta al volver.
         if (!pendiente && base.dataModifiedSinceLastLoading) return
 
-        respaldo.olvidarPendienteDeRecargar(this)
+        // La nota no se borra hasta que la recarga termine: mientras tanto
+        // calla el aviso de "la base de datos cambio fuera de la app", porque
+        // ese cambio lo estamos resolviendo nosotros.
+        copiaDelPortalEnCurso = true
         respaldo.marcarBovedaVista(this, cuando)
         android.util.Log.i("ClaveRespaldoAuto", "recargando la boveda: copia del portal en el archivo")
         mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
@@ -606,6 +617,16 @@ class VaultListActivity : DatabaseActivity() {
         allRows.filter { !it.enPapelera }
             .map { com.kunzisoft.keepass.app.ClaveFiltradas.Entrada(it.title, it.password) }
 
+    /**
+     * KeePassDX pregunta "la base de datos cambio fuera de la app" cuando ve el
+     * archivo tocado. Si el que lo toco fue nuestra copia del portal, no se
+     * pregunta nada: se recarga solo y en silencio.
+     */
+    override fun manageDatabaseInfo(): Boolean {
+        val respaldo = com.kunzisoft.keepass.app.ClaveRespaldoAuto
+        return !copiaDelPortalEnCurso && !respaldo.hayPendienteDeRecargar(this)
+    }
+
     override fun onDatabaseActionFinished(
         database: ContextualDatabase,
         actionTask: String,
@@ -618,6 +639,11 @@ class VaultListActivity : DatabaseActivity() {
         val recarga = actionTask ==
             com.kunzisoft.keepass.services.DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK
         if (recarga && result.isSuccess && database.loaded && database.rootGroup != null) {
+            copiaDelPortalEnCurso = false
+            com.kunzisoft.keepass.app.ClaveRespaldoAuto.olvidarPendienteDeRecargar(this)
+            // Se apunta la foto del archivo para que el aviso de KeePassDX no
+            // vuelva a salir en la siguiente vuelta.
+            mDatabaseViewModel.onDatabaseChangeValidated()
             hayQueRecargar = true
             onDatabaseRetrieved(database)
             val ruta = com.kunzisoft.keepass.app.ClaveRespaldoAuto.rutaDeLaBoveda(this)
@@ -627,6 +653,9 @@ class VaultListActivity : DatabaseActivity() {
                 )
             }
             return
+        }
+        if (recarga && !result.isSuccess) {
+            copiaDelPortalEnCurso = false
         }
         // Un guardado cambia la fecha del archivo sin traer nada nuevo: se
         // apunta para no confundirlo con una copia del portal.

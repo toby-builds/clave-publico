@@ -218,10 +218,23 @@ object ClaveRespaldoAuto {
             val horaServidor = delServidor?.actualizado.orEmpty()
             val diaServidor = delServidor?.fecha.orEmpty()
             val horaUltima = ClaveRespaldoLlave.horaSubida(context)
-            val decision = ClaveRespaldoConflicto.decidir(
-                horaServidor = horaServidor,
-                mtimeArchivo = archivo.lastModified()
-            )
+            // Lo que de verdad dice quien cambio es la copia del servidor: si
+            // no es la misma que el telefono tenia la ultima vez que se puso al
+            // dia, la cambio el portal. En ese caso gana el portal y no se sube
+            // nada. Comparar fechas de archivo no sirve: la app guarda la
+            // boveda al abrir y cambia la fecha aunque no haya nada nuevo, y
+            // asi el telefono se creyo mas nuevo y piso la copia del portal
+            // (paso el 17 dic por la noche).
+            val portalCambio = horaServidor.isNotEmpty() && horaUltima.isNotEmpty() &&
+                horaServidor != horaUltima
+            val decision = if (portalCambio) {
+                ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
+            } else {
+                ClaveRespaldoConflicto.decidir(
+                    horaServidor = horaServidor,
+                    mtimeArchivo = archivo.lastModified()
+                )
+            }
 
             if (decision == ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL) {
                 val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
