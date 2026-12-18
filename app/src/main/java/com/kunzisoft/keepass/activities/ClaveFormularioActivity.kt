@@ -321,31 +321,11 @@ class ClaveFormularioActivity : DatabaseActivity() {
     private fun pintarCampos() {
         contenedor.removeAllViews()
         pintarIcono(contenedor)
-        if (tipo == TIPO_ALIAS) {
-            // Como Proton: el alias se crea en el servicio, no aquí, y el
-            // correo de reenvío se dice en la misma tarjeta.
-            val tarjeta = nuevaTarjeta(contenedor)
-            tarjeta.setPadding(dp(18), dp(14), dp(18), dp(14))
-
-            val estado = TextView(this)
-            estado.text = "Está por crear"
-            estado.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-            estado.textSize = 14f
-            estado.setTypeface(estado.typeface, android.graphics.Typeface.BOLD)
-            tarjeta.addView(estado)
-
-            val reenvio = TextView(this)
-            reenvio.text = "Los correos que lleguen a este alias se reenvían a " +
-                "registro@miemmanuel.com y de ahí a tu Proton."
-            reenvio.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-            reenvio.textSize = 12f
-            reenvio.setPadding(0, dp(4), 0, 0)
-            tarjeta.addView(reenvio)
-        }
         // Como Proton: el nombre va en su propia tarjeta arriba, con la
         // etiqueta pequeña y la letra grande, y los campos van después en
         // tarjetas de filas, sin repetir el nombre del campo encima.
         pintarTarjetaTitulo(contenedor)
+        if (tipo == TIPO_ALIAS) pintarTarjetaAlias(contenedor)
 
         // Los campos van por secciones: las de identidad se abren y se cierran,
         // como las de Proton; el resto va corrido.
@@ -354,8 +334,8 @@ class ClaveFormularioActivity : DatabaseActivity() {
         var tarjeta: LinearLayout? = null
         var claveTarjeta: String? = null
         camposConEtiquetas(tipo).forEach { campo ->
-            // El nombre ya está en la tarjeta de arriba.
-            if (campo.clave == "titulo") return@forEach
+            // El nombre ya está en la tarjeta de arriba, y el alias en la suya.
+            if (campo.clave == "titulo" || campo.clave == "alias") return@forEach
             if (campo.seccion != seccionActual) {
                 seccionActual = campo.seccion
                 tarjeta = null
@@ -388,6 +368,75 @@ class ClaveFormularioActivity : DatabaseActivity() {
         hueco.layoutParams = LinearLayout.LayoutParams(1, 120)
         contenedor.addView(hueco)
         huellaInicial = huella()
+    }
+
+    /**
+     * Las dos tarjetas del alias, como las de Proton: arriba el alias que se
+     * está por crear y debajo el correo al que se reenvía. Nuestra app no tiene
+     * servicio de alias, así que el alias se escribe a mano; el reenvío es el
+     * que ya usa la app.
+     */
+    private fun pintarTarjetaAlias(padre: LinearLayout) {
+        val tarjeta = nuevaTarjeta(padre)
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = android.view.Gravity.CENTER_VERTICAL
+        fila.minimumHeight = dp(64)
+        fila.setPadding(dp(18), dp(8), dp(18), dp(8))
+
+        val glifo = ImageView(this)
+        glifo.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+        glifo.setImageResource(R.drawable.ic_tipo_alias)
+        glifo.setColorFilter(ContextCompat.getColor(this, R.color.clave_tipo_alias_icono))
+        glifo.contentDescription = null
+        fila.addView(glifo)
+
+        val columna = LinearLayout(this)
+        columna.orientation = LinearLayout.VERTICAL
+        columna.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        columna.setPadding(dp(16), 0, 0, 0)
+
+        val estado = TextView(this)
+        estado.text = "Está por crear"
+        estado.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        estado.textSize = 13f
+        columna.addView(estado)
+
+        val entrada = EditText(this)
+        entrada.hint = "Alias de correo"
+        entrada.contentDescription = "Alias de correo"
+        entrada.setTextColor(ContextCompat.getColor(this, R.color.clave_tipo_alias_texto))
+        entrada.setHintTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        entrada.textSize = 16f
+        entrada.setBackgroundResource(0)
+        entrada.setPadding(0, dp(2), 0, dp(2))
+        entrada.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        entrada.inputType = InputType.TYPE_CLASS_TEXT
+        entrada.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        columna.addView(entrada)
+        fila.addView(columna)
+        tarjeta.addView(fila)
+        vistas["alias"] = entrada
+
+        // El reenvío, en su tarjeta y con su nombre encima, como Proton.
+        val reenvio = nuevaTarjeta(padre)
+        reenvio.setPadding(dp(18), dp(14), dp(18), dp(14))
+        val etiquetaReenvio = TextView(this)
+        etiquetaReenvio.text = "Reenviar a"
+        etiquetaReenvio.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        etiquetaReenvio.textSize = 13f
+        reenvio.addView(etiquetaReenvio)
+
+        val direccion = TextView(this)
+        direccion.text = "registro@miemmanuel.com"
+        direccion.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        direccion.textSize = 16f
+        direccion.setPadding(0, dp(2), 0, 0)
+        reenvio.addView(direccion)
     }
 
     /** Una tarjeta de la hoja: el fondo de Proton y aire abajo. */
