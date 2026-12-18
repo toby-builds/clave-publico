@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Contenedor de campo o tarjeta, medido en Proton Pass (ContainerModifiers.kt):
+  esquinas de 16 dp (Radius.medium), relleno clave_surface (#1F1F31 en oscuro)
+  y borde de 1 dp en clave_border (#343441 en oscuro, inputBorderNorm).
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/clave_surface" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/clave_border" />
     <corners android:radius="16dp" />
 </shape>

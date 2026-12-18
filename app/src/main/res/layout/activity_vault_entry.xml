@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La ficha de una entrada, como la de Proton: barra con volver en circulo,
-     el lapiz de editar a la derecha, icono grande, nombre y boveda, y debajo
-     las tarjetas de cada cosa. -->
+<!-- La ficha de una entrada, medida en Proton Pass (ItemDetailsTopBar.kt,
+     PassItemDetailTitleRow.kt, PassItemDetailTitle.kt): fondo #1A1927, botones
+     circulares de 40 dp, acciones en pildora morada #6D4AFF con texto blanco,
+     icono del elemento en caja redondeada de 40 dp y titulo grande de 28 sp. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/clave_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/clave_bg"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
     <LinearLayout
@@ -21,12 +22,14 @@
 
         <ImageView
             android:id="@+id/entry_back"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_vault_menu_circle"
             android:contentDescription="Volver"
-            android:padding="11dp"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back_clave"
-            android:tint="@color/clave_text" />
+            android:tint="@color/clave_accent_soft" />
 
         <View
             android:layout_width="0dp"
@@ -34,31 +37,37 @@
             android:layout_weight="1" />
 
         <!-- Proton lleva aqui una pildora morada con el lapiz y la palabra
-             "Editar" (recorte 04-boton-editar). Se copia tal cual. -->
+             "Editar" (ItemDetailsTopBar.kt + LoadingCircleButton.kt). -->
         <TextView
             android:id="@+id/entry_edit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_pildora_acento"
             android:drawableStart="@drawable/ic_mode_edit_white_24dp"
-            android:drawablePadding="8dp"
-            android:drawableTint="@color/clave_accent_text"
-            android:paddingStart="20dp"
+            android:drawablePadding="6dp"
+            android:drawableTint="?attr/colorOnPrimary"
+            android:gravity="center_vertical"
+            android:minHeight="40dp"
+            android:paddingStart="16dp"
             android:paddingTop="10dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="10dp"
             android:text="Editar"
-            android:textColor="@color/clave_accent_text"
-            android:textSize="15sp" />
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/entry_more"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_vault_menu_circle"
             android:contentDescription="Más acciones"
-            android:padding="12dp"
-            android:src="@drawable/ic_more_white_24dp"
-            android:tint="@color/clave_text" />
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_more_vert_clave"
+            android:tint="@color/clave_accent_soft" />
     </LinearLayout>
 
     <ScrollView
@@ -75,20 +84,22 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
-            <!-- La cabecera: el icono en un recuadro redondeado, el nombre en
-                 grande y, debajo, la boveda en una pildora verde. -->
+            <!-- La cabecera: el icono en caja redondeada de 40 dp, el nombre
+                 en grande (28 sp) y, debajo, la boveda en una pildora verde. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <FrameLayout
-                    android:layout_width="72dp"
-                    android:layout_height="60dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_logo_box"
-                    android:padding="8dp">
+                    android:padding="4dp">
 
                     <ImageView
                         android:id="@+id/entry_logo"
@@ -111,25 +122,26 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
+                        android:letterSpacing="0.01"
                         android:maxLines="2"
-                        android:textColor="@color/clave_text"
-                        android:letterSpacing="0.016"
-                android:textSize="28sp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="28sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/entry_boveda"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_pildora_verde"
                         android:drawableStart="@drawable/ic_current_folder_white_24dp"
-                        android:drawablePadding="6dp"
+                        android:drawablePadding="4dp"
                         android:drawableTint="@color/clave_verde"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="5dp"
+                        android:gravity="center_vertical"
+                        android:paddingStart="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
                         android:textColor="@color/clave_verde"
                         android:textSize="13sp"
                         android:visibility="gone" />
@@ -142,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Sin sitio web guardado: se muestra la inicial"
-                android:textColor="@color/clave_text2"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp"
                 android:visibility="gone" />
 
@@ -150,7 +162,7 @@
                 android:id="@+id/entry_cards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
@@ -160,13 +172,14 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="20dp"
-        android:background="@drawable/bg_button_clave"
+        android:background="@drawable/bg_pildora_acento"
         android:gravity="center"
         android:text="Abrir sitio web"
         android:textAlignment="center"
-        android:textColor="@color/clave_text"
+        android:textColor="?attr/colorOnPrimary"
         android:textSize="15sp"
         android:textStyle="bold" />
 </LinearLayout>
