@@ -2,47 +2,66 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="12dp">
-
-    <FrameLayout
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_icono_tipo">
-
-        <ImageView
-            android:id="@+id/tipo_icono"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null" />
-    </FrameLayout>
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/clave_row_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/clave_margin_start"
+        android:paddingTop="10dp"
+        android:paddingEnd="@dimen/clave_margin_end"
+        android:paddingBottom="10dp">
+
+        <FrameLayout
+            android:layout_width="@dimen/clave_icon_size"
+            android:layout_height="@dimen/clave_icon_size"
+            android:background="@drawable/bg_icono_tipo">
+
+            <ImageView
+                android:id="@+id/tipo_icono"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:tint="?attr/colorOnSurface" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/clave_margin_start"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tipo_titulo"
+                style="@style/ClaveText.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/tipo_descripcion"
+                style="@style/ClaveText.Support"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tipo_titulo"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/clave_text"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tipo_descripcion"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/clave_text2"
-            android:textSize="14sp" />
+            android:layout_height="@dimen/clave_divider_height"
+            android:background="?attr/colorOutline" />
     </LinearLayout>
 </LinearLayout>
