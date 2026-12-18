@@ -57,6 +57,9 @@ class VaultListActivity : DatabaseActivity() {
     private lateinit var searchView: EditText
     private lateinit var buscarLimpiar: android.widget.ImageView
     private lateinit var avisoRelleno: android.view.View
+    /** Ya hay una recarga pedida para este paso del hilo principal. */
+    private var recargaPendiente = false
+
     private lateinit var titleView: TextView
     private lateinit var drawerPanel: View
     private lateinit var drawerScrim: View
@@ -107,8 +110,7 @@ class VaultListActivity : DatabaseActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
             // Solo se recorre la boveda si la ficha dice que la entrada cambio.
             if (resultado.resultCode == android.app.Activity.RESULT_OK) {
-                hayQueRecargar = true
-                mDatabase?.let { database -> onDatabaseRetrieved(database) }
+                recargarLista()
             }
         }
 
@@ -165,8 +167,7 @@ class VaultListActivity : DatabaseActivity() {
     private val duplicadosLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
             if (resultado.resultCode == android.app.Activity.RESULT_OK) {
-                hayQueRecargar = true
-                mDatabase?.let { database -> onDatabaseRetrieved(database) }
+                recargarLista()
             }
         }
 
@@ -231,8 +232,7 @@ class VaultListActivity : DatabaseActivity() {
             // Al volver se limpia la busqueda, como cuando Proton cierra el
             // buscador al cambiar de pantalla.
             if (!searchView.text.isNullOrEmpty()) searchView.text.clear()
-            hayQueRecargar = true
-            mDatabase?.let { database -> onDatabaseRetrieved(database) }
+            recargarLista()
         }
 
     private val enteLauncher: ActivityResultLauncher<Array<String>> =
@@ -678,6 +678,43 @@ class VaultListActivity : DatabaseActivity() {
             }
         }
         if (!hayQueRecargar) return
+        recargarLista(database)
+    }
+
+    /**
+     * La única puerta de recarga de la lista. La llaman el aviso de la base de
+     * datos, los lanzadores que vuelven de otra pantalla y el respaldo.
+     *
+     * Si en el mismo momento llegan dos peticiones (al volver de la ficha avisa a
+     * la vez el lanzador y la base de datos), se recorre una sola vez: la
+     * petición se anota y el recorrido se hace en el siguiente paso del hilo
+     * principal. Antes se recorría la bóveda entera dos y tres veces por la misma
+     * vuelta.
+     */
+    private fun recargarLista(base: ContextualDatabase? = null) {
+        // Se usa la base que llega del aviso: en la primera carga mDatabase puede
+        // no estar puesta todavía.
+        val database = base ?: mDatabase ?: return
+        if (!database.loaded || database.rootGroup == null) {
+            hayQueRecargar = true
+            return
+        }
+        if (recargaPendiente) return
+        recargaPendiente = true
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            recargaPendiente = false
+            if (isFinishing || isDestroyed) return@post
+            val actual = mDatabase ?: return@post
+            if (!actual.loaded || actual.rootGroup == null) {
+                hayQueRecargar = true
+                return@post
+            }
+            recorrerYPublicar(actual)
+        }
+    }
+
+    /** Recorre la bóveda y la pinta. En el hilo principal, como siempre. */
+    private fun recorrerYPublicar(database: ContextualDatabase) {
         hayQueRecargar = false
         val inicio = System.nanoTime()
         val rows = mutableListOf<VaultRow>()
