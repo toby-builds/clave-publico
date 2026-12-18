@@ -3,6 +3,14 @@
 # con el mismo nombre cada vez, para poder compararlas entre versiones.
 appId: com.cesarronier.clave.prueba
 ---
+
+# El emulador recien nacido a veces saca el aviso del lanzador ("Quickstep isn't
+# responding") encima de la app. Se cierra antes de tocar nada.
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
 - launchApp
 
 - runFlow:

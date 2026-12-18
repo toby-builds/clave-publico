@@ -2,6 +2,14 @@
 # Todo lo que entra aqui es de mentira: nombres, usuarios, contrasenas y codigos.
 appId: com.cesarronier.clave.prueba
 ---
+
+# El emulador recien nacido a veces saca el aviso del lanzador ("Quickstep isn't
+# responding") encima de la app. Se cierra antes de tocar nada.
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
 - launchApp
 
 # Telefono nuevo: se crea la boveda con la contrasena de las pruebas.
