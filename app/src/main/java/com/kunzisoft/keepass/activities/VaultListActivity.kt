@@ -847,36 +847,10 @@ class VaultListActivity : DatabaseActivity() {
             titleView.text = "Todos los elementos"
         }
 
-        // Los codigos de dos pasos, en su pantalla, como en Proton.
-        val conCodigo = allRows.filter {
-            !it.enPapelera && (it.otp.isNotBlank() || it.otpSecret.isNotBlank())
-        }
-        addDrawerRow(
-            "Códigos", conCodigo.size, null,
-            detalle = when (conCodigo.size) {
-                0 -> "Ninguno todavía"
-                1 -> "1 código"
-                else -> conCodigo.size.toString() + " códigos"
-            },
-            icono = R.drawable.ic_shield_white_24dp,
-            accion = {
-                closeDrawer()
-                abrirCodigos()
-            }
-        )
-
-        // Las notas tienen su sitio propio: son entradas del tipo nota, y desde
-        // aqui se ven todas juntas aunque esten en bovedas distintas.
-        val notas = allRows.count { !it.enPapelera && it.tipo == Tipo.NOTA }
-        addDrawerRow(
-            NOTAS, notas, NOTAS,
-            detalle = when (notas) {
-                0 -> "Ninguna todavía"
-                1 -> "1 nota"
-                else -> "$notas notas"
-            },
-            icono = R.drawable.ic_tipo_nota
-        )
+        // Ni "Notas" ni "Codigos" van en el cajon: en Proton no estan ahi.
+        // Una nota es un elemento mas (se crea con "Nueva nota" y se ve en la
+        // lista o en Categorias), y los codigos de dos pasos viven en
+        // Categorias, que es la rejilla, igual que en Proton.
 
         // Lo que se puede hacer desde el cajon: solo "Crear" y "Sesión".
         addDrawerSeccion("Crear")
