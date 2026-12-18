@@ -191,6 +191,7 @@ correr_flujo() {
   # da mas sitio, porque un flujo largo tira las del principio.
   adb logcat -G 16M 2>/dev/null || true
   adb logcat -c 2>/dev/null || true
+  cerrar_dialogos
   preparar_flujo
   # Lo que hay en la cortina de avisos antes de tocar nada: la pantalla no
   # siempre enseña el texto del aviso en el arbol de accesibilidad, pero el
@@ -278,6 +279,18 @@ esperar_texto "$TEXTO_LISTO" "$ESPERA_ARRANQUE" || captura "no-listo"
 # CADA flujo, no solo al principio: asi un flujo no hereda el desastre del
 # anterior. Es barato (abrir y entrar) y es lo que hace que una tanda corta
 # signifique algo.
+# El lanzador del emulador saca "Quickstep isn't responding" y tapa la app.
+# Se cierra por teclado (la opcion "Wait" es la segunda): nada de coordenadas.
+cerrar_dialogos() {
+  local intento
+  for intento in 1 2 3; do
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_DPAD_DOWN > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_ENTER > /dev/null 2>&1 || true
+    sleep 1
+  done
+}
+
 preparar_flujo() {
   if [ -n "${FLUJO_BASE:-}" ] && [ -f "$FLUJO_BASE" ]; then
     timeout "$TOPE_FLUJO" maestro test "$FLUJO_BASE" > "$EVIDENCIA/maestro-base.txt" 2>&1

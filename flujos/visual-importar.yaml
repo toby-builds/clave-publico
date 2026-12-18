@@ -3,15 +3,16 @@
 appId: com.cesarronier.clave.prueba
 ---
 
-# El emulador recien nacido a veces saca el aviso del lanzador ("Quickstep isn't
-# responding") encima de la app. Se cierra antes de tocar nada.
+- launchApp:
+    clearState: true
+
+# El emulador recien nacido saca a veces el aviso del lanzador ("Quickstep isn't
+# responding") encima de la app. Se cierra en cuanto aparece.
 - runFlow:
     when:
       visible: "isn't responding"
     commands:
       - tapOn: "Wait"
-- launchApp:
-    clearState: true
 
 # Telefono nuevo: se crea la boveda con la contrasena de las pruebas.
 - runFlow:
