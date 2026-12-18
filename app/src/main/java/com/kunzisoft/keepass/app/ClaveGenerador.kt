@@ -69,7 +69,8 @@ object ClaveGenerador {
         val titulo = TextView(contexto)
         titulo.text = "Generar contraseña"
         titulo.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text))
-        titulo.textSize = 18f
+        // Encabezado de Proton (headline, 20 sp).
+        titulo.textSize = 20f
         titulo.typeface = Typeface.DEFAULT_BOLD
         caja.addView(titulo)
 
@@ -91,7 +92,7 @@ object ClaveGenerador {
         val ojo = TextView(contexto)
         ojo.text = "Ocultar"
         ojo.setTextColor(ContextCompat.getColor(contexto, R.color.clave_accent_soft))
-        ojo.textSize = 13f
+        ojo.textSize = 14f
         ojo.setPadding(0, 0, 0, dp(8))
         ojo.isClickable = true
         ojo.setOnClickListener {
@@ -105,7 +106,7 @@ object ClaveGenerador {
         val insignia = TextView(contexto)
         insignia.text = "Segura"
         insignia.setTextColor(ContextCompat.getColor(contexto, R.color.clave_verde))
-        insignia.textSize = 13f
+        insignia.textSize = 14f
         insignia.setBackgroundResource(R.drawable.bg_pildora_verde)
         insignia.setPadding(dp(10), dp(4), dp(10), dp(4))
         caja.addView(insignia)

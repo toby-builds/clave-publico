@@ -1113,8 +1113,9 @@ class ClaveFormularioActivity : DatabaseActivity() {
         val etiqueta = TextView(this)
         etiqueta.text = "ARCHIVOS ADJUNTOS"
         etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        etiqueta.textSize = 11f
-        etiqueta.letterSpacing = 0.06f
+        // Sobrelinea de Proton (10 sp con interletra abierta).
+        etiqueta.textSize = 10f
+        etiqueta.letterSpacing = 0.09f
         etiqueta.setPadding(0, 18, 0, 8)
         contenedor.addView(etiqueta)
 
@@ -1133,7 +1134,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
             val vacio = TextView(this)
             vacio.text = "Ninguno. Adjunta la cédula o la foto de una tarjeta."
             vacio.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-            vacio.textSize = 13f
+            vacio.textSize = 14f
             vacio.setPadding(0, 0, 0, 8)
             caja.addView(vacio)
         }
