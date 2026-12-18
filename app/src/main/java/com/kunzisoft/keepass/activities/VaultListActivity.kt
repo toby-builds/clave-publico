@@ -2722,27 +2722,205 @@ class VaultListActivity : DatabaseActivity() {
 
     /** Lo que se puede hacer con una boveda: nombre, icono y quitarla. */
     private fun menuBoveda(grupo: Group) {
-        val opciones = arrayOf("Cambiar nombre", "Poner icono", "Eliminar bóveda")
-        val dialogo = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ClaveDialog)
-            .setTitle(grupo.title.ifEmpty { "(sin nombre)" })
-            .setItems(opciones) { _, cual ->
-                when (cual) {
-                    0 -> cambiarNombreBoveda(grupo)
-                    1 -> {
-                        bovedaParaIcono = grupo
-                        try {
-                            elegirIconoBoveda.launch(arrayOf("image/*"))
-                        } catch (e: Exception) {
-                            aviso("No hay app para elegir imágenes")
-                        }
-                    }
-                    2 -> confirmarBorrarBoveda(grupo)
-                }
+        editarBoveda(grupo)
+    }
+
+    /**
+     * Editar una boveda, como Proton: arriba el icono y el nombre en una
+     * tarjeta con su "Titulo", y debajo lo que se puede hacer con ella.
+     *
+     * Proton tiene ademas una fila de colores y una rejilla de dibujos para la
+     * boveda. Aqui no estan: la base de datos de la app no tiene donde guardar
+     * el color de una boveda, y el icono se pone con una imagen, no con un
+     * dibujo de una lista.
+     */
+    private fun editarBoveda(grupo: Group) {
+        val densidad = resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
+
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_hoja)
+        caja.setPadding(dp(16), dp(12), dp(16), dp(24))
+
+        // La barra: cerrar a la izquierda y Guardar a la derecha.
+        val barra = LinearLayout(this)
+        barra.orientation = LinearLayout.HORIZONTAL
+        barra.gravity = android.view.Gravity.CENTER_VERTICAL
+        val cerrar = ImageView(this)
+        cerrar.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        cerrar.setBackgroundResource(R.drawable.bg_vault_menu_circle)
+        cerrar.setImageResource(R.drawable.ic_close_white_24dp)
+        cerrar.setColorFilter(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text)
+        )
+        cerrar.setPadding(dp(14), dp(14), dp(14), dp(14))
+        cerrar.contentDescription = "Cerrar"
+        barra.addView(cerrar)
+
+        val hueco = View(this)
+        hueco.layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        barra.addView(hueco)
+
+        val guardar = TextView(this)
+        guardar.text = "Guardar"
+        guardar.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_accent_text)
+        )
+        guardar.textSize = 15f
+        guardar.setTypeface(guardar.typeface, android.graphics.Typeface.BOLD)
+        guardar.setBackgroundResource(R.drawable.bg_pildora_acento)
+        guardar.setPadding(dp(20), dp(10), dp(20), dp(10))
+        barra.addView(guardar)
+        caja.addView(barra)
+
+        // El icono de la boveda y, a su lado, la tarjeta del nombre.
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = android.view.Gravity.CENTER_VERTICAL
+        fila.setPadding(0, dp(16), 0, dp(16))
+
+        val icono = ImageView(this)
+        icono.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+        val dibujo = iconoDeBoveda(mDatabase ?: return, grupo)
+        if (dibujo != null) {
+            icono.setImageBitmap(
+                ClaveIconos.iconoRedondo(
+                    dibujo, dp(40),
+                    androidx.core.content.ContextCompat.getColor(this, R.color.clave_logo_box),
+                    "boveda|" + grupo.title
+                )
+            )
+        } else {
+            icono.setImageBitmap(
+                ClaveIconos.letraBitmap(
+                    grupo.title.take(1).uppercase(), dp(40),
+                    ClaveIconos.color(grupo.title)
+                )
+            )
+        }
+        fila.addView(icono)
+
+        val tarjeta = LinearLayout(this)
+        tarjeta.orientation = LinearLayout.VERTICAL
+        tarjeta.setBackgroundResource(R.drawable.bg_field_clave)
+        tarjeta.setPadding(dp(16), dp(10), dp(12), dp(10))
+        tarjeta.layoutParams = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        ).apply { marginStart = dp(12) }
+
+        val etiqueta = TextView(this)
+        etiqueta.text = "Título"
+        etiqueta.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text2)
+        )
+        etiqueta.textSize = 13f
+        tarjeta.addView(etiqueta)
+
+        val campo = EditText(this)
+        campo.setText(grupo.title)
+        campo.hint = "Sin título"
+        campo.contentDescription = "Nombre de la bóveda"
+        campo.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text)
+        )
+        campo.setHintTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text2)
+        )
+        campo.textSize = 24f
+        campo.setTypeface(campo.typeface, android.graphics.Typeface.BOLD)
+        campo.setBackgroundResource(0)
+        campo.setPadding(0, dp(2), 0, dp(2))
+        campo.setSingleLine(true)
+        tarjeta.addView(campo)
+        fila.addView(tarjeta)
+        caja.addView(fila)
+
+        // Las dos cosas que se pueden hacer con la boveda.
+        val acciones = LinearLayout(this)
+        acciones.orientation = LinearLayout.VERTICAL
+        acciones.setBackgroundResource(R.drawable.bg_field_clave)
+
+        val ponerIcono = TextView(this)
+        ponerIcono.text = "Poner icono"
+        ponerIcono.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text)
+        )
+        ponerIcono.textSize = 17f
+        ponerIcono.setPadding(dp(16), dp(16), dp(16), dp(16))
+        ponerIcono.isClickable = true
+        acciones.addView(ponerIcono)
+
+        val eliminar = TextView(this)
+        eliminar.text = "Eliminar bóveda"
+        eliminar.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_peligro)
+        )
+        eliminar.textSize = 17f
+        eliminar.setPadding(dp(16), dp(16), dp(16), dp(16))
+        eliminar.isClickable = true
+        acciones.addView(eliminar)
+        caja.addView(acciones)
+
+        val dialogo = android.app.Dialog(
+            this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar
+        )
+        dialogo.setContentView(caja)
+        dialogo.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogo.window?.setGravity(android.view.Gravity.BOTTOM)
+
+        cerrar.setOnClickListener { dialogo.dismiss() }
+        ponerIcono.setOnClickListener {
+            bovedaParaIcono = grupo
+            dialogo.dismiss()
+            try {
+                elegirIconoBoveda.launch(arrayOf("image/*"))
+            } catch (e: Exception) {
+                aviso("No hay app para elegir imágenes")
             }
-            .create()
-        dialogo.window?.setBackgroundDrawableResource(R.drawable.clave_dialog_fondo)
+        }
+        eliminar.setOnClickListener {
+            dialogo.dismiss()
+            confirmarBorrarBoveda(grupo)
+        }
+        guardar.setOnClickListener {
+            val nombre = campo.text.toString().trim()
+            if (nombre.isEmpty()) {
+                campo.error = "Ponle un nombre"
+                return@setOnClickListener
+            }
+            dialogo.dismiss()
+            if (nombre != grupo.title) renombrarBoveda(grupo, nombre)
+        }
         dialogo.show()
     }
+
+    /** El cambio de nombre, que antes vivia dentro de su propio dialogo. */
+    private fun renombrarBoveda(grupo: Group, nombre: String) {
+        val database = mDatabase ?: return
+        try {
+            val anterior = grupo.title
+            grupo.title = nombre
+            val escrito = ClaveGuardado.guardar(this, database)
+            android.util.Log.i(
+                "ClaveBoveda", "renombrada de=$anterior a=$nombre escrito=$escrito"
+            )
+            // Si estaba elegida, el titulo de la lista tambien cambia.
+            if (selectedVault == anterior) selectedVault = nombre
+            hayQueRecargar = true
+            onDatabaseRetrieved(database)
+            if (selectedVault != null) titleView.text = selectedVault
+            aviso(if (escrito) "Bóveda $nombre" else "No se pudo escribir la bóveda")
+        } catch (e: Exception) {
+            android.util.Log.e("ClaveBoveda", "No se pudo cambiar el nombre", e)
+            aviso("No se pudo cambiar el nombre")
+        }
+    }
+
+
 
     /** Le cambia el nombre a la boveda y lo guarda en el archivo. */
     private fun cambiarNombreBoveda(grupo: Group) {
