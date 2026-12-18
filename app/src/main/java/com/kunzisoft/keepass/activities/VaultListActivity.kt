@@ -17,6 +17,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService.Companion.showAutofillDeviceSettings
+import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
 import com.kunzisoft.keepass.activities.legacy.DatabaseActivity
 import com.kunzisoft.keepass.app.ClaveAdjuntos
 import com.kunzisoft.keepass.app.ClaveExportar
@@ -53,6 +55,7 @@ class VaultListActivity : DatabaseActivity() {
     private lateinit var listView: RecyclerView
     private lateinit var searchView: EditText
     private lateinit var buscarLimpiar: android.widget.ImageView
+    private lateinit var avisoRelleno: android.view.View
     private lateinit var titleView: TextView
     private lateinit var drawerPanel: View
     private lateinit var drawerScrim: View
@@ -321,6 +324,12 @@ class VaultListActivity : DatabaseActivity() {
         listView = findViewById(R.id.vault_list)
         searchView = findViewById(R.id.vault_search_input)
         buscarLimpiar = findViewById(R.id.vault_search_clear)
+        avisoRelleno = findViewById(R.id.aviso_relleno)
+        // El boton del aviso lleva a la pantalla de Android donde se elige Clave
+        // como servicio de relleno: es la misma que ya usaban los ajustes.
+        findViewById<View>(R.id.aviso_relleno_boton).setOnClickListener {
+            this@VaultListActivity.showAutofillDeviceSettings()
+        }
         titleView = findViewById(R.id.vault_list_title)
         // El nombre de arriba abre la lista de bovedas, como el selector de
         // Proton, y "Crear" hace lo mismo que el "+".
@@ -469,6 +478,12 @@ class VaultListActivity : DatabaseActivity() {
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
         pedirPermisoDeAvisos()
+        // Relleno: el aviso solo esta mientras Clave no sea el servicio elegido
+        // en Android. Al volver de esa pantalla se comprueba otra vez y se va.
+        avisoRelleno.visibility = if (
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+            !isCredentialProviderActivated()
+        ) View.VISIBLE else View.GONE
         // Si el respaldo puso la copia del portal mientras la app estaba en
         // segundo plano, se aplica ahora en la boveda abierta.
         revisarCopiaDelPortal()
