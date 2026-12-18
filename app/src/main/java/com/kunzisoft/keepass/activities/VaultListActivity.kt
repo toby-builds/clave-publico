@@ -120,6 +120,10 @@ class VaultListActivity : DatabaseActivity() {
                     abrirCodigos()
                     return@registerForActivityResult
                 }
+                eleccion == "generador" -> {
+                    ClaveGenerador.mostrar(this) { }
+                    return@registerForActivityResult
+                }
                 eleccion.startsWith("tipo:") -> {
                     val tipo = try {
                         Tipo.valueOf(eleccion.removePrefix("tipo:"))
@@ -819,19 +823,6 @@ class VaultListActivity : DatabaseActivity() {
                 grupo = group
             )
         }
-        // Las entradas que se quedaron en la raiz no son de ninguna boveda: se
-        // dicen, para que no desaparezcan de la vista y se puedan mover.
-        val sinBoveda = allRows.count { !it.enPapelera && it.vault == null }
-        if (sinBoveda > 0) {
-            addDrawerRow(
-                SIN_BOVEDA, sinBoveda, SIN_BOVEDA,
-                detalle = "Entradas que no están en ninguna bóveda",
-                icono = R.drawable.ic_current_folder_white_24dp
-            )
-        } else if (selectedVault == SIN_BOVEDA) {
-            selectedVault = null
-            titleView.text = "Todos los elementos"
-        }
         // Como en Proton: la papelera va debajo de las bovedas, y solo cuando tiene algo.
         val enPapelera = allRows.count { it.enPapelera }
         if (enPapelera > 0) {
@@ -852,42 +843,16 @@ class VaultListActivity : DatabaseActivity() {
         // lista o en Categorias), y los codigos de dos pasos viven en
         // Categorias, que es la rejilla, igual que en Proton.
 
-        // Lo que se puede hacer desde el cajon: solo "Crear" y "Sesión".
-        addDrawerSeccion("Crear")
-        addDrawerRow(
-            "Nueva nota", -1, null,
-            detalle = "Título y cuerpo, guardada cifrada",
-            icono = R.drawable.ic_tipo_nota,
-            accion = { nuevaNota() }
-        )
+        // Como Proton: del cajon solo queda crear una boveda, y va pegado a
+        // las bovedas. Lo demas vive donde lo tiene Proton: las notas y los
+        // demas elementos se crean con el mas de la barra de abajo, el
+        // generador de contrasenas esta en Categorias (Explorar > Herramientas)
+        // y cerrar la boveda esta en Ajustes, que es el perfil.
         addDrawerRow(
             "Nueva bóveda", -1, null,
             detalle = "Separa lo tuyo de lo importado",
             icono = R.drawable.ic_add_white_24dp,
             accion = { nuevaBoveda() }
-        )
-        addDrawerRow(
-            "Generar una contraseña", -1, null,
-            detalle = "Larga, con símbolos y números",
-            icono = R.drawable.ic_tipo_password,
-            accion = { closeDrawer(); ClaveGenerador.mostrar(this) { } }
-        )
-
-        // Cerrar sesión va aparte, abajo del todo: no es un ajuste que se toca
-        // a menudo y no debe quedar pegado a Crear.
-        addDrawerSeccion("Sesión")
-        addDrawerRow(
-            "Cerrar la bóveda", -1, null,
-            detalle = "Pide la huella o la contraseña al abrirla otra vez",
-            peligro = true,
-            icono = R.drawable.ic_lock_white_24dp,
-            accion = {
-                val base = mDatabase
-                closeDrawer()
-                closeDatabase(base)
-                startActivity(ClaveUnlockActivity.intent(this, create = false))
-                finish()
-            }
         )
     }
 
@@ -1470,6 +1435,8 @@ class VaultListActivity : DatabaseActivity() {
             filas.add("Por tipo|" + nombreDeTipo(tipo) + "||" + cuantos + "|tipo:" + tipo.name)
             iconos.add(tipo.icono)
         }
+        filas.add("Herramientas|Generar una contraseña||0|generador")
+        iconos.add(R.drawable.ic_tipo_password)
         val conCodigo = vivas.count { it.otp.isNotBlank() || it.otpSecret.isNotBlank() }
         filas.add("Por tipo|Códigos de dos pasos||" + conCodigo + "|codigos")
         iconos.add(R.drawable.ic_nav_shield)
