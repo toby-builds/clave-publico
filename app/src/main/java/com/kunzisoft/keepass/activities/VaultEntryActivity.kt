@@ -319,7 +319,7 @@ class VaultEntryActivity : AppCompatActivity() {
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = android.view.Gravity.CENTER_VERTICAL
         // Proton: 16 dp por los cuatro lados (PassItemDetailFieldRow.kt).
-        fila.setPadding(dp(16), dp(16), dp(12), dp(16))
+        fila.setPadding(dp(16), dp(16), dp(16), dp(16))
 
         val vistaIcono = ImageView(this)
         vistaIcono.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
@@ -356,7 +356,7 @@ class VaultEntryActivity : AppCompatActivity() {
         // Valor del campo: body1 de Proton, 16 sp.
         vistaValor.textSize = 16f
         if (monospace) vistaValor.typeface = android.graphics.Typeface.MONOSPACE
-        vistaValor.setPadding(0, dp(2), 0, 0)
+        vistaValor.setPadding(0, dp(4), 0, 0)
         columna.addView(vistaValor)
 
         if (pildora != null) {
@@ -383,7 +383,7 @@ class VaultEntryActivity : AppCompatActivity() {
             marca.setTextColor(
                 androidx.core.content.ContextCompat.getColor(this, R.color.clave_verde)
             )
-            marca.textSize = 13f
+            marca.textSize = 12f
             marca.setBackgroundResource(R.drawable.bg_pildora_verde)
             marca.setPadding(dp(8), dp(4), dp(10), dp(4))
             fila.addView(marca)
