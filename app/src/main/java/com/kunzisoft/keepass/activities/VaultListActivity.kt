@@ -316,8 +316,9 @@ class VaultListActivity : DatabaseActivity() {
         }
         findViewById<View>(R.id.nav_add).setOnClickListener { showAddMenu() }
 
-        // Como Proton (PassHomeBottomBar.kt): el puesto de la barra que estas
-        // viendo va en el morado de accion y los demas en el color del texto.
+        // Como Proton (PassHomeBottomBar.kt): el puesto que estas viendo va en
+        // el color del texto principal, los apagados en el color secundario y
+        // el boton de mas va siempre en el morado del acento, este encendido o no.
         // Esta pantalla es la de la lista, asi que el puesto encendido es ese.
         listOf(
             R.id.nav_list to true,
@@ -326,11 +327,13 @@ class VaultListActivity : DatabaseActivity() {
             R.id.nav_grid to false,
             R.id.nav_profile to false
         ).forEach { (id, activo) ->
+            val color = when {
+                id == R.id.nav_add -> R.color.clave_accent
+                activo -> R.color.clave_text
+                else -> R.color.clave_text2
+            }
             findViewById<ImageView>(id).setColorFilter(
-                ContextCompat.getColor(
-                    this,
-                    if (activo) R.color.clave_accent else R.color.clave_text
-                )
+                ContextCompat.getColor(this, color)
             )
         }
         // El "+" de dentro de una boveda: la entrada nueva entra en esa boveda.
