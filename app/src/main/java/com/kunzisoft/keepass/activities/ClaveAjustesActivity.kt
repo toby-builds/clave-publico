@@ -52,6 +52,20 @@ class ClaveAjustesActivity : AppCompatActivity() {
         selector(contenedor, "Cerrar la bóveda sola", nombreCierre()) { elegirCierre() }
         cerrarTarjeta()
 
+        // El guardado lo hace el servicio de relleno, asi que el interruptor
+        // escribe la misma preferencia que lee el servicio.
+        encabezado(contenedor, "Relleno")
+        interruptor(
+            contenedor,
+            "Pedir guardar contraseñas",
+            PreferencesUtil.askToSaveAutofillData(this),
+            "Cuando envías un formulario con una contraseña que no está en la bóveda, " +
+                "Clave te pregunta si quieres guardarla."
+        ) { valor ->
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean(getString(R.string.autofill_ask_to_save_data_key), valor).apply()
+        }
+
         encabezado(contenedor, "Privacidad")
         interruptor(
             contenedor,

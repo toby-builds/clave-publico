@@ -200,6 +200,12 @@ jobs:
             # Maestro deja sus takeScreenshot junto al flujo, no en la raiz.
             cp flujos/evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
             cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            # El registro del sistema, recortado: sin esto no hay forma de saber
+            # por que la app se queda en blanco cuando falla un flujo.
+            for f in evidencia/logcat-*.txt; do
+              [ -f "$f" ] || continue
+              head -c 120000 "$f" > "$RUNNER_TEMP/rama/$(basename "$f")" || true
+            done
           fi
           if [ -z "$(ls -A "$RUNNER_TEMP/rama" 2>/dev/null)" ]; then
             echo "La corrida no dejo capturas ni registro. Ultimo paso con problema: el emulador o los flujos." \
