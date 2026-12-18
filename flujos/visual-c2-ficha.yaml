@@ -1,6 +1,13 @@
 appId: com.cesarronier.clave.prueba
 ---
 - launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
 - extendedWaitUntil:
     visible: "Netflix"
     timeout: 30000
