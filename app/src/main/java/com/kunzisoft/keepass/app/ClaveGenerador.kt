@@ -7,7 +7,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Switch
@@ -61,107 +61,169 @@ object ClaveGenerador {
     fun mostrar(contexto: Context, alUsar: (String) -> Unit) {
         val densidad = contexto.resources.displayMetrics.density
         fun dp(valor: Int) = (valor * densidad).toInt()
+        fun color(id: Int) = ContextCompat.getColor(contexto, id)
 
         val caja = LinearLayout(contexto)
         caja.orientation = LinearLayout.VERTICAL
-        caja.setPadding(dp(20), dp(20), dp(20), dp(12))
+        caja.setPadding(dp(20), dp(18), dp(20), dp(20))
 
+        // Proton: el titulo de la hoja va centrado.
         val titulo = TextView(contexto)
         titulo.text = "Generar contraseña"
-        titulo.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text))
-        // Encabezado de Proton (headline, 20 sp).
+        titulo.setTextColor(color(R.color.clave_text))
         titulo.textSize = 20f
         titulo.typeface = Typeface.DEFAULT_BOLD
+        titulo.gravity = Gravity.CENTER_HORIZONTAL
         caja.addView(titulo)
 
+        // La contraseña va dentro de una tarjeta con borde, y al lado el boton
+        // redondo de otra: antes era texto suelto y el boton "Otra" iba abajo.
+        val filaValor = LinearLayout(contexto)
+        filaValor.orientation = LinearLayout.HORIZONTAL
+        filaValor.gravity = Gravity.CENTER_VERTICAL
+        filaValor.setPadding(0, dp(16), 0, 0)
+
+        val tarjetaValor = LinearLayout(contexto)
+        tarjetaValor.orientation = LinearLayout.HORIZONTAL
+        tarjetaValor.gravity = Gravity.CENTER_VERTICAL
+        tarjetaValor.setBackgroundResource(R.drawable.bg_field_clave)
+        tarjetaValor.setPadding(dp(14), dp(14), dp(10), dp(14))
+        tarjetaValor.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
         val valor = TextView(contexto)
-        valor.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text))
-        valor.textSize = 22f
+        valor.setTextColor(color(R.color.clave_text))
+        valor.textSize = 20f
         valor.typeface = Typeface.MONOSPACE
-        valor.setPadding(0, dp(18), 0, dp(6))
         valor.setTextIsSelectable(true)
         // Dos lineas siempre: si la contraseña pasa de una a dos lineas, la
         // ventana cambiaba de alto y daba un salto. Con el hueco reservado,
         // no se mueve nada.
         valor.minLines = 2
         valor.maxLines = 2
-        caja.addView(valor)
+        valor.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        tarjetaValor.addView(valor)
 
-        // El ojo: la contraseña se puede tapar, como en Proton.
+        val vistoBueno = ImageView(contexto)
+        vistoBueno.layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
+        vistoBueno.setImageResource(R.drawable.ic_shield_white_24dp)
+        vistoBueno.setColorFilter(color(R.color.clave_verde))
+        vistoBueno.contentDescription = null
+        tarjetaValor.addView(vistoBueno)
+        filaValor.addView(tarjetaValor)
+
+        // El circulo de "otra", como el de Proton: redondo y del color de acento.
+        val otra = ImageView(contexto)
+        val ladoBoton = dp(48)
+        val parametrosOtra = LinearLayout.LayoutParams(ladoBoton, ladoBoton)
+        parametrosOtra.marginStart = dp(10)
+        otra.layoutParams = parametrosOtra
+        otra.setBackgroundResource(R.drawable.bg_circulo_clave)
+        otra.setImageResource(R.drawable.ic_autorenew_white_24dp)
+        otra.setColorFilter(color(R.color.clave_accent))
+        otra.setPadding(dp(12), dp(12), dp(12), dp(12))
+        otra.contentDescription = "Generar otra"
+        filaValor.addView(otra)
+        caja.addView(filaValor)
+
+        // La insignia de segura, con su escudo, como Proton; antes era una
+        // pildora verde que parecia un boton.
+        val filaSegura = LinearLayout(contexto)
+        filaSegura.orientation = LinearLayout.HORIZONTAL
+        filaSegura.gravity = Gravity.CENTER
+        filaSegura.setPadding(0, dp(10), 0, 0)
+        val escudo = ImageView(contexto)
+        escudo.layoutParams = LinearLayout.LayoutParams(dp(16), dp(16))
+        escudo.setImageResource(R.drawable.ic_shield_white_24dp)
+        escudo.setColorFilter(color(R.color.clave_verde))
+        escudo.contentDescription = null
+        filaSegura.addView(escudo)
+        val insignia = TextView(contexto)
+        insignia.text = "Segura"
+        insignia.setTextColor(color(R.color.clave_verde))
+        insignia.textSize = 14f
+        insignia.setPadding(dp(6), 0, 0, 0)
+        filaSegura.addView(insignia)
+        caja.addView(filaSegura)
+
+        // El ojo: la contraseña se puede tapar, como en la ficha de la entrada.
         var aLaVista = true
         val ojo = TextView(contexto)
         ojo.text = "Ocultar"
-        ojo.setTextColor(ContextCompat.getColor(contexto, R.color.clave_accent_soft))
-        ojo.textSize = 14f
-        ojo.setPadding(0, 0, 0, dp(8))
+        ojo.setTextColor(color(R.color.clave_accent_soft))
+        ojo.textSize = 13f
+        ojo.setPadding(0, dp(8), 0, 0)
+        ojo.gravity = Gravity.END
         ojo.isClickable = true
-        ojo.setOnClickListener {
-            aLaVista = !aLaVista
-            ojo.text = if (aLaVista) "Ocultar" else "Ver"
-            val real = valor.tag as? String ?: ""
-            valor.text = if (aLaVista) real else "•".repeat(real.length)
-        }
+        ojo.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
         caja.addView(ojo)
 
-        val insignia = TextView(contexto)
-        insignia.text = "Segura"
-        insignia.setTextColor(ContextCompat.getColor(contexto, R.color.clave_verde))
-        insignia.textSize = 14f
-        insignia.setBackgroundResource(R.drawable.bg_pildora_verde)
-        insignia.setPadding(dp(10), dp(4), dp(10), dp(4))
-        caja.addView(insignia)
-
-        // El tipo, como Proton: aleatoria o memorable.
+        // El tipo, como Proton: la etiqueta a la izquierda y una pildora con
+        // flecha a la derecha que abre las dos opciones.
         var memorable = false
-        val tipos = LinearLayout(contexto)
-        tipos.orientation = LinearLayout.HORIZONTAL
-        tipos.setPadding(0, dp(16), 0, 0)
-        val aleatoriaVista = TextView(contexto)
-        aleatoriaVista.text = "Aleatoria"
-        aleatoriaVista.textSize = 14f
-        val memorableVista = TextView(contexto)
-        memorableVista.text = "Memorable"
-        memorableVista.textSize = 14f
-        fun pintarTipos() {
-            aleatoriaVista.setTextColor(
-                ContextCompat.getColor(
-                    contexto,
-                    if (memorable) R.color.clave_text2 else R.color.clave_accent
-                )
-            )
-            memorableVista.setTextColor(
-                ContextCompat.getColor(
-                    contexto,
-                    if (memorable) R.color.clave_accent else R.color.clave_text2
-                )
-            )
-        }
-        aleatoriaVista.setPadding(0, dp(4), dp(20), dp(4))
-        memorableVista.setPadding(0, dp(4), 0, dp(4))
-        tipos.addView(aleatoriaVista)
-        tipos.addView(memorableVista)
-        caja.addView(tipos)
+        val filaTipo = LinearLayout(contexto)
+        filaTipo.orientation = LinearLayout.HORIZONTAL
+        filaTipo.gravity = Gravity.CENTER_VERTICAL
+        filaTipo.setPadding(0, dp(14), 0, dp(6))
+        val etiquetaTipo = TextView(contexto)
+        etiquetaTipo.text = "Tipo"
+        etiquetaTipo.setTextColor(color(R.color.clave_text))
+        etiquetaTipo.textSize = 15f
+        etiquetaTipo.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        filaTipo.addView(etiquetaTipo)
+        val pildoraTipo = TextView(contexto)
+        pildoraTipo.setTextColor(color(R.color.clave_accent_text))
+        pildoraTipo.textSize = 14f
+        pildoraTipo.typeface = Typeface.DEFAULT_BOLD
+        pildoraTipo.setBackgroundResource(R.drawable.bg_pildora_acento)
+        pildoraTipo.setPadding(dp(14), dp(8), dp(14), dp(8))
+        filaTipo.addView(pildoraTipo)
+        caja.addView(filaTipo)
 
         val largoEtiqueta = TextView(contexto)
-        largoEtiqueta.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text2))
-        largoEtiqueta.textSize = 13f
+        largoEtiqueta.setTextColor(color(R.color.clave_text))
+        largoEtiqueta.textSize = 15f
         largoEtiqueta.minLines = 1
         largoEtiqueta.maxLines = 1
-        largoEtiqueta.setPadding(0, dp(18), 0, dp(4))
-        caja.addView(largoEtiqueta)
 
         val largo = SeekBar(contexto)
         largo.max = MAXIMO - MINIMO
         largo.progress = POR_DEFECTO - MINIMO
-        caja.addView(largo)
+        largo.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+        // El largo, en una fila con su nombre a la izquierda, como Proton.
+        val filaSlider = LinearLayout(contexto)
+        filaSlider.orientation = LinearLayout.HORIZONTAL
+        filaSlider.gravity = Gravity.CENTER_VERTICAL
+        filaSlider.setPadding(0, dp(8), 0, 0)
+        filaSlider.addView(largoEtiqueta)
+        filaSlider.addView(largo)
+        caja.addView(filaSlider)
 
         fun interruptor(texto: String, encendido: Boolean): Switch {
+            // La fila con el nombre a la izquierda y el interruptor a la
+            // derecha, que es donde Proton lo pone.
+            val fila = LinearLayout(contexto)
+            fila.orientation = LinearLayout.HORIZONTAL
+            fila.gravity = Gravity.CENTER_VERTICAL
+            fila.setPadding(0, dp(6), 0, dp(6))
+            val nombre = TextView(contexto)
+            nombre.text = texto
+            nombre.setTextColor(color(R.color.clave_text))
+            nombre.textSize = 15f
+            nombre.layoutParams =
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            fila.addView(nombre)
             val switch = Switch(contexto)
-            switch.text = texto
             switch.isChecked = encendido
-            switch.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text))
-            switch.textSize = 15f
-            caja.addView(switch)
+            switch.contentDescription = texto
+            fila.addView(switch)
+            caja.addView(fila)
             return switch
         }
         val simbolos = interruptor("Símbolos", true)
@@ -177,7 +239,7 @@ object ClaveGenerador {
                 val frase = partes.joinToString("-")
                 valor.tag = frase
                 valor.text = if (aLaVista) frase else "•".repeat(frase.length)
-                largoEtiqueta.text = "Cuatro palabras y un número"
+                largoEtiqueta.text = PALABRAS_MEMORABLE.toString() + " palabras"
                 android.util.Log.i("ClaveGenerador", "generada memorable palabras=" + PALABRAS_MEMORABLE)
                 return
             }
@@ -190,34 +252,47 @@ object ClaveGenerador {
             }
             valor.tag = salida.toString()
             valor.text = if (aLaVista) salida.toString() else "•".repeat(salida.length)
-            largoEtiqueta.text = "Largo: " + cuantos + " caracteres"
+            largoEtiqueta.text = cuantos.toString() + " caracteres"
             android.util.Log.i("ClaveGenerador", "generada largo=" + cuantos)
         }
 
-        aleatoriaVista.setOnClickListener {
-            memorable = false
-            pintarTipos()
-            largo.visibility = android.view.View.VISIBLE
-            simbolos.visibility = android.view.View.VISIBLE
-            mayusculas.visibility = android.view.View.VISIBLE
-            generar()
+        fun pintarTipo() {
+            pildoraTipo.text = if (memorable) "Contraseña memorable ⌄" else "Contraseña aleatoria ⌄"
         }
-        memorableVista.setOnClickListener {
-            memorable = true
-            pintarTipos()
+        fun elegirTipo(nuevo: Boolean) {
+            memorable = nuevo
+            pintarTipo()
             // Se ocultan, no se quitan: asi el hueco se queda y la ventana no
             // encoge al pasar a Memorable.
-            largo.visibility = android.view.View.INVISIBLE
-            simbolos.visibility = android.view.View.INVISIBLE
-            mayusculas.visibility = android.view.View.INVISIBLE
+            val visible = if (memorable) android.view.View.INVISIBLE else android.view.View.VISIBLE
+            largo.visibility = visible
+            simbolos.visibility = visible
+            mayusculas.visibility = visible
             generar()
         }
-        pintarTipos()
+        pildoraTipo.isClickable = true
+        pildoraTipo.setOnClickListener {
+            val opciones = arrayOf("Contraseña aleatoria", "Contraseña memorable")
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                contexto, R.style.ClaveDialog
+            )
+                .setTitle("Tipo de contraseña")
+                .setItems(opciones) { _, cual -> elegirTipo(cual == 1) }
+                .show()
+        }
+        pintarTipo()
+
+        ojo.setOnClickListener {
+            aLaVista = !aLaVista
+            ojo.text = if (aLaVista) "Ocultar" else "Ver"
+            val real = valor.tag as? String ?: ""
+            valor.text = if (aLaVista) real else "•".repeat(real.length)
+        }
         largo.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             // Arrastrando solo cambia la etiqueta; la contraseña se genera al
             // soltar la barra. Antes se generaba en cada tiron.
             override fun onProgressChanged(barra: SeekBar?, valorBarra: Int, delUsuario: Boolean) {
-                largoEtiqueta.text = "Largo: " + (MINIMO + largo.progress) + " caracteres"
+                largoEtiqueta.text = (MINIMO + largo.progress).toString() + " caracteres"
             }
             override fun onStartTrackingTouch(barra: SeekBar?) {}
             override fun onStopTrackingTouch(barra: SeekBar?) {
@@ -226,19 +301,19 @@ object ClaveGenerador {
         })
         simbolos.setOnCheckedChangeListener { _, _ -> generar() }
         mayusculas.setOnCheckedChangeListener { _, _ -> generar() }
-
-        val otra = Button(contexto)
-        otra.text = "Otra"
         otra.setOnClickListener { generar() }
-        caja.addView(otra)
 
-        val copiar = Button(contexto)
+        val copiar = TextView(contexto)
         copiar.text = "Copiar y cerrar"
-        copiar.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(12) }
+        copiar.gravity = Gravity.CENTER
+        copiar.setTextColor(color(R.color.clave_accent_text))
+        copiar.textSize = 15f
+        copiar.typeface = Typeface.DEFAULT_BOLD
         copiar.setBackgroundResource(R.drawable.bg_pildora_acento)
-        copiar.setTextColor(ContextCompat.getColor(contexto, R.color.clave_accent_text))
+        copiar.setPadding(0, dp(14), 0, dp(14))
+        copiar.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(18) }
         caja.addView(copiar)
 
         val dialogo = Dialog(contexto, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
