@@ -3,6 +3,7 @@
     <!-- El fondo de la hoja sigue el tema: en modo claro era un panel oscuro
          con el texto oscuro encima y los titulos no se leian. -->
     <solid android:color="@color/clave_surface" />
-    <!-- Proton: las esquinas de arriba de una hoja son 8 dp (ProtonShapes.bottomSheet). -->
-    <corners android:topLeftRadius="8dp" android:topRightRadius="8dp" />
+    <!-- Proton: las esquinas de arriba de una hoja son Radius.medium, 16 dp
+         (PassShapes.kt:39-44, bottomsheetShape). Antes eran 8 dp. -->
+    <corners android:topLeftRadius="16dp" android:topRightRadius="16dp" />
 </shape>
