@@ -33,8 +33,14 @@ appId: com.cesarronier.clave.prueba
 - extendedWaitUntil:
     visible: "Nueva bóveda"
     timeout: 20000
-# La fila de importar vive arriba del cajon, junto a las bovedas: no hay que
-# desplazar nada. Desplazar hacia abajo la sacaba de la pantalla.
+# Importar ya no vive en el cajon: esta dentro de Seguridad, que se abre desde
+# el escudo de la barra de abajo.
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
+- tapOn:
+    id: "nav_shield"
 - extendedWaitUntil:
     visible: "Importar contraseñas y códigos"
     timeout: 20000
