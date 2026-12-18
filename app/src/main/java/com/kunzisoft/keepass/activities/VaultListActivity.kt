@@ -99,6 +99,21 @@ class VaultListActivity : DatabaseActivity() {
     /** Verdadero mientras se estan juntando las dos copias (la del portal y la del telefono). */
     private var fusionEnCurso = false
 
+    /** Cuando se puso el candado, para soltarlo si la tarea no llega a avisar. */
+    private var copiaDelPortalDesde = 0L
+
+    /** Hay que juntar la copia del telefono en cuanto termine la recarga y el repintado. */
+    private var fusionTrasRecarga = false
+
+    /** Si la tarea no avisa en este tiempo, el candado se suelta y se reintenta. */
+    private val CANDADO_MAX_MS = 30_000L
+
+    /** La nota de pendiente se queda puesta: falta juntar la copia del telefono. */
+    private var notaSeQueda = false
+
+    /** Ya hay un reintento armado para esta copia del portal. */
+    private var reintentoArmado = false
+
     /**
      * El tema lo pone ClaveTheme (values y values-night), que sigue el tema del
      * telefono. Si devolviera true, StylishActivity pisaria ese tema con el
@@ -534,8 +549,19 @@ class VaultListActivity : DatabaseActivity() {
      * archivo, por si lo escribio otro camino (el trabajo diario, por ejemplo).
      */
     private fun revisarCopiaDelPortal() {
-        if (copiaDelPortalEnCurso) return
         val respaldo = com.kunzisoft.keepass.app.ClaveRespaldoAuto
+        // El candado no puede quedarse puesto para siempre: si la tarea de
+        // juntar no llega a avisar (se cae el servicio, la app se va a segundo
+        // plano a mitad, se cancela), antes se quedaba cerrado y desde ahi la
+        // lista no volvia a mirar el archivo hasta reiniciar la app. Esa era la
+        // grieta por la que lo de ayer dejo de cubrirlo.
+        if (copiaDelPortalEnCurso) {
+            if (System.currentTimeMillis() - copiaDelPortalDesde < CANDADO_MAX_MS) return
+            android.util.Log.w("ClaveRespaldoAuto", "el candado llevaba puesto demasiado: se suelta")
+            copiaDelPortalEnCurso = false
+            fusionEnCurso = false
+            fusionTrasRecarga = false
+        }
         val ruta = respaldo.rutaDeLaBoveda(this)
         if (ruta.isEmpty()) return
         val archivo = java.io.File(ruta)
@@ -560,59 +586,94 @@ class VaultListActivity : DatabaseActivity() {
             if (visto == 0L) respaldo.marcarBovedaVista(this, cuando)
             return
         }
-        // La copia del portal solo se pone cuando el telefono no tenia nada que
-        // perder, asi que esa nota manda. Con la sola fecha, si hay cambios sin
-        // guardar no se pisa nada: se reintenta al volver.
+        // Con la sola fecha del archivo, si hay cambios sin guardar no se toca
+        // nada: se reintenta al volver.
         if (!pendiente && base.dataModifiedSinceLastLoading) return
 
-        // Si el respaldo aplico la copia del portal, la boveda abierta sigue
-        // teniendo lo del telefono. Se juntan las dos: se baja la copia del
-        // portal y se fusiona con la que esta abierta, asi lo que se creo en el
-        // portal y lo que se borro o cambio en el telefono quedan juntos. No se
-        // pide la contrasena: la llave ya esta en memoria.
-        if (respaldo.apartePendiente(this).isNotEmpty()) {
-            copiaDelPortalEnCurso = true
-            fusionEnCurso = true
-            respaldo.marcarBovedaVista(this, cuando)
-            val contexto = applicationContext
-            Thread {
-                val bajada = try {
-                    com.kunzisoft.keepass.app.ClaveRespaldoAuto.bajarUltima(contexto)
-                } catch (e: Exception) {
-                    android.util.Log.w("ClaveRespaldoAuto", "no se pudo bajar para juntar", e)
-                    null
-                }
-                runOnUiThread {
-                    if (bajada == null) {
-                        // Sin copia del portal a mano, se queda lo que hay en el
-                        // archivo, que ya es la copia del portal.
-                        fusionEnCurso = false
-                        copiaDelPortalEnCurso = false
-                        respaldo.olvidarPendienteDeRecargar(this)
-                        mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
-                        return@runOnUiThread
-                    }
-                    android.util.Log.i(
-                        "ClaveRespaldoAuto",
-                        "juntando la copia del portal (" + bajada.second + ") con la del telefono"
-                    )
-                    mDatabaseViewModel.mergeDatabase(
-                        save = true,
-                        fromDatabaseUri = android.net.Uri.fromFile(bajada.first),
-                        mainCredential = null
-                    )
-                }
-            }.start()
+        respaldo.marcarBovedaVista(this, cuando)
+        val aparte = respaldo.apartePendiente(this)
+
+        // Con cambios sin guardar no se puede releer el archivo: se perderia lo
+        // que haya escrito. Se juntan las dos copias, que trae lo del portal y
+        // conserva lo del telefono.
+        if (base.dataModifiedSinceLastLoading) {
+            android.util.Log.i("ClaveRespaldoAuto", "hay cambios sin guardar: se juntan las dos copias")
+            juntarCopiaDelPortal(aparte)
             return
         }
 
-        // La nota no se borra hasta que la recarga termine: mientras tanto
-        // calla el aviso de "la base de datos cambio fuera de la app", porque
-        // ese cambio lo estamos resolviendo nosotros.
+        // Sin nada que perder, lo primero es releer el archivo y repintar: es lo
+        // mismo que cerrar y abrir la boveda, pero sin cerrarla. La copia del
+        // telefono, si la hay, se junta despues de repintar.
+        fusionTrasRecarga = aparte.isNotEmpty()
         copiaDelPortalEnCurso = true
-        respaldo.marcarBovedaVista(this, cuando)
+        copiaDelPortalDesde = System.currentTimeMillis()
         android.util.Log.i("ClaveRespaldoAuto", "recargando la boveda: copia del portal en el archivo")
         mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
+        armarReintento()
+    }
+
+    /**
+     * Si la tarea no avisa (se cae el servicio, se cancela), esto vuelve a
+     * mirar el archivo pasado el tiempo del candado. Sin esto, con la pantalla
+     * abierta y la tarea perdida, la lista se quedaba vieja hasta reiniciar.
+     */
+    private fun armarReintento() {
+        if (reintentoArmado) return
+        reintentoArmado = true
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            reintentoArmado = false
+            if (!isFinishing && !isDestroyed) revisarCopiaDelPortal()
+        }, CANDADO_MAX_MS + 1_000L)
+    }
+
+    /**
+     * Baja la copia del portal y la junta con la boveda abierta. Es el camino de
+     * cuando el telefono tiene cambios sin guardar: la fusion conserva los dos
+     * lados. El candado se suelta al terminar, salga bien o mal.
+     */
+    private fun juntarCopiaDelPortal(aparte: String) {
+        copiaDelPortalEnCurso = true
+        copiaDelPortalDesde = System.currentTimeMillis()
+        fusionTrasRecarga = false
+        if (aparte.isEmpty()) {
+            // Sin copia del telefono aparte no hay nada que juntar: se relee el
+            // archivo, que ya es la copia del portal.
+            mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
+            armarReintento()
+            return
+        }
+        fusionEnCurso = true
+        val contexto = applicationContext
+        Thread {
+            val bajada = try {
+                com.kunzisoft.keepass.app.ClaveRespaldoAuto.bajarUltima(contexto)
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveRespaldoAuto", "no se pudo bajar para juntar", e)
+                null
+            }
+            runOnUiThread {
+                if (bajada == null) {
+                    // Sin copia del portal a mano, se relee el archivo, que ya
+                    // la tiene.
+                    fusionEnCurso = false
+                    copiaDelPortalDesde = System.currentTimeMillis()
+                    mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
+                    armarReintento()
+                    return@runOnUiThread
+                }
+                android.util.Log.i(
+                    "ClaveRespaldoAuto",
+                    "juntando la copia del portal (" + bajada.second + ") con la del telefono"
+                )
+                mDatabaseViewModel.mergeDatabase(
+                    save = true,
+                    fromDatabaseUri = android.net.Uri.fromFile(bajada.first),
+                    mainCredential = null
+                )
+                armarReintento()
+            }
+        }.start()
     }
 
     override fun onStart() {
@@ -822,8 +883,6 @@ class VaultListActivity : DatabaseActivity() {
         val recarga = actionTask ==
             com.kunzisoft.keepass.services.DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK
         if (recarga && result.isSuccess && database.loaded && database.rootGroup != null) {
-            copiaDelPortalEnCurso = false
-            com.kunzisoft.keepass.app.ClaveRespaldoAuto.olvidarPendienteDeRecargar(this)
             // Se apunta la foto del archivo para que el aviso de KeePassDX no
             // vuelva a salir en la siguiente vuelta.
             mDatabaseViewModel.onDatabaseChangeValidated()
@@ -835,10 +894,40 @@ class VaultListActivity : DatabaseActivity() {
                     this, java.io.File(ruta).lastModified()
                 )
             }
+            // La lista ya tiene la copia del portal. Ahora, si quedo una copia
+            // del telefono aparte, se junta y se repinta otra vez. La nota de
+            // pendiente no se borra hasta que eso termine, para no perder la del
+            // telefono si la fusion se aplaza.
+            if (fusionTrasRecarga) {
+                fusionTrasRecarga = false
+                val aparte = com.kunzisoft.keepass.app.ClaveRespaldoAuto.apartePendiente(this)
+                if (aparte.isNotEmpty()) {
+                    juntarCopiaDelPortal(aparte)
+                    return
+                }
+            }
+            // Solo aqui, con la lista ya repintada, se borra la nota y se
+            // sueltan los candados.
+            if (notaSeQueda) {
+                notaSeQueda = false
+                copiaDelPortalEnCurso = false
+                fusionEnCurso = false
+                return
+            }
+            com.kunzisoft.keepass.app.ClaveRespaldoAuto.olvidarPendienteDeRecargar(this)
+            copiaDelPortalEnCurso = false
+            fusionEnCurso = false
+            reintentoArmado = false
             return
         }
         if (recarga && !result.isSuccess) {
+            // No se pudo releer el archivo. La nota se queda puesta para
+            // reintentar al volver, y el candado se suelta: si no, se queda
+            // cerrado y la lista no vuelve a mirar el archivo nunca mas.
+            android.util.Log.w("ClaveRespaldoAuto", "no se pudo recargar la boveda: se reintenta al volver")
             copiaDelPortalEnCurso = false
+            fusionEnCurso = false
+            fusionTrasRecarga = false
         }
         // Fusion terminada: la boveda ya tiene lo de los dos lados. Se sube el
         // resultado para que el servidor tenga exactamente lo mismo.
@@ -848,11 +937,13 @@ class VaultListActivity : DatabaseActivity() {
         ) {
             fusionEnCurso = false
             copiaDelPortalEnCurso = false
-            com.kunzisoft.keepass.app.ClaveRespaldoAuto.olvidarPendienteDeRecargar(this)
             if (result.isSuccess) {
                 mDatabaseViewModel.onDatabaseChangeValidated()
                 hayQueRecargar = true
                 onDatabaseRetrieved(database)
+                // La lista ya tiene las dos copias: ahora si se borra la nota.
+                com.kunzisoft.keepass.app.ClaveRespaldoAuto.olvidarPendienteDeRecargar(this)
+                reintentoArmado = false
                 val ruta = com.kunzisoft.keepass.app.ClaveRespaldoAuto.rutaDeLaBoveda(this)
                 if (ruta.isNotEmpty()) {
                     com.kunzisoft.keepass.app.ClaveRespaldoAuto.marcarBovedaVista(
@@ -863,11 +954,17 @@ class VaultListActivity : DatabaseActivity() {
                 val contexto = applicationContext
                 Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subir(contexto) }.start()
             } else {
-                // Si la fusion no pudo, se queda lo que ya esta (la copia del
-                // portal) y la del telefono sigue guardada aparte.
-                android.util.Log.w("ClaveRespaldoAuto", "no se pudo juntar: se queda la del portal")
-                hayQueRecargar = true
-                onDatabaseRetrieved(database)
+                // La fusion no pudo. Lo que hay en el archivo es la copia del
+                // portal y la del telefono sigue guardada aparte, asi que no se
+                // pierde nada: se relee el archivo para que la lista enseñe la
+                // copia del portal, y la nota se queda puesta para juntar la del
+                // telefono en la siguiente vuelta.
+                android.util.Log.w("ClaveRespaldoAuto", "no se pudo juntar: se relee el archivo y se reintenta")
+                notaSeQueda = true
+                copiaDelPortalEnCurso = true
+                copiaDelPortalDesde = System.currentTimeMillis()
+                fusionTrasRecarga = false
+                mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
             }
             return
         }
