@@ -1,0 +1,11 @@
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible: "Importar contraseñas y códigos"
+    timeout: 30000

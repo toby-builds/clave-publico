@@ -1,0 +1,39 @@
+# Paso 1 de la tanda: siembra la boveda y termina en la lista. El molde saca la
+# captura con adb al terminar, asi que no se usan las de Maestro (no puede
+# escribir en /sdcard en Android 14).
+appId: com.cesarronier.clave.prueba
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Netflix"
+- tapOn: "Usuario"
+- inputText: "toby@example.invalid"
+- tapOn: "Contraseña"
+- inputText: "Clave-Netflix-2026"
+- tapOn: "Sitio web"
+- inputText: "netflix.com"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Netflix"
+    timeout: 30000

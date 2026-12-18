@@ -1,0 +1,10 @@
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Netflix"
+    timeout: 30000
+- tapOn: "Netflix"
+- extendedWaitUntil:
+    visible: "Usuario"
+    timeout: 30000

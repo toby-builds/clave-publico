@@ -1,0 +1,11 @@
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 20000
