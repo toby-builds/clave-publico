@@ -842,36 +842,10 @@ class VaultListActivity : DatabaseActivity() {
             titleView.text = "Todos los elementos"
         }
 
-        // Los codigos de dos pasos, en su pantalla, como en Proton.
-        val conCodigo = allRows.filter {
-            !it.enPapelera && (it.otp.isNotBlank() || it.otpSecret.isNotBlank())
-        }
-        addDrawerRow(
-            "Códigos", conCodigo.size, null,
-            detalle = when (conCodigo.size) {
-                0 -> "Ninguno todavía"
-                1 -> "1 código"
-                else -> conCodigo.size.toString() + " códigos"
-            },
-            icono = R.drawable.ic_shield_white_24dp,
-            accion = {
-                closeDrawer()
-                abrirCodigos()
-            }
-        )
-
-        // Las notas tienen su sitio propio: son entradas del tipo nota, y desde
-        // aqui se ven todas juntas aunque esten en bovedas distintas.
-        val notas = allRows.count { !it.enPapelera && it.tipo == Tipo.NOTA }
-        addDrawerRow(
-            NOTAS, notas, NOTAS,
-            detalle = when (notas) {
-                0 -> "Ninguna todavía"
-                1 -> "1 nota"
-                else -> "$notas notas"
-            },
-            icono = R.drawable.ic_tipo_nota
-        )
+        // Como Proton, aqui solo van las bovedas: los codigos de dos pasos viven
+        // en Explorar > Herramientas > Codigos (PassHomeBottomBar.kt y
+        // ExploreContent.kt) y las notas no tienen seccion propia, son entradas
+        // del tipo Nota que se crean con el "+" y se ven en la lista.
 
         // Lo que se puede hacer desde el cajon, agrupado por para que es.
         addDrawerSeccion("Crear")
@@ -1564,8 +1538,13 @@ class VaultListActivity : DatabaseActivity() {
             filas.add("Por tipo|" + nombreDeTipo(tipo) + "||" + cuantos + "|tipo:" + tipo.name)
             iconos.add(tipo.icono)
         }
+        // Como Proton: los codigos de dos pasos van en Herramientas, arriba del
+        // todo de Explorar, no mezclados con los tipos de elemento
+        // (ExploreContent.kt y ExploreToolsSection.kt).
         val conCodigo = vivas.count { it.otp.isNotBlank() || it.otpSecret.isNotBlank() }
-        filas.add("Por tipo|Códigos de dos pasos||" + conCodigo + "|codigos")
+        filas.add(
+            "Herramientas|Códigos||" + conCodigo + "|codigos"
+        )
         iconos.add(R.drawable.ic_nav_shield)
 
         val bovedas = vivas.mapNotNull { it.vault }.distinct()
