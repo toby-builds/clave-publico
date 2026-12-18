@@ -164,7 +164,10 @@ jobs:
       - name: Emulador y capturas
         env:
           APP_ID: com.cesarronier.clave.prueba
-          TEXTO_LISTO: "Buscar en todos los elementos"
+          # En un arranque limpio la app muestra la pantalla de crear la
+          # contrasena, no la lista: las dos cuentan como "arranco". El molde
+          # compara con grep -E, asi que la alternancia funciona.
+          TEXTO_LISTO: "Crea tu contraseña maestra|Buscar en todos los elementos"
           APK_GLOB: apk/*.apk
           TOPE_FLUJO: 420
           TOPE_TANDA: 1800

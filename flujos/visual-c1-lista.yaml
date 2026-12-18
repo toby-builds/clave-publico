@@ -13,8 +13,11 @@ appId: com.cesarronier.clave.prueba
 # Espera a que la app termine de arrancar antes de decidir si hay que crear la
 # contrasena. Sin esta espera, la comprobacion corria antes de que la pantalla
 # existiera, se saltaba, y luego el flujo se quedaba esperando la lista.
+# Sin alternancia: Maestro no resuelve "A|B" en el atajo visible. Se usa la
+# forma de objeto, donde text es una expresion regular.
 - extendedWaitUntil:
-    visible: "Crea tu contraseña maestra|Buscar en todos los elementos"
+    visible:
+      text: ".*(Crea tu contraseña maestra|Buscar en todos los elementos).*"
     timeout: 60000
 - runFlow:
     when:

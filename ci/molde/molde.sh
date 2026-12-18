@@ -71,7 +71,7 @@ esperar_texto() {
   desde=$(date +%s)
   while [ $(( $(date +%s) - desde )) -lt "$tope" ]; do
     if adb shell uiautomator dump /sdcard/ventana.xml > /dev/null 2>&1 &&
-       adb shell cat /sdcard/ventana.xml 2>/dev/null | grep -q "$texto"; then
+       adb shell cat /sdcard/ventana.xml 2>/dev/null | grep -qE "$texto"; then
       anota "listo tras $(( $(date +%s) - desde ))s esperando \"$texto\""
       return 0
     fi
@@ -192,7 +192,6 @@ correr_flujo() {
   adb logcat -G 16M 2>/dev/null || true
   adb logcat -c 2>/dev/null || true
   cerrar_dialogos
-  preparar_flujo
   # Lo que hay en la cortina de avisos antes de tocar nada: la pantalla no
   # siempre enseña el texto del aviso en el arbol de accesibilidad, pero el
   # sistema si lo guarda, y asi queda la prueba de que el aviso salio y decia.
@@ -294,16 +293,6 @@ cerrar_dialogos() {
     adb shell input keyevent KEYCODE_ENTER > /dev/null 2>&1 || true
     sleep 1
   done
-}
-
-preparar_flujo() {
-  if [ -n "${FLUJO_BASE:-}" ] && [ -f "$FLUJO_BASE" ]; then
-    timeout "$TOPE_FLUJO" maestro test "$FLUJO_BASE" > "$EVIDENCIA/maestro-base.txt" 2>&1
-    local codigo=$?
-    if [ "$codigo" != "0" ]; then
-      anota "AVISO: el punto de partida fallo (codigo $codigo); se sigue igual"
-    fi
-  fi
 }
 
 for archivo in "$@"; do
