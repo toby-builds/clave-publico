@@ -1,0 +1,59 @@
+# Deja la boveda de la copia de PRUEBA con los datos ficticios de la demo.
+# Todo lo que entra aqui es de mentira: nombres, usuarios, contrasenas y codigos.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+
+# Telefono nuevo: se crea la boveda con la contrasena de las pruebas.
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# Los datos ficticios entran por el importador de KeePass (XML).
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Importar contraseñas y códigos"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Importar contraseñas y códigos"
+- extendedWaitUntil:
+    visible: "demo-boveda.xml"
+    timeout: 60000
+- tapOn: "demo-boveda.xml"
+- extendedWaitUntil:
+    visible: "Importar"
+    timeout: 60000
+- takeScreenshot: evidencia/v01-importar-aviso
+- tapOn: "Importar"
+- extendedWaitUntil:
+    visible: "Importación terminada"
+    timeout: 120000
+- takeScreenshot: evidencia/v02-importar-resumen
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Netflix"
+    timeout: 60000
+- takeScreenshot: evidencia/v03-lista

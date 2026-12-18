@@ -127,6 +127,27 @@ android {
             buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
             manifestPlaceholders["googleAndroidBackupAPIKey"] = "AEdPqrEAAAAIbRfbV8fHLItXo8OcHwrO0sSNblqhPwkc0DPTqg"
         }
+        // Copia de PRUEBA: mismo codigo, otro paquete y otro nombre visible, para
+        // que conviva instalada al lado de la oficial sin pisarla. Sus datos van
+        // aparte (cada paquete tiene su propia carpeta) y su boveda es otra.
+        create("prueba") {
+            dimension = "version"
+            applicationIdSuffix = ".prueba"
+            buildConfigField("String", "BUILD_VERSION", "\"prueba\"")
+            buildConfigField("boolean", "CLOSED_STORE", "false")
+            buildConfigField(
+                "String[]", "STYLES_DISABLED",
+                "{\"KeepassDXStyle_Red\"," +
+                    "\"KeepassDXStyle_Red_Night\"," +
+                    "\"KeepassDXStyle_Reply\"," +
+                    "\"KeepassDXStyle_Reply_Night\"," +
+                    "\"KeepassDXStyle_Purple\"," +
+                    "\"KeepassDXStyle_Purple_Dark\"," +
+                    "\"KeepassDXStyle_Dynamic_Light\"," +
+                    "\"KeepassDXStyle_Dynamic_Night\"}"
+            )
+            buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
+        }
     }
 
     sourceSets {
@@ -135,6 +156,9 @@ android {
         }
         getByName("free") {
             res.srcDirs("src/free/res")
+        }
+        getByName("prueba") {
+            res.srcDirs("src/prueba/res")
         }
     }
 

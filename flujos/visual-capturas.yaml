@@ -1,0 +1,59 @@
+# Capturas de las pantallas de la copia de PRUEBA, con la boveda ya llena de
+# datos ficticios (las deja el flujo visual-importar). Una captura por pantalla,
+# con el mismo nombre cada vez, para poder compararlas entre versiones.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- takeScreenshot: evidencia/v10-lista
+
+# La entrada abierta, que es donde se ven usuario, contrasena, codigo y sitio.
+- tapOn: "Netflix"
+- extendedWaitUntil:
+    visible: "Usuario"
+    timeout: 30000
+- takeScreenshot: evidencia/v11-entrada
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# El cajon de las bovedas.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 20000
+- takeScreenshot: evidencia/v12-cajon
+- back
+
+# El menu de crear.
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
+- takeScreenshot: evidencia/v13-crear
+- back
+
+# La busqueda.
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
+- tapOn: "Buscar en todos los elementos"
+- inputText: "net"
+- takeScreenshot: evidencia/v14-buscar

@@ -1,0 +1,122 @@
+name: Copia de prueba (compila y captura)
+
+# Compila el sabor "prueba" (paquete com.cesarronier.clave.prueba, nombre
+# "Clave prueba"), lo firma con una llave de usar y tirar que solo vive en el
+# runner, lo instala en el emulador, deja los datos ficticios y saca capturas.
+# No toca la app oficial ni su boveda, y no publica nada fuera del repositorio.
+
+on:
+  workflow_dispatch:
+    inputs:
+      flujos:
+        description: "Flujos a correr, separados por espacios"
+        required: false
+        default: "flujos/visual-importar.yaml flujos/visual-capturas.yaml"
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK 36, build-tools 36, NDK 25.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;25.2.9519653" "cmake;3.22.1" > /dev/null
+
+      # Firebase no tiene cliente para el paquete de prueba; sin el archivo la
+      # app compila igual (el codigo ya contempla que no haya configuracion) y
+      # la copia de prueba no recibe avisos del portal, que no hacen falta aqui.
+      - name: Sin Firebase en la copia de prueba
+        run: mv app/google-services.json app/google-services.json.off || true
+
+      - name: Compilar la copia de prueba
+        run: ./gradlew :app:assemblePruebaRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Firmar con una llave de usar y tirar
+        run: |
+          set -e
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p apk
+          APK=$(ls app/build/outputs/apk/prueba/release/*.apk | head -1)
+          echo "APK compilado: $APK"
+          if "$BT/apksigner" verify "$APK" > /dev/null 2>&1; then
+            cp "$APK" apk/clave-prueba.apk
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
+              -storepass pruebadepaso -keypass pruebadepaso \
+              -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
+              -dname "CN=Prueba Clave, O=Prueba, C=ES"
+            "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
+              --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
+              --out apk/clave-prueba.apk apk/alineado.apk
+            rm -f apk/alineado.apk
+            "$BT/apksigner" verify apk/clave-prueba.apk
+          fi
+          ls -l apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y capturas
+        env:
+          APP_ID: com.cesarronier.clave.prueba
+          TEXTO_LISTO: "Buscar en todos los elementos"
+          APK_GLOB: apk/*.apk
+          TOPE_FLUJO: 420
+          TOPE_TANDA: 1800
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb wait-for-device
+            adb push ci/demo-boveda.xml /sdcard/Download/ || true
+            bash ci/molde/molde.sh ${{ inputs.flujos }}
+
+      - name: Dejar las capturas en la rama capturas-prueba
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          fi
+          cd "$RUNNER_TEMP/rama"
+          ls -l
+          git init -q -b capturas-prueba
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas de la copia de prueba" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas-prueba
