@@ -40,7 +40,9 @@ object ClaveTema {
 
     fun actual(context: Context): String {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(CLAVE_PREFERENCIA, SISTEMA) ?: SISTEMA
+        // Clave se ve como Proton Pass: oscuro por defecto.
+        // El usuario puede seguir cambiando a claro o a sistema en Ajustes.
+        return prefs.getString(CLAVE_PREFERENCIA, OSCURO) ?: OSCURO
     }
 
     fun guardar(context: Context, valor: String) {
