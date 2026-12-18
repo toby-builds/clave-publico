@@ -45,61 +45,100 @@ class ClaveAjustesActivity : AppCompatActivity() {
         // se ofrece en Android 14 o más, que es donde Android deja que una app
         // sea gestor de llaves; en versiones anteriores no hay nada que abrir.
         if (android.os.Build.VERSION.SDK_INT >= 34) {
-            selector(contenedor, "Llaves de acceso", "Abrir") {
-                startActivity(
-                    android.content.Intent(
-                        this,
-                        com.kunzisoft.keepass.settings.PasskeysSettingsActivity::class.java
+            bloque(contenedor, "Cuenta") { tarjeta ->
+                selector(tarjeta, "Llaves de acceso", "Abrir") {
+                    startActivity(
+                        android.content.Intent(
+                            this,
+                            com.kunzisoft.keepass.settings.PasskeysSettingsActivity::class.java
+                        )
                     )
-                )
+                }
+                // La contrasena de la boveda se cambia aqui, con la boveda abierta.
+                selector(tarjeta, "Cambiar la contraseña de la bóveda", "Abrir") {
+                    startActivity(
+                        android.content.Intent(
+                            this,
+                            ClaveCambiarContrasenaActivity::class.java
+                        )
+                    )
+                }
+            }
+        } else {
+            bloque(contenedor, "Cuenta") { tarjeta ->
+                // La contrasena de la boveda se cambia aqui, con la boveda abierta.
+                selector(tarjeta, "Cambiar la contraseña de la bóveda", "Abrir") {
+                    startActivity(
+                        android.content.Intent(
+                            this,
+                            ClaveCambiarContrasenaActivity::class.java
+                        )
+                    )
+                }
             }
         }
-        // La contrasena de la boveda se cambia aqui, con la boveda abierta.
-        selector(contenedor, "Cambiar la contraseña de la bóveda", "Abrir") {
-            startActivity(
-                android.content.Intent(
-                    this,
-                    ClaveCambiarContrasenaActivity::class.java
-                )
-            )
-        }
-        selector(contenedor, "Tema", nombreTema()) { elegirTema() }
-        // La boveda no se cierra sola salvo que aqui se diga lo contrario.
-        selector(contenedor, "Cerrar la bóveda sola", nombreCierre()) { elegirCierre() }
-        selector(contenedor, "Bloquear con", nombreBloqueo()) { elegirBloqueo() }
-        selector(contenedor, "Borrar del portapapeles", nombrePortapapeles()) { elegirPortapapeles() }
-        interruptor(contenedor, "Iconos web de los sitios", ClaveAjustes.iconosWeb(this)) { valor ->
-            ClaveAjustes.guardarIconosWeb(this, valor)
-        }
-        // La revision de filtraciones sale a internet: se puede apagar aqui.
-        interruptor(
-            contenedor,
-            "Revisar contraseñas filtradas",
-            ClaveAjustes.filtradas(this)
-        ) { valor ->
-            ClaveAjustes.guardarFiltradas(this, valor)
-        }
-        interruptor(
-            contenedor,
-            "Permitir capturas de pantalla",
-            PreferencesUtil.isScreenshotModeEnabled(this)
-        ) { valor ->
-            PreferenceManager.getDefaultSharedPreferences(this).edit()
-                .putBoolean(getString(R.string.enable_screenshot_mode_key), valor).apply()
-        }
-        interruptor(contenedor, "Usuario siempre visible", ClaveAjustes.usuarioVisible(this)) { valor ->
-            ClaveAjustes.guardarUsuarioVisible(this, valor)
-        }
-        interruptor(
-            contenedor,
-            "Completado siempre visible",
-            ClaveAjustes.completadoVisible(this)
-        ) { valor ->
-            ClaveAjustes.guardarCompletadoVisible(this, valor)
+
+        bloque(contenedor, "Tema") { tarjeta ->
+            selector(tarjeta, "Tema", nombreTema()) { elegirTema() }
         }
 
+        bloque(contenedor, "Portapapeles") { tarjeta ->
+            selector(tarjeta, "Borrar del portapapeles", nombrePortapapeles()) {
+                elegirPortapapeles()
+            }
+        }
+
+        bloque(contenedor, "Privacidad") { tarjeta ->
+            selector(tarjeta, "Cerrar la bóveda sola", nombreCierre()) { elegirCierre() }
+            selector(tarjeta, "Bloquear con", nombreBloqueo()) { elegirBloqueo() }
+            interruptor(
+                tarjeta,
+                "Iconos web de los sitios",
+                ClaveAjustes.iconosWeb(this),
+                "Decide si quiere ver los iconos de sitio web en sus elementos."
+            ) { valor ->
+                ClaveAjustes.guardarIconosWeb(this, valor)
+            }
+            // La revision de filtraciones sale a internet: se puede apagar aqui.
+            interruptor(
+                tarjeta,
+                "Revisar contraseñas filtradas",
+                ClaveAjustes.filtradas(this),
+                "Establece la verificación de propiedad del sitio web entre una aplicación Android y un sitio web."
+            ) { valor ->
+                ClaveAjustes.guardarFiltradas(this, valor)
+            }
+            interruptor(
+                tarjeta,
+                "Permitir capturas de pantalla",
+                PreferencesUtil.isScreenshotModeEnabled(this),
+                "Si se activa, podrá tomar capturas de pantalla de la aplicación y ver la vista previa en la lista de aplicaciones recientes."
+            ) { valor ->
+                PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putBoolean(getString(R.string.enable_screenshot_mode_key), valor).apply()
+            }
+        }
+
+        bloque(contenedor, "Mostrar") { tarjeta ->
+            interruptor(
+                tarjeta,
+                "Usuario siempre visible",
+                ClaveAjustes.usuarioVisible(this)
+            ) { valor ->
+                ClaveAjustes.guardarUsuarioVisible(this, valor)
+            }
+            interruptor(
+                tarjeta,
+                "Completado siempre visible",
+                ClaveAjustes.completadoVisible(this)
+            ) { valor ->
+                ClaveAjustes.guardarCompletadoVisible(this, valor)
+            }
+        }
+
+        // Cierre de sesion al final, fuera de los bloques de ajustes.
         val hueco = View(this)
-        hueco.layoutParams = LinearLayout.LayoutParams(1, 40)
+        hueco.layoutParams = LinearLayout.LayoutParams(1, 20)
         contenedor.addView(hueco)
 
         val cerrar = TextView(this)
@@ -109,6 +148,50 @@ class ClaveAjustesActivity : AppCompatActivity() {
         cerrar.setPadding(0, 40, 0, 40)
         cerrar.setOnClickListener { cerrarSesion() }
         contenedor.addView(cerrar)
+    }
+
+    /**
+     * Crea un bloque con su encabezado y una tarjeta redondeada (bg_tarjeta_clave)
+     * dentro de la cual se anaden las filas del bloque.
+     */
+    private fun bloque(
+        contenedor: LinearLayout,
+        encabezado: String,
+        construir: (LinearLayout) -> Unit
+    ) {
+        val densidad = resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
+
+        val titulo = TextView(this)
+        titulo.text = encabezado
+        titulo.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        titulo.textSize = 13f
+        titulo.letterSpacing = 0.02f
+        titulo.setPadding(0, dp(18), 0, dp(6))
+        contenedor.addView(titulo)
+
+        val tarjeta = LinearLayout(this)
+        tarjeta.orientation = LinearLayout.VERTICAL
+        tarjeta.setBackgroundResource(R.drawable.bg_tarjeta_clave)
+        tarjeta.setPadding(0, dp(4), 0, dp(4))
+        contenedor.addView(tarjeta)
+
+        construir(tarjeta)
+    }
+
+    private fun separador(tarjeta: LinearLayout) {
+        val densidad = resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
+
+        val linea = View(this)
+        linea.setBackgroundColor(ContextCompat.getColor(this, R.color.clave_border))
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(1)
+        )
+        params.setMargins(dp(16), 0, dp(16), 0)
+        linea.layoutParams = params
+        tarjeta.addView(linea)
     }
 
     private fun cerrarSesion() {
@@ -299,22 +382,26 @@ class ClaveAjustesActivity : AppCompatActivity() {
     }
 
     private fun selector(
-        contenedor: LinearLayout,
+        tarjeta: LinearLayout,
         titulo: String,
         valor: String,
         alPulsar: () -> Unit
     ) {
+        val densidad = resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
+
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setPadding(0, 40, 0, 40)
+        fila.setPadding(dp(16), dp(14), dp(16), dp(14))
         fila.isClickable = true
+        fila.setBackgroundResource(android.R.drawable.list_selector_background)
         fila.setOnClickListener { alPulsar() }
 
         val etiqueta = TextView(this)
         etiqueta.text = titulo
         etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        etiqueta.textSize = 16f
+        etiqueta.textSize = 15f
         etiqueta.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
         val detalle = TextView(this)
@@ -323,26 +410,38 @@ class ClaveAjustesActivity : AppCompatActivity() {
         // Detalle de la fila: body2 de Proton (14 sp).
         detalle.textSize = 14f
 
+        val flecha = TextView(this)
+        flecha.text = "›"
+        flecha.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        flecha.textSize = 18f
+        flecha.setPadding(dp(6), 0, 0, 0)
+
         fila.addView(etiqueta)
         fila.addView(detalle)
-        contenedor.addView(fila)
+        fila.addView(flecha)
+        tarjeta.addView(fila)
+        separador(tarjeta)
     }
 
     private fun interruptor(
-        contenedor: LinearLayout,
+        tarjeta: LinearLayout,
         titulo: String,
         encendido: Boolean,
+        nota: String? = null,
         alCambiar: (Boolean) -> Unit
     ) {
+        val densidad = resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
+
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setPadding(0, 28, 0, 28)
+        fila.setPadding(dp(16), dp(12), dp(16), dp(6))
 
         val etiqueta = TextView(this)
         etiqueta.text = titulo
         etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        etiqueta.textSize = 16f
+        etiqueta.textSize = 15f
         etiqueta.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
         val control = Switch(this)
@@ -351,7 +450,17 @@ class ClaveAjustesActivity : AppCompatActivity() {
 
         fila.addView(etiqueta)
         fila.addView(control)
-        contenedor.addView(fila)
+        tarjeta.addView(fila)
+
+        if (!nota.isNullOrBlank()) {
+            val explicacion = TextView(this)
+            explicacion.text = nota
+            explicacion.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+            explicacion.textSize = 12f
+            explicacion.setPadding(dp(16), 0, dp(16), dp(10))
+            tarjeta.addView(explicacion)
+        }
+        separador(tarjeta)
     }
 
     companion object {
