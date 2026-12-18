@@ -837,20 +837,15 @@ class VaultListActivity : DatabaseActivity() {
             selectedVault = null
             titleView.text = "Todos los elementos"
         }
-        // Como en Proton: la papelera va debajo de las bovedas, y solo cuando tiene algo.
+        // Como en Proton (HomeDrawerList.kt, lineas 318-328): la papelera va
+        // debajo de las bovedas SIEMPRE, con su contador aunque sea cero. Antes
+        // se escondia cuando estaba vacia, y por eso no habia forma de encontrarla.
         val enPapelera = allRows.count { it.enPapelera }
-        if (enPapelera > 0) {
-            android.util.Log.i("ClavePapelera", "fila en el cajon con " + enPapelera + " elementos")
-            addDrawerRow(
-                "Papelera", enPapelera, PAPELERA,
-                detalle = if (enPapelera == 1) "1 elemento" else "$enPapelera elementos",
-                icono = R.drawable.ic_content_delete_white_24dp
-            )
-        } else if (selectedVault == PAPELERA) {
-            // Se restauro lo ultimo que quedaba: la papelera ya no esta.
-            selectedVault = null
-            titleView.text = "Todos los elementos"
-        }
+        addDrawerRow(
+            "Papelera", enPapelera, PAPELERA,
+            detalle = if (enPapelera == 1) "1 elemento" else "$enPapelera elementos",
+            icono = R.drawable.ic_content_delete_white_24dp
+        )
 
         // Como Proton, aqui solo van las bovedas: los codigos de dos pasos viven
         // en Explorar > Herramientas > Codigos (PassHomeBottomBar.kt y
