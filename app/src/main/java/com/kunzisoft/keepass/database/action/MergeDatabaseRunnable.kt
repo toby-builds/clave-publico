@@ -70,8 +70,12 @@ class MergeDatabaseRunnable(
         } catch (e: Exception) {
             setError(e)
         }
-        // Save the database
-        super.onActionRun()
+        // Si la fusion fallo, NO se guarda. Antes se guardaba igual y una
+        // fusion a medias dejo dos entradas con el mismo UUID dentro de la
+        // boveda (paso el 17 dic por la noche): la app ya no la podia abrir.
+        if (result.isSuccess) {
+            super.onActionRun()
+        }
     }
 
     override fun onFinishRun() {

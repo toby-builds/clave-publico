@@ -724,11 +724,12 @@ class VaultListActivity : DatabaseActivity() {
                 val contexto = applicationContext
                 Thread { com.kunzisoft.keepass.app.ClaveRespaldoAuto.subir(contexto) }.start()
             } else {
-                // Si la fusion no pudo, se queda lo que ya esta (la copia del
-                // portal) y la del telefono sigue guardada aparte.
+                // Si la fusion no pudo, se queda lo que ya esta en el archivo
+                // (la copia del portal) y la del telefono sigue guardada
+                // aparte. Se recarga para tirar lo que la fusion dejo a medias
+                // en memoria.
                 android.util.Log.w("ClaveRespaldoAuto", "no se pudo juntar: se queda la del portal")
-                hayQueRecargar = true
-                onDatabaseRetrieved(database)
+                mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
             }
             return
         }
