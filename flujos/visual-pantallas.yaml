@@ -1,0 +1,80 @@
+# Recorre las pantallas de la copia de PRUEBA y deja una captura de cada una.
+# No comprueba nada: solo fotografia lo que hay, para comparar con Proton.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- takeScreenshot: evidencia/v10-lista
+
+# Ficha de una entrada.
+- tapOn: "Dropbox"
+- extendedWaitUntil:
+    visible: "Usuario"
+    timeout: 30000
+- takeScreenshot: evidencia/v11-entrada
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Seguridad.
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible: "Importar contraseñas y códigos"
+    timeout: 30000
+- takeScreenshot: evidencia/v15-seguridad
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Categorias.
+- tapOn:
+    id: "nav_grid"
+- extendedWaitUntil:
+    visible: "Categorías"
+    timeout: 30000
+- takeScreenshot: evidencia/v16-categorias
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Ajustes.
+- tapOn:
+    id: "nav_profile"
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 30000
+- takeScreenshot: evidencia/v17-ajustes
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Cajon.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Nueva bóveda"
+    timeout: 20000
+- takeScreenshot: evidencia/v12-cajon
+- back

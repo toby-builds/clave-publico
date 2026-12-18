@@ -20,7 +20,7 @@ on:
       flujos:
         description: "Flujos a correr, separados por espacios"
         required: false
-        default: "flujos/visual-importar.yaml flujos/visual-capturas.yaml"
+        default: "flujos/visual-importar.yaml flujos/visual-pantallas.yaml"
 
 jobs:
   compilar:
@@ -137,7 +137,7 @@ jobs:
           script: |
             adb wait-for-device
             adb push ci/demo-boveda.xml /sdcard/Download/ || true
-            bash ci/molde/molde.sh ${{ inputs.flujos || 'flujos/visual-importar.yaml flujos/visual-capturas.yaml' }}
+            bash ci/molde/molde.sh ${{ inputs.flujos || 'flujos/visual-importar.yaml flujos/visual-pantallas.yaml' }}
 
       # La rama se crea siempre, aunque no haya ni una captura: asi el fallo se
       # puede leer desde el repositorio sin entrar a la pagina de Actions.
