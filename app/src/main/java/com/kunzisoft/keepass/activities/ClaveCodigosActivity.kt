@@ -130,7 +130,7 @@ class ClaveCodigosActivity : AppCompatActivity() {
         fila.setPadding(dp(8), dp(6), dp(8), dp(6))
 
         val avatar = ImageView(this)
-        val lado = dp(44)
+        val lado = dp(40)
         avatar.layoutParams = LinearLayout.LayoutParams(lado, lado)
         avatar.setImageBitmap(
             ClaveIconos.letraBitmap(item.titulo, lado, ClaveIconos.color(item.titulo))
@@ -140,7 +140,7 @@ class ClaveCodigosActivity : AppCompatActivity() {
         val columna = LinearLayout(this)
         columna.orientation = LinearLayout.VERTICAL
         columna.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        columna.setPadding(dp(12), 0, dp(8), 0)
+        columna.setPadding(dp(16), 0, dp(8), 0)
         val titulo = TextView(this)
         titulo.text = item.titulo
         titulo.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
@@ -149,7 +149,7 @@ class ClaveCodigosActivity : AppCompatActivity() {
         val cuenta = TextView(this)
         cuenta.text = item.cuenta
         cuenta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        cuenta.textSize = 13f
+        cuenta.textSize = 14f
         cuenta.maxLines = 1
         columna.addView(titulo)
         columna.addView(cuenta)

@@ -69,7 +69,8 @@ class ClaveCategoriasActivity : AppCompatActivity() {
         val vista = TextView(this)
         vista.text = texto
         vista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        vista.textSize = 15f
+        // Encabezado de grupo: caption de Proton (12 sp).
+        vista.textSize = 12f
         vista.setTypeface(vista.typeface, android.graphics.Typeface.BOLD)
         vista.setPadding(dp(4), dp(16), dp(4), dp(10))
         return vista
@@ -86,7 +87,7 @@ class ClaveCategoriasActivity : AppCompatActivity() {
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
         fila.setBackgroundResource(R.drawable.bg_field_clave)
-        fila.setPadding(dp(14), dp(12), dp(14), dp(12))
+        fila.setPadding(dp(16), dp(14), dp(16), dp(14))
         val parametros = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -108,10 +109,10 @@ class ClaveCategoriasActivity : AppCompatActivity() {
         azulejo.orientation = LinearLayout.VERTICAL
         azulejo.gravity = Gravity.CENTER
         azulejo.setBackgroundResource(R.drawable.bg_clave_azulejo)
-        azulejo.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        azulejo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         if (icono != 0) {
             val dibujo = ImageView(this)
-            dibujo.layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+            dibujo.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
             dibujo.setImageResource(icono)
             dibujo.setColorFilter(ContextCompat.getColor(this, R.color.clave_text2))
             azulejo.addView(dibujo)
@@ -120,21 +121,21 @@ class ClaveCategoriasActivity : AppCompatActivity() {
 
         val columna = LinearLayout(this)
         columna.orientation = LinearLayout.VERTICAL
-        columna.setPadding(dp(12), 0, dp(8), 0)
+        columna.setPadding(dp(16), 0, dp(8), 0)
         columna.layoutParams =
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
         val nombreVista = TextView(this)
         nombreVista.text = nombre
         nombreVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        nombreVista.textSize = 15f
+        nombreVista.textSize = 16f
         columna.addView(nombreVista)
 
         if (detalle.isNotEmpty()) {
             val detalleVista = TextView(this)
             detalleVista.text = detalle
             detalleVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-            detalleVista.textSize = 12f
+            detalleVista.textSize = 14f
             columna.addView(detalleVista)
         }
         fila.addView(columna)
