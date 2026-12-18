@@ -86,7 +86,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Campo de busqueda, con 20 dp de margen lateral. -->
+        <!-- Buscador en forma de pildora, como Proton -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -123,7 +123,7 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <!-- Lista de elementos: las filas ya llevan su tarjeta redondeada. -->
+        <!-- Lista de elementos agrupada en tarjetas redondeadas -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/vault_list"
             android:layout_width="match_parent"
@@ -133,7 +133,7 @@
             android:paddingTop="8dp"
             android:paddingBottom="8dp" />
 
-        <!-- Barra inferior de 56 dp con los cinco iconos de navegacion. -->
+        <!-- Barra inferior de 56 dp: los apagados en secundario y el "+" en acento -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
@@ -161,7 +161,7 @@
                 android:padding="0dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_shield"
-                android:tint="@color/clave_text" />
+                android:tint="@color/clave_text2" />
 
             <ImageView
                 android:id="@+id/nav_add"
@@ -172,7 +172,7 @@
                 android:padding="0dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_add_clave"
-                android:tint="@color/clave_text" />
+                android:tint="@color/clave_accent" />
 
             <ImageView
                 android:id="@+id/nav_grid"
@@ -183,7 +183,7 @@
                 android:padding="0dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_grid"
-                android:tint="@color/clave_text" />
+                android:tint="@color/clave_text2" />
 
             <ImageView
                 android:id="@+id/nav_profile"
@@ -194,7 +194,7 @@
                 android:padding="0dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_person"
-                android:tint="@color/clave_text" />
+                android:tint="@color/clave_text2" />
         </LinearLayout>
     </LinearLayout>
 
@@ -205,6 +205,8 @@
         android:background="@color/clave_scrim"
         android:visibility="gone" />
 
+    <!-- Cajon lateral al estilo Proton: bloques con encabezado en tarjeta y
+         pildora inferior para organizar las bovedas -->
     <LinearLayout
         android:id="@+id/drawer_panel"
         android:layout_width="300dp"
@@ -214,6 +216,7 @@
         android:paddingTop="48dp"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
         android:visibility="gone">
 
         <TextView
@@ -245,6 +248,8 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
                     android:background="@color/clave_border" />
 
                 <LinearLayout
@@ -254,5 +259,19 @@
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
+
+        <!-- Pildora inferior "Organizar bóvedas" -->
+        <TextView
+            android:id="@+id/drawer_organizar"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_pildora_acento"
+            android:gravity="center"
+            android:text="Organizar bóvedas"
+            android:textAlignment="center"
+            android:textColor="@color/clave_accent_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>
