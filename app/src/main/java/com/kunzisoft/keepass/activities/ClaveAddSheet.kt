@@ -125,6 +125,7 @@ object ClaveAddSheet {
                         ContextCompat.getColor(context, R.color.clave_text2)
                     )
                     encabezado.textSize = 12f
+                    encabezado.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL))
                     val densidad = context.resources.displayMetrics.density
                     encabezado.setPadding(
                         (16 * densidad).toInt(),

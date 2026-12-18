@@ -172,7 +172,8 @@ class ClaveAjustesActivity : AppCompatActivity() {
         vista.text = texto
         vista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
         vista.textSize = 18f
-        vista.setTypeface(vista.typeface, android.graphics.Typeface.BOLD)
+        // El "bold" de Proton es W500, no W700 (PassTypography.kt:88-97).
+        vista.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL))
         vista.setPadding(dp(4), dp(18), dp(4), dp(10))
         contenedor.addView(vista)
     }
@@ -392,7 +393,8 @@ class ClaveAjustesActivity : AppCompatActivity() {
         val caja = LinearLayout(this)
         caja.orientation = LinearLayout.VERTICAL
         caja.setBackgroundResource(R.drawable.bg_hoja)
-        caja.setPadding(dp(16), dp(16), dp(16), dp(24))
+        // Proton (PassDimens.kt:33-37): 16 a los lados y 32 abajo.
+        caja.setPadding(dp(16), dp(16), dp(16), dp(32))
 
         if (titulo != null) {
             val nombre = TextView(this)

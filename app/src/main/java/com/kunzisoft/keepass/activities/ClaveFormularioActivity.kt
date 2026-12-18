@@ -589,15 +589,14 @@ class ClaveFormularioActivity : DatabaseActivity() {
     private fun pintarFila(padre: LinearLayout, campo: Campo) {
         // La raya entre filas, que empieza donde empieza el texto.
         if (padre.childCount > 0) {
-            val cajaRaya = LinearLayout(this)
-            cajaRaya.setPadding(dp(18), 0, 0, 0)
+            // Proton: la raya va de lado a lado de la tarjeta, sin sangrar
+            // (PassDivider.kt:29) y del color del borde.
             val raya = View(this)
             raya.setBackgroundColor(ContextCompat.getColor(this, R.color.clave_border))
             raya.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
             )
-            cajaRaya.addView(raya)
-            padre.addView(cajaRaya)
+            padre.addView(raya)
         }
 
         val fila = LinearLayout(this)

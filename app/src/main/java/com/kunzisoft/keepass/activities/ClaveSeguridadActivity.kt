@@ -168,9 +168,8 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         encabezadoEstado.text = "Estado de la contraseña"
         encabezadoEstado.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
         encabezadoEstado.textSize = 18f
-        encabezadoEstado.setTypeface(
-            encabezadoEstado.typeface, android.graphics.Typeface.BOLD
-        )
+        // W500, que es el "bold" de Proton (PassTypography.kt:88-97).
+        encabezadoEstado.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL))
         encabezadoEstado.setPadding(dp(4), dp(6), dp(4), dp(12))
         container.addView(encabezadoEstado)
 
@@ -357,7 +356,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             )
         )
         numero.textSize = 16f
-        numero.setTypeface(numero.typeface, android.graphics.Typeface.BOLD)
+        numero.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL))
         circulo.addView(numero)
         fila.addView(circulo)
 

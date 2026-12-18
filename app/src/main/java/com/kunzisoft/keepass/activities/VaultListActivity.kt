@@ -894,7 +894,7 @@ class VaultListActivity : DatabaseActivity() {
         val caja = LinearLayout(this)
         caja.orientation = LinearLayout.VERTICAL
         caja.setBackgroundResource(R.drawable.bg_hoja)
-        caja.setPadding(dp(16), dp(16), dp(16), dp(24))
+        caja.setPadding(dp(16), dp(16), dp(16), dp(32))
 
         val titulo = TextView(this)
         titulo.text = "Organizar bóvedas"
@@ -1020,8 +1020,10 @@ class VaultListActivity : DatabaseActivity() {
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = android.view.Gravity.CENTER_VERTICAL
         // 50 dp de alto con las dos lineas dentro: lo que se aprobo.
-        fila.minimumHeight = dp(50)
-        fila.setPadding(0, dp(6), 0, dp(6))
+        // Proton (HomeDrawerRow.kt:79-82): 16 dp a la izquierda y 12 arriba y
+        // abajo; el icono de 44 y 12 dp hasta el texto.
+        fila.minimumHeight = dp(68)
+        fila.setPadding(dp(16), dp(12), dp(16), dp(12))
 
         // La flecha de las bovedas, como en Proton.
         if (flecha) {
@@ -1036,14 +1038,14 @@ class VaultListActivity : DatabaseActivity() {
         // El hueco del icono va siempre, con icono o sin el, para que los
         // nombres queden alineados en toda la columna.
         val marco = android.widget.FrameLayout(this)
-        marco.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        marco.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
         if (bitmap != null) {
             val vista = android.widget.ImageView(this)
-            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(48), dp(48))
+            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
                 .apply { gravity = android.view.Gravity.CENTER }
             vista.setImageBitmap(
                 ClaveIconos.iconoRedondo(
-                    bitmap, dp(48),
+                    bitmap, dp(44),
                     ContextCompat.getColor(this, R.color.clave_logo_box),
                     "boveda|" + label
                 )
@@ -1052,20 +1054,20 @@ class VaultListActivity : DatabaseActivity() {
             marco.addView(vista)
         } else if (inicial != null) {
             val vista = android.widget.ImageView(this)
-            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(48), dp(48))
+            vista.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
                 .apply { gravity = android.view.Gravity.CENTER }
             vista.setImageBitmap(
-                ClaveIconos.letraBitmap(inicial, dp(48), ClaveIconos.color(inicial))
+                ClaveIconos.letraBitmap(inicial, dp(44), ClaveIconos.color(inicial))
             )
             vista.contentDescription = label
             marco.addView(vista)
         } else if (icono != 0) {
             val fondo = android.widget.ImageView(this)
-            fondo.layoutParams = android.widget.FrameLayout.LayoutParams(dp(48), dp(48))
+            fondo.layoutParams = android.widget.FrameLayout.LayoutParams(dp(44), dp(44))
                 .apply { gravity = android.view.Gravity.CENTER }
             fondo.setImageBitmap(
                 ClaveIconos.circuloBitmap(
-                    dp(48), ContextCompat.getColor(this, R.color.clave_logo_box)
+                    dp(44), ContextCompat.getColor(this, R.color.clave_logo_box)
                 )
             )
             marco.addView(fondo)
@@ -1084,7 +1086,7 @@ class VaultListActivity : DatabaseActivity() {
         val columna = LinearLayout(this)
         columna.orientation = LinearLayout.VERTICAL
         columna.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        columna.setPadding(dp(8), 0, 0, 0)
+        columna.setPadding(dp(12), 0, 0, 0)
         fila.addView(columna)
 
         val titulo = TextView(this)
@@ -1112,7 +1114,7 @@ class VaultListActivity : DatabaseActivity() {
         sub.text = texto
         sub.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
         sub.textSize = 14f
-        sub.setPadding(0, dp(2), 0, 0)
+        sub.setPadding(0, dp(4), 0, 0)
         columna.addView(sub)
 
         if (grupo != null) {
@@ -2756,7 +2758,8 @@ class VaultListActivity : DatabaseActivity() {
         val caja = LinearLayout(this)
         caja.orientation = LinearLayout.VERTICAL
         caja.setBackgroundResource(R.drawable.bg_hoja)
-        caja.setPadding(dp(16), dp(12), dp(16), dp(24))
+        // Proton (PassDimens.kt:33-37): 16 a los lados y 32 abajo.
+        caja.setPadding(dp(16), dp(16), dp(16), dp(32))
 
         // La barra: cerrar a la izquierda y Guardar a la derecha.
         val barra = LinearLayout(this)
