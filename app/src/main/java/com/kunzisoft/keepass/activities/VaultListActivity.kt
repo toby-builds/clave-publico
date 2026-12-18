@@ -1482,8 +1482,12 @@ class VaultListActivity : DatabaseActivity() {
      * que se puede arreglar, para que al tocar una fila se vea su lista sin
      * volver a abrir la boveda.
      */
-    /** Lo que identifica la entrada en las listas del monitor. */
-    private fun VaultRow.entrada(): String = entry?.uuid?.toString().orEmpty()
+    /**
+     * Lo que identifica la entrada en las listas del monitor. Es el nodeId, que
+     * en una boveda KDBX es el uuid de la entrada y se escribe igual siempre
+     * (NodeIdUUID.toString), aunque la lista se recorra de nuevo.
+     */
+    private fun VaultRow.entrada(): String = nodeId?.toString().orEmpty()
 
     private fun abrirSeguridad() {
         val vivas = allRows.filter { !it.enPapelera }
