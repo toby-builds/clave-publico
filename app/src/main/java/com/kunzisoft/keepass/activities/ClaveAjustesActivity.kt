@@ -144,6 +144,11 @@ class ClaveAjustesActivity : AppCompatActivity() {
         selector(contenedor, "Respaldo", "Abrir") {
             startActivity(ClaveRespaldoActivity.intent(this))
         }
+        // Los alias viven en la cuenta de SimpleLogin, no en la bóveda: aquí se
+        // ven todos y se crea uno nuevo, para saber cuál está ocupado.
+        selector(contenedor, "Alias de SimpleLogin", "Abrir") {
+            startActivity(ClaveAliasActivity.intent(this, false))
+        }
         cerrarTarjeta()
 
         val hueco = View(this)

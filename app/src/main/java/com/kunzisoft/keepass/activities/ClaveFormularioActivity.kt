@@ -82,6 +82,9 @@ class ClaveFormularioActivity : DatabaseActivity() {
     )
 
     private val vistas = LinkedHashMap<String, EditText>()
+
+    /** El "Está por crear" del alias, que cambia cuando viene de SimpleLogin. */
+    private var estadoAlias: TextView? = null
     private lateinit var contenedor: LinearLayout
     private var tipo: String = TIPO_LOGIN
     private var nodeId: NodeId<*>? = null
@@ -158,6 +161,17 @@ class ClaveFormularioActivity : DatabaseActivity() {
                 iconoActual = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 pintarIconoVista()
             }
+        }
+
+    // El alias deja de escribirse a mano: esta pantalla trae la lista de
+    // SimpleLogin y devuelve el que se elija o el que se cree.
+    private val elegirAlias =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+            if (resultado.resultCode != android.app.Activity.RESULT_OK) return@registerForActivityResult
+            val correo = resultado.data?.getStringExtra(ClaveAliasActivity.EXTRA_ALIAS).orEmpty()
+            if (correo.isBlank()) return@registerForActivityResult
+            vistas["alias"]?.setText(correo)
+            estadoAlias?.text = "De SimpleLogin"
         }
 
     override val mostrarProgreso: Boolean = false
@@ -425,6 +439,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
         estado.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
         estado.textSize = 13f
         columna.addView(estado)
+        estadoAlias = estado
 
         val entrada = EditText(this)
         entrada.hint = "Alias de correo"
@@ -444,6 +459,12 @@ class ClaveFormularioActivity : DatabaseActivity() {
         fila.addView(columna)
         tarjeta.addView(fila)
         vistas["alias"] = entrada
+        // Tocar la fila (fuera del campo, que es para escribir) abre la lista de
+        // SimpleLogin para elegir o crear el alias. Sin botones nuevos.
+        fila.isClickable = true
+        fila.setOnClickListener {
+            elegirAlias.launch(ClaveAliasActivity.intent(this, true))
+        }
 
         // El reenvío, en su tarjeta y con su nombre encima, como Proton.
         val reenvio = nuevaTarjeta(padre)
