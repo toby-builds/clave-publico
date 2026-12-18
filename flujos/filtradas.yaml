@@ -68,14 +68,14 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_shield"
 - extendedWaitUntil:
-    visible: "Contraseñas filtradas"
+    visible: "Contraseñas comprometidas"
     timeout: 20000
-- assertVisible: "Inicios de sesión sin código"
+- assertVisible: "2FA inactiva"
 - assertVisible: "Sitios sin datos"
 - extendedWaitUntil:
     visible: "Aparecen en filtraciones conocidas"
     timeout: 30000
-- tapOn: "Contraseñas filtradas"
+- tapOn: "Contraseñas comprometidas"
 - extendedWaitUntil:
     visible: "Filtrada Prueba"
     timeout: 20000
@@ -108,7 +108,7 @@ appId: com.cesarronier.clave
 # Cae en la pantalla de filtradas dentro de Seguridad (el registro de la app
 # confirma que se abre ClaveSeguridadActivity), con la entrada que lo provocó.
 - extendedWaitUntil:
-    visible: "Contraseñas filtradas"
+    visible: "Contraseñas comprometidas"
     timeout: 60000
 - assertVisible: "Filtrada Prueba"
 

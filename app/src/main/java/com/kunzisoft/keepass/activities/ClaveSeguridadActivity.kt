@@ -36,6 +36,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     private lateinit var titulo: TextView
     private lateinit var cuenta: TextView
 
+    /** Si se esta viendo una lista dentro de Pass Monitor o el resumen. */
+    private var enLista = false
+
     private var debiles: List<String> = emptyList()
     private var repetidas: List<String> = emptyList()
     /** "titulo|cuenta|url" de los inicios de sesión sin código guardado. */
@@ -80,7 +83,10 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     }
 
     private fun atras() {
-        if (titulo.text != "Seguridad") {
+        // Se mira un estado, no el texto del titulo: cuando el titulo paso a
+        // decir "Pass Monitor" la comparacion con "Seguridad" nunca acerto y la
+        // pantalla no dejaba salir ni con la flecha ni con el atras del telefono.
+        if (enLista) {
             pintarResumen()
         } else {
             finish()
@@ -151,6 +157,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     private fun pintarResumen() {
         // Proton llama a esta pantalla Pass Monitor y la titula así, grande y a
         // la izquierda.
+        enLista = false
         titulo.text = "Pass Monitor"
         titulo.visibility = View.VISIBLE
         cuenta.visibility = View.GONE
@@ -415,6 +422,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     private fun pintarLista(encabezado: String, items: List<String>) {
         // Como Proton: en la lista el titulo de la barra se va y el nombre va
         // grande dentro, con la explicacion debajo.
+        enLista = true
         titulo.visibility = View.GONE
         cuenta.visibility = View.GONE
         container.removeAllViews()

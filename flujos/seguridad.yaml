@@ -35,11 +35,12 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_shield"
 - extendedWaitUntil:
-    visible: "Seguridad"
+    visible: "Pass Monitor"
     timeout: 15000
+- assertVisible: "Estado de la contraseña"
 - assertVisible: "Contraseñas débiles"
-- assertVisible: "Contraseñas repetidas"
-- assertVisible: "Inicios de sesión sin código"
+- assertVisible: "Contraseñas reusadas"
+- assertVisible: "2FA inactiva"
 - takeScreenshot: evidencia/seguridad
 
 # 2. "Sin revisar" ya no está, ni la marca por sitio.
@@ -55,5 +56,15 @@ appId: com.cesarronier.clave
 - takeScreenshot: evidencia/seguridad-debiles
 - tapOn: "Volver"
 - extendedWaitUntil:
-    visible: "Seguridad"
+    visible: "Pass Monitor"
     timeout: 15000
+
+# 4. Se puede salir: la flecha de arriba vuelve al resumen y el atras del
+#    telefono devuelve a la lista. Antes la pantalla se quedaba encerrada porque
+#    el atras comparaba el titulo con "Seguridad" y el titulo ya decia otra cosa.
+- assertVisible: "Estado de la contraseña"
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/seguridad-salida
