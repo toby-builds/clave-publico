@@ -98,6 +98,22 @@ jobs:
           fi
           ls -l apk
 
+      # El APK de prueba tambien queda en una rama, para poder pasarselo a Toby
+      # sin entrar a la pagina de Actions.
+      - name: Dejar el APK de prueba en una rama
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/apkrama" && mkdir -p "$RUNNER_TEMP/apkrama"
+          cp apk/clave-prueba.apk "$RUNNER_TEMP/apkrama/clave-prueba.apk"
+          printf 'Copia de prueba de Clave. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/apkrama/LEEME.txt"
+          cd "$RUNNER_TEMP/apkrama"
+          git init -q -b apk-prueba
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "APK de la copia de prueba"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-prueba
+
       - name: Subir el APK de prueba
         uses: actions/upload-artifact@v4
         with:
