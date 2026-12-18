@@ -123,13 +123,15 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
+        <!-- Lista de elementos: las filas ya llevan su tarjeta redondeada. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/vault_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingTop="8dp" />
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
 
         <!-- Barra inferior de 56 dp con los cinco iconos de navegacion. -->
         <LinearLayout
