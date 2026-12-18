@@ -284,10 +284,21 @@ abstract class DatabaseVersioned<
         newEntry: Entry,
         parent: Group?
     ) {
-        // Add entry to parent
+        // Se cuelga del grupo y se apunta en el indice. Si el indice no lo
+        // acepta (identificador repetido), se deshace lo colgado: antes la
+        // entrada se quedaba colgada y el error salia despues, asi que acababa
+        // en dos grupos con el mismo identificador y eso se escribia en el
+        // archivo (paso el 17 dic por la noche con la Papelera y la fusion).
         parent?.addChildEntry(newEntry)
+        val padreAnterior = newEntry.parent
         newEntry.parent = parent
-        addEntryIndex(newEntry)
+        try {
+            addEntryIndex(newEntry)
+        } catch (e: Exception) {
+            parent?.removeChildEntry(newEntry)
+            newEntry.parent = padreAnterior
+            throw e
+        }
     }
 
     @Synchronized

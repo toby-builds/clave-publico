@@ -1227,13 +1227,41 @@ open class Database {
 
     fun recycle(entry: Entry, recyclerBinTitle: String) {
         ensureRecycleBinExists(recyclerBinTitle)
-        entry.parent?.let { parent ->
+        // El grupo de origen se busca en el arbol de verdad. Antes se usaba
+        // entry.parent a secas: si ese enlace estaba viejo o vacio, la entrada
+        // no se quitaba del grupo y luego se colgaba tambien de la Papelera,
+        // con lo que quedaban dos copias con el mismo identificador.
+        val origen = grupoQueContiene(entry) ?: entry.parent
+        origen?.let { parent ->
             removeEntryFrom(entry, parent)
         }
-        recycleBin?.let {
-            addEntryTo(entry, it)
+        val destino = recycleBin
+        if (destino == null) {
+            // Sin Papelera no se toca nada: se queda donde estaba.
+            origen?.let { addEntryTo(entry, it) }
+            return
+        }
+        try {
+            addEntryTo(entry, destino)
+        } catch (e: Exception) {
+            // No se pudo meter en la Papelera: vuelve a su grupo y se avisa.
+            origen?.let { addEntryTo(entry, it) }
+            throw e
         }
         entry.afterAssignNewParent()
+    }
+
+    /**
+     * El grupo del arbol que tiene esta entrada como hija. Se mira primero el
+     * enlace guardado en la entrada y, si no cuadra, se recorre el arbol.
+     */
+    private fun grupoQueContiene(entry: Entry): Group? {
+        entry.parent?.let { padre ->
+            if (padre.getChildEntries().any { it.nodeId == entry.nodeId }) return padre
+        }
+        return getGroupIndexes().firstOrNull { grupo ->
+            grupo.getChildEntries().any { it.nodeId == entry.nodeId }
+        }
     }
 
     fun recycle(group: Group, recyclerBinTitle: String) {
