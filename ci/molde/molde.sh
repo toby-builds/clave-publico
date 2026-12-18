@@ -214,6 +214,9 @@ correr_flujo() {
   adb logcat -d -v threadtime > "$EVIDENCIA/logcat-$nombre.txt" 2>/dev/null || true
   adb shell dumpsys notification --noredact > "$EVIDENCIA/avisos-despues-$nombre.txt" 2>/dev/null || true
   captura "$nombre"
+  # Maestro deja sus takeScreenshot donde le parece (junto al flujo o en la
+  # raiz); se recogen todos para que la rama de capturas los tenga.
+  find . -path ./.git -prune -o -name 'v*.png' -print -exec cp {} "$EVIDENCIA/" \; 2>/dev/null || true
   # La ventana en XML: si un flujo falla, aqui se ve que habia en pantalla y
   # con que texto, sin tener que adivinar ni volver a lanzar la tanda.
   if adb shell uiautomator dump /sdcard/ventana.xml > /dev/null 2>&1; then
