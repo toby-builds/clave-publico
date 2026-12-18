@@ -17,7 +17,7 @@ set -uo pipefail
 APP_ID="${APP_ID:?falta APP_ID}"
 APK_VIEJA="${APK_VIEJA:?falta APK_VIEJA}"
 APK_NUEVA="${APK_NUEVA:?falta APK_NUEVA}"
-FIXTURE="${FIXTURE:-ci/prueba-uuid-duplicado.kdbx}"
+CONTRASENA="${CONTRASENA:-ClavePrueba2026}"
 EVIDENCIA="${EVIDENCIA:-evidencia}"
 mkdir -p "$EVIDENCIA"
 
@@ -63,26 +63,35 @@ adb shell dumpsys package "$APP_ID" | grep -E "versionName|versionCode" | head -
 ACTIVIDAD=$(adb shell cmd package resolve-activity --brief "$APP_ID" 2>/dev/null | tail -1 | tr -d '\r')
 anota "arranque: $ACTIVIDAD"
 
-# La boveda de prueba, con su contrasena.
-flujo flujos/00-base.yaml
+# La boveda de prueba, con su contrasena, y una entrada dentro.
+flujo flujos/prepara-duplicado.yaml
 
-# El archivo con el duplicado, en el sitio de la boveda del telefono.
+# El duplicado se mete sobre la boveda que creo la propia app, con su misma
+# contrasena: una boveda hecha por fuera la app no la abre (lo probamos: decia
+# "contrasena incorrecta"), asi que la prueba tiene que hacerse sobre su archivo.
 adb root > /dev/null 2>&1 || true
 adb wait-for-device
-adb push "$FIXTURE" /data/local/tmp/dup.kdbx > /dev/null 2>&1
 adb shell am force-stop "$APP_ID"
 ARCHIVO=$(adb shell "find /data/data/$APP_ID/files -maxdepth 1 -name '*.kdbx' 2>/dev/null | head -1" | tr -d '\r')
 anota "boveda del telefono: ${ARCHIVO:-NO ENCONTRADA}"
-if [ -n "${ARCHIVO:-}" ]; then
-  # Se escribe encima con "cat >", que conserva dueno y permisos del archivo.
-  adb shell "cat /data/local/tmp/dup.kdbx > '$ARCHIVO'"
-  anota "duplicado metido en la boveda ($(adb shell "stat -c%s '$ARCHIVO'" | tr -d '\r') bytes)"
-else
+if [ -z "${ARCHIVO:-}" ]; then
   anota "PARADA: no se encontro el archivo de la boveda"
   captura uuid-sin-boveda
   anota "RESUMEN fallos=99"
   exit 1
 fi
+adb shell "cat '$ARCHIVO'" > "$EVIDENCIA/boveda-original.kdbx" 2>/dev/null || true
+anota "boveda original copiada ($(stat -c%s "$EVIDENCIA/boveda-original.kdbx" 2>/dev/null) bytes)"
+python3 ci/duplicar-uuid.py "$EVIDENCIA/boveda-original.kdbx" "$CONTRASENA" Facebook 2>&1 | tee -a "$EVIDENCIA/duplicar.txt"
+if ! grep -q 'repetidos=1' "$EVIDENCIA/duplicar.txt"; then
+  anota "PARADA: no se pudo meter el duplicado en la boveda"
+  anota "RESUMEN fallos=99"
+  exit 1
+fi
+adb push "$EVIDENCIA/boveda-original.kdbx" /data/local/tmp/dup.kdbx > /dev/null 2>&1
+# Se escribe encima con "cat >", que conserva dueno y permisos del archivo.
+adb shell "cat /data/local/tmp/dup.kdbx > '$ARCHIVO'"
+anota "duplicado metido en la boveda ($(adb shell "stat -c%s '$ARCHIVO'" | tr -d '\r') bytes)"
 
 adb shell am start -n "$ACTIVIDAD" > /dev/null 2>&1 || true
 flujo flujos/uuid-antes.yaml
@@ -124,7 +133,7 @@ adb shell am force-stop "$APP_ID"
 adb shell "cat '$ARCHIVO'" > "$EVIDENCIA/boveda-final.kdbx" 2>/dev/null || true
 if [ -s "$EVIDENCIA/boveda-final.kdbx" ]; then
   anota "boveda final copiada ($(stat -c%s "$EVIDENCIA/boveda-final.kdbx") bytes)"
-  python3 ci/informe-uuid.py "$EVIDENCIA/boveda-final.kdbx" 0000 2>&1 | tee -a "$EVIDENCIA/informe.txt"
+  python3 ci/informe-uuid.py "$EVIDENCIA/boveda-final.kdbx" "$CONTRASENA" 2>&1 | tee -a "$EVIDENCIA/informe.txt"
   grep '^INFORME' "$EVIDENCIA/informe.txt" >> "$EVIDENCIA/corridas.txt" 2>/dev/null || true
 else
   anota "no se pudo copiar la boveda final para contarla"
