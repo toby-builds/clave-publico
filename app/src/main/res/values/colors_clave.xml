@@ -5,21 +5,23 @@
   Fuente: protonpass/android-pass, pass/common-ui/api/.../PassPalette.kt y
   PassColors.kt (tema Light). Cada valor de aqui es el token de Proton que le
   toca, con su nombre de alla al lado para poder comprobarlo:
-    clave_bg          = backgroundNorm            #FFFFFF
-    clave_surface     = backgroundNorm            #FFFFFF
+    clave_bg          = backgroundNorm            #FFFFFF  (White100)
+    clave_surface     = backgroundWeak            #FFFFFF  (White100)
     clave_border      = inputBorderNorm           #EBEBEB  (BrightGray)
     clave_text        = textNorm                  #333333  (DarkCharcoal)
     clave_text2       = textWeak                  #666666  (GraniteGray)
     clave_hint        = textHint                  #ADADAD  (SilverChalice)
     clave_accent      = interactionNormMajor2     #6243E6  (ElectricIndigo)
+    clave_accent_soft = interactionNormMajor1     #A792FF  (LavenderBloom)
+    clave_accent_text = interactionNormContrast   #0E0E0E  (SmokyBlack)
     clave_peligro     = signalDanger              #CC2D4F  (DingyDungeon)
     clave_logo_box    = backgroundMedium          #EDEDED  (IvoryWhite)
     clave_scrim       = backdrop                  #52000000 (Black32)
     clave_verde       = signalSuccess             #007B58  (SpanishViridian)
     clave_verde_suave = aliasInteractionNormMinor1 #D9F4EB (AzureishWhite)
     clave_search_bg   = searchBarBackground       #F6F5F8  (Whisper)
-    clave_bar         = bottomBarBackground       #FFFFFF
-    clave_icon_weak   = textWeak                  #666666
+    clave_bar         = bottomBarBackground       #FFFFFF  (White100)
+    clave_icon_weak   = textWeak                  #666666  (GraniteGray)
 -->
 <resources>
     <color name="clave_bg">#FFFFFF</color>
@@ -29,8 +31,8 @@
     <color name="clave_text2">#666666</color>
     <color name="clave_hint">#ADADAD</color>
     <color name="clave_accent">#6243E6</color>
-    <color name="clave_accent_soft">#6243E6</color>
-    <color name="clave_accent_text">#FFFFFF</color>
+    <color name="clave_accent_soft">#A792FF</color>
+    <color name="clave_accent_text">#0E0E0E</color>
     <color name="clave_peligro">#CC2D4F</color>
     <color name="clave_logo_box">#EDEDED</color>
     <color name="clave_scrim">#52000000</color>
@@ -52,8 +54,8 @@
     <color name="clave_tipo_password_caja">#FFD9D9</color> <!-- passwordInteractionNormMinor1 = CottonCandy -->
     <color name="clave_tipo_tarjeta_icono">#66C146</color> <!-- cardInteractionNormMajor1 = LimeGreen -->
     <color name="clave_tipo_tarjeta_caja">#DCF2CA</color> <!-- cardInteractionNormMinor1 = PaleLime -->
-    <color name="clave_tipo_identidad_icono">#6243E6</color> <!-- interactionNormMajor2 = ElectricIndigo (identidad no tiene token propio, se usa el acento) -->
-    <color name="clave_tipo_identidad_caja">#F2EFFF</color> <!-- interactionNormMinor2 = BabyBlueEyes (fondo suave del acento) -->
+    <color name="clave_tipo_identidad_icono">#6243E6</color> <!-- interactionNormMajor2 = ElectricIndigo (identidad sin token propio) -->
+    <color name="clave_tipo_identidad_caja">#F2EFFF</color> <!-- interactionNormMinor2 = BabyBlueEyes -->
     <color name="clave_tipo_resto_icono">#666666</color> <!-- textWeak = GraniteGray -->
     <color name="clave_tipo_resto_caja">#EDEDED</color> <!-- backgroundMedium = IvoryWhite -->
 </resources>
