@@ -150,6 +150,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rama"
           if [ -d evidencia ]; then
             cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            # Maestro deja sus takeScreenshot junto al flujo, no en la raiz.
+            cp flujos/evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
             cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
           fi
           if [ -z "$(ls -A "$RUNNER_TEMP/rama" 2>/dev/null)" ]; then
