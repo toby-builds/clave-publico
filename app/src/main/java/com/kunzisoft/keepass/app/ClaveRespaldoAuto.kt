@@ -241,10 +241,17 @@ object ClaveRespaldoAuto {
             // (paso el 17 dic por la noche).
             val portalCambio = horaServidor.isNotEmpty() && horaUltima.isNotEmpty() &&
                 horaServidor != horaUltima
-            val decision = if (portalCambio) {
-                ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
-            } else {
-                ClaveRespaldoConflicto.decidir(
+            // Un telefono que nunca ha subido no tiene nada propio que defender:
+            // si arriba hay una copia, se baja y se pone. Sin esto, al instalar
+            // la app y abrirla con la misma contrasena la boveda nueva (vacia)
+            // es mas reciente que la copia del servidor, la regla dice SUBIR y
+            // el respaldo bueno queda pisado por una boveda vacia. La del
+            // telefono se guarda aparte y se fusiona, como en los demas casos.
+            val decision = when {
+                delServidor != null && horaUltima.isEmpty() ->
+                    ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
+                portalCambio -> ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
+                else -> ClaveRespaldoConflicto.decidir(
                     horaServidor = horaServidor,
                     mtimeArchivo = archivo.lastModified()
                 )
