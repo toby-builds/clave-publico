@@ -55,6 +55,17 @@ appId: com.cesarronier.clave.prueba
     visible: "Importar contraseñas y códigos"
     timeout: 20000
 - tapOn: "Importar contraseñas y códigos"
+# El selector de archivos abre en "Recientes"; el archivo esta en Descargas.
+- runFlow:
+    when:
+      notVisible: "demo-boveda.xml"
+    commands:
+      - tapOn:
+          text: "Downloads"
+          optional: true
+      - tapOn:
+          text: "Descargas"
+          optional: true
 - extendedWaitUntil:
     visible: "demo-boveda.xml"
     timeout: 60000
