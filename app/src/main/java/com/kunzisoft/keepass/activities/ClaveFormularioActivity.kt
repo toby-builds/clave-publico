@@ -263,19 +263,22 @@ class ClaveFormularioActivity : DatabaseActivity() {
             Campo("nota", "Nota", MULTILINEA)
         )
         // Como Proton: secciones que se abren y se cierran.
+        // Las secciones y los nombres de Proton (CreateIdentityScreen.kt): en
+        // lo personal van el nombre, el correo y el telefono; la direccion va
+        // aparte y el trabajo aparte.
         TIPO_IDENTIDAD -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "Pasaporte"),
-            Campo("nombre", "Nombre de pila", TEXTO, seccion = "Detalles personales"),
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("nombre", "Nombre completo", TEXTO, seccion = "Detalles personales"),
+            Campo("correo", "Correo electrónico", TEXTO, seccion = "Detalles personales"),
+            Campo("telefono", "Número de teléfono", NUMERO, seccion = "Detalles personales"),
             Campo("apellidos", "Apellidos", TEXTO, seccion = "Detalles personales"),
-            Campo("nacimiento", "Fecha de nacimiento", TEXTO, pista = "1992-11-18", seccion = "Detalles personales"),
+            Campo("nacimiento", "Fecha de nacimiento", TEXTO, seccion = "Detalles personales"),
             Campo("documento", "Documento", TEXTO, seccion = "Detalles personales"),
-            Campo("direccion", "Dirección", MULTILINEA, seccion = "Dirección"),
-            Campo("ciudad", "Ciudad", TEXTO, seccion = "Dirección"),
-            Campo("pais", "País", TEXTO, seccion = "Dirección"),
-            Campo("telefono", "Teléfono", NUMERO, seccion = "Contacto"),
-            Campo("correo", "Correo", TEXTO, seccion = "Contacto"),
-            Campo("empresa", "Empresa", TEXTO, seccion = "Trabajo"),
-            Campo("cargo", "Cargo", TEXTO, seccion = "Trabajo"),
+            Campo("direccion", "Dirección", MULTILINEA, seccion = "Detalles de dirección"),
+            Campo("ciudad", "Ciudad", TEXTO, seccion = "Detalles de dirección"),
+            Campo("pais", "País o región", TEXTO, seccion = "Detalles de dirección"),
+            Campo("empresa", "Organización", TEXTO, seccion = "Detalles de trabajo"),
+            Campo("cargo", "Cargo", TEXTO, seccion = "Detalles de trabajo"),
             Campo("nota", "Nota", MULTILINEA)
         )
         TIPO_ALIAS -> listOf(
@@ -345,7 +348,10 @@ class ClaveFormularioActivity : DatabaseActivity() {
                 if (seccionActual.isEmpty()) {
                     destino = contenedor
                 } else {
-                    val (cabecera, caja) = cabeceraDeSeccion(seccionActual)
+                    // Proton deja cerradas las de contacto y trabajo.
+                    val abierta = seccionActual != "Detalles de contacto" &&
+                        seccionActual != "Detalles de trabajo"
+                    val (cabecera, caja) = cabeceraDeSeccion(seccionActual, abierta)
                     contenedor.addView(cabecera)
                     contenedor.addView(caja)
                     destino = caja
@@ -362,6 +368,9 @@ class ClaveFormularioActivity : DatabaseActivity() {
             if (tarjeta == null || clave != claveTarjeta) {
                 tarjeta = nuevaTarjeta(destino)
                 claveTarjeta = clave
+            }
+            if (seccionActual.isNotEmpty()) {
+                clavesPorSeccion.getOrPut(seccionActual) { mutableListOf() }.add(campo.clave)
             }
             pintarFila(tarjeta!!, campo)
         }
@@ -494,27 +503,37 @@ class ClaveFormularioActivity : DatabaseActivity() {
      * Una seccion que se abre y se cierra. Devuelve la cabecera (con la flecha)
      * y la caja donde entran sus campos, que empieza abierta.
      */
-    private fun cabeceraDeSeccion(nombre: String): Pair<LinearLayout, LinearLayout> {
+    /** Las secciones pintadas, para poder abrirlas cuando tienen datos. */
+    private val secciones = LinkedHashMap<String, Pair<LinearLayout, TextView>>()
+
+    /** Que campos van en cada seccion, para saber si tiene algo dentro. */
+    private val clavesPorSeccion = LinkedHashMap<String, MutableList<String>>()
+
+    private fun cabeceraDeSeccion(
+        nombre: String,
+        abierta: Boolean = true
+    ): Pair<LinearLayout, LinearLayout> {
         val cabecera = LinearLayout(this)
         cabecera.orientation = LinearLayout.HORIZONTAL
         cabecera.gravity = android.view.Gravity.CENTER_VERTICAL
         cabecera.setPadding(dp(4), dp(20), dp(4), dp(6))
         cabecera.isClickable = true
 
-        val titulo = TextView(this)
-        titulo.text = nombre
-        titulo.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        titulo.textSize = 15f
-        titulo.setTypeface(titulo.typeface, android.graphics.Typeface.BOLD)
-        titulo.layoutParams =
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        cabecera.addView(titulo)
-
+        // Como Proton: la flecha va delante del nombre, no detras.
         val flecha = TextView(this)
         flecha.text = "⌃"
         flecha.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        flecha.textSize = 16f
+        flecha.textSize = 15f
+        flecha.setPadding(0, 0, dp(10), 0)
         cabecera.addView(flecha)
+
+        val titulo = TextView(this)
+        titulo.text = nombre
+        titulo.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        titulo.textSize = 16f
+        titulo.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        cabecera.addView(titulo)
 
         val caja = LinearLayout(this)
         caja.orientation = LinearLayout.VERTICAL
@@ -525,11 +544,16 @@ class ClaveFormularioActivity : DatabaseActivity() {
         )
         parametros.bottomMargin = dp(12)
         caja.layoutParams = parametros
+        // Como Proton: las de contacto y trabajo empiezan cerradas, las demas
+        // abiertas. Si al editar tienen algo dentro, se abren solas.
+        caja.visibility = if (abierta) View.VISIBLE else View.GONE
+        flecha.text = if (abierta) "⌃" else "⌄"
         cabecera.setOnClickListener {
-            val abierta = caja.visibility == View.VISIBLE
-            caja.visibility = if (abierta) View.GONE else View.VISIBLE
-            flecha.text = if (abierta) "⌄" else "⌃"
+            val visible = caja.visibility == View.VISIBLE
+            caja.visibility = if (visible) View.GONE else View.VISIBLE
+            flecha.text = if (visible) "⌄" else "⌃"
         }
+        secciones[nombre] = Pair(caja, flecha)
         return Pair(cabecera, caja)
     }
 
@@ -735,7 +759,24 @@ class ClaveFormularioActivity : DatabaseActivity() {
             iconoActual = iconoDeLaEntrada(database, entrada)
             pintarIconoVista()
         }
+        abrirSeccionesConDatos()
         huellaInicial = huella()
+    }
+
+    /**
+     * Si una seccion cerrada tiene algo dentro, se abre: cerrarla con datos
+     * dentro seria esconder lo que la entrada ya trae.
+     */
+    private fun abrirSeccionesConDatos() {
+        clavesPorSeccion.forEach { (nombre, claves) ->
+            val conDatos = claves.any { clave ->
+                !vistas[clave]?.text.isNullOrEmpty()
+            }
+            if (!conDatos) return@forEach
+            val (caja, flecha) = secciones[nombre] ?: return@forEach
+            caja.visibility = View.VISIBLE
+            flecha.text = "⌃"
+        }
     }
 
     /** Las etiquetas del usuario: las de la app ("clave:...") no se enseñan. */
