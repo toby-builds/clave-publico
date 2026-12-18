@@ -20,7 +20,7 @@ on:
       flujos:
         description: "Flujos a correr, separados por espacios"
         required: false
-        default: "flujos/visual-importar.yaml flujos/visual-pantallas.yaml"
+        default: "flujos/visual-sembrar.yaml flujos/visual-pantallas.yaml"
 
 jobs:
   compilar:
@@ -164,7 +164,7 @@ jobs:
             # Sin este aviso, el selector de archivos no siempre ve lo que se
             # acaba de copiar y la boveda de prueba no aparece.
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
-            bash ci/molde/molde.sh ${{ inputs.flujos || 'flujos/visual-importar.yaml flujos/visual-pantallas.yaml' }}
+            bash ci/molde/molde.sh ${{ inputs.flujos || 'flujos/visual-sembrar.yaml flujos/visual-pantallas.yaml' }}
 
       # La rama se crea siempre, aunque no haya ni una captura: asi el fallo se
       # puede leer desde el repositorio sin entrar a la pagina de Actions.

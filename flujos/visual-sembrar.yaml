@@ -1,0 +1,79 @@
+# Siembra la copia de PRUEBA con tres entradas de mentira usando el boton +.
+# No usa el selector de archivos del sistema, que es lo que hacia fallar la
+# importacion una vez si y otra no.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp:
+    clearState: true
+
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# Netflix, con sitio web (para el logo) y usuario.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Netflix"
+- tapOn: "Usuario"
+- inputText: "toby@example.invalid"
+- tapOn: "Contraseña"
+- inputText: "Clave-Netflix-2026"
+- tapOn: "Sitio web"
+- inputText: "netflix.com"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Google.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Google"
+- tapOn: "Usuario"
+- inputText: "toby.maiz@example.invalid"
+- tapOn: "Contraseña"
+- inputText: "Clave-Google-2026"
+- tapOn: "Sitio web"
+- inputText: "accounts.google.com"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Amazon.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Amazon"
+- tapOn: "Usuario"
+- inputText: "toby@example.invalid"
+- tapOn: "Contraseña"
+- inputText: "Clave-Amazon-2026"
+- tapOn: "Sitio web"
+- inputText: "amazon.com"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Amazon"
+    timeout: 30000
+- takeScreenshot: evidencia/v10-lista
