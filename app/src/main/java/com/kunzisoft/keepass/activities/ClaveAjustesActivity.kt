@@ -224,7 +224,7 @@ class ClaveAjustesActivity : AppCompatActivity() {
         val valores = intArrayOf(0, 5, 15, 60)
         val etiquetas = arrayOf("Nunca", "5 minutos", "15 minutos", "1 hora")
         val actual = valores.indexOf(ClaveAjustes.minutosCierre(this)).let { if (it < 0) 0 else it }
-        desplegable("Cerrar la bóveda sola", etiquetas, actual) { cual ->
+        hojaOpciones("Cerrar la bóveda sola", etiquetas, actual) { cual ->
             ClaveAjustes.guardarMinutosCierre(this, valores[cual])
             pintar()
         }
@@ -238,10 +238,12 @@ class ClaveAjustesActivity : AppCompatActivity() {
     }
 
     private fun elegirTema() {
-        val valores = arrayOf(ClaveTema.SISTEMA, ClaveTema.CLARO, ClaveTema.OSCURO)
-        val etiquetas = arrayOf("Del sistema", "Claro", "Oscuro")
+        // Como Proton: la hoja no lleva titulo y pone primero el claro, despues
+        // el oscuro y al final el del sistema, con la marca en el elegido.
+        val valores = arrayOf(ClaveTema.CLARO, ClaveTema.OSCURO, ClaveTema.SISTEMA)
+        val etiquetas = arrayOf("Modo claro", "Modo oscuro", "Del sistema")
         val actual = valores.indexOf(ClaveTema.actual(this)).coerceAtLeast(0)
-        desplegable("Tema", etiquetas, actual) { cual ->
+        hojaOpciones(null, etiquetas, actual) { cual ->
             ClaveTema.guardar(this, valores[cual])
             ClaveTema.aplicar(this)
             pintar()
@@ -257,7 +259,7 @@ class ClaveAjustesActivity : AppCompatActivity() {
         )
         val etiquetas = arrayOf("Ninguno", "Biométrico")
         val actual = valores.indexOf(ClaveAjustes.bloqueo(this)).coerceAtLeast(0)
-        desplegable("Bloquear con", etiquetas, actual) { cual ->
+        hojaOpciones("Bloquear con", etiquetas, actual) { cual ->
             if (valores[cual] == ClaveAjustes.BLOQUEO_BIOMETRICO) {
                 pedirContrasenaParaHuella()
             } else {
@@ -340,13 +342,172 @@ class ClaveAjustesActivity : AppCompatActivity() {
     }
 
     private fun elegirPortapapeles() {
+        // Como Proton: una hoja con el titulo centrado, la tarjeta del tiempo y
+        // la frase que explica que hace. El tiempo se elige en otra hoja.
         val valores = intArrayOf(0, 15, 30, 60)
         val etiquetas = arrayOf("Nunca", "15 segundos", "30 segundos", "1 minuto")
-        val actual = valores.indexOf(ClaveAjustes.segundosPortapapeles(this)).coerceAtLeast(0)
-        desplegable("Borrar del portapapeles", etiquetas, actual) { cual ->
-            ClaveAjustes.guardarPortapapeles(this, valores[cual])
-            pintar()
+
+        val hoja = hojaVacia("Portapapeles")
+        val contenido = hoja.contenido
+        abrirTarjeta(contenido)
+        val fila = selectorVivo(
+            contenido,
+            "Borrar portapapeles",
+            nombrePortapapeles()
+        ) {
+            val actual = valores.indexOf(ClaveAjustes.segundosPortapapeles(this))
+                .coerceAtLeast(0)
+            hojaOpciones("Borrar portapapeles", etiquetas, actual) { cual ->
+                ClaveAjustes.guardarPortapapeles(this, valores[cual])
+                fila.text = nombrePortapapeles()
+                pintar()
+            }
         }
+        cerrarTarjeta()
+
+        val nota = TextView(this)
+        nota.text = "Lo que se copia se borra del portapapeles pasado ese tiempo, " +
+            "para que no quede a la vista de otras aplicaciones."
+        nota.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        nota.textSize = 13f
+        nota.setPadding(dp(4), dp(8), dp(4), dp(8))
+        contenido.addView(nota)
+        hoja.dialogo.show()
+    }
+
+    /** Una hoja de las de Proton: fondo redondeado arriba y titulo centrado. */
+    private class Hoja(val dialogo: android.app.Dialog, val contenido: LinearLayout)
+
+    private fun hojaVacia(titulo: String?): Hoja {
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_hoja)
+        caja.setPadding(dp(16), dp(16), dp(16), dp(24))
+
+        if (titulo != null) {
+            val nombre = TextView(this)
+            nombre.text = titulo
+            nombre.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+            nombre.textSize = 20f
+            nombre.setTypeface(nombre.typeface, android.graphics.Typeface.BOLD)
+            nombre.gravity = Gravity.CENTER_HORIZONTAL
+            nombre.setPadding(0, dp(4), 0, dp(14))
+            caja.addView(nombre)
+        }
+
+        val dialogo = android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
+        dialogo.setContentView(caja)
+        dialogo.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogo.window?.setGravity(Gravity.BOTTOM)
+        return Hoja(dialogo, caja)
+    }
+
+    /**
+     * Una fila que abre una lista y se queda con el valor elegido: devuelve el
+     * texto del valor para poder cambiarlo sin volver a pintar la hoja entera.
+     */
+    private fun selectorVivo(
+        contenedor: LinearLayout,
+        titulo: String,
+        valor: String,
+        alPulsar: () -> Unit
+    ): TextView {
+        val caja = tarjeta ?: run {
+            abrirTarjeta(contenedor)
+            val nueva = tarjeta!!
+            cerrarTarjeta()
+            nueva
+        }
+        separador(caja)
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = Gravity.CENTER_VERTICAL
+        fila.setPadding(dp(16), dp(14), dp(16), dp(14))
+        fila.isClickable = true
+        fila.setOnClickListener { alPulsar() }
+
+        val columna = LinearLayout(this)
+        columna.orientation = LinearLayout.VERTICAL
+        columna.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+        val etiqueta = TextView(this)
+        etiqueta.text = titulo
+        etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        etiqueta.textSize = 14f
+        columna.addView(etiqueta)
+
+        val detalle = TextView(this)
+        detalle.text = valor
+        detalle.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        detalle.textSize = 17f
+        columna.addView(detalle)
+        fila.addView(columna)
+
+        val flecha = TextView(this)
+        flecha.text = "›"
+        flecha.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        flecha.textSize = 18f
+        flecha.setPadding(dp(8), 0, 0, 0)
+        fila.addView(flecha)
+
+        caja.addView(fila)
+        return detalle
+    }
+
+    /** La hoja de opciones de Proton: filas con la marca en la elegida. */
+    private fun hojaOpciones(
+        titulo: String?,
+        opciones: Array<String>,
+        actual: Int,
+        alElegir: (Int) -> Unit
+    ) {
+        val hoja = hojaVacia(titulo)
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_field_clave)
+        hoja.contenido.addView(caja)
+
+        opciones.forEachIndexed { indice, texto ->
+            if (indice > 0) separador(caja)
+            val fila = LinearLayout(this)
+            fila.orientation = LinearLayout.HORIZONTAL
+            fila.gravity = Gravity.CENTER_VERTICAL
+            fila.setPadding(dp(16), dp(16), dp(16), dp(16))
+            fila.isClickable = true
+
+            val nombre = TextView(this)
+            nombre.text = texto
+            nombre.textSize = 17f
+            nombre.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (indice == actual) R.color.clave_accent_soft else R.color.clave_text
+                )
+            )
+            nombre.layoutParams =
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            fila.addView(nombre)
+
+            if (indice == actual) {
+                val marca = TextView(this)
+                marca.text = "✓"
+                marca.setTextColor(ContextCompat.getColor(this, R.color.clave_accent_soft))
+                marca.textSize = 20f
+                fila.addView(marca)
+            }
+
+            fila.setOnClickListener {
+                hoja.dialogo.dismiss()
+                alElegir(indice)
+            }
+            caja.addView(fila)
+        }
+        hoja.dialogo.show()
     }
 
     /**
