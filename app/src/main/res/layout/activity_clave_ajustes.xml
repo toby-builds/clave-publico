@@ -6,36 +6,42 @@
     android:background="@color/clave_bg"
     android:orientation="vertical">
 
-    <!-- Barra de arriba: volver a la izquierda, titulo centrado como en Proton.
-         Va en un marco para que el titulo quede en el centro exacto de la
-         pantalla, sin que lo empuje lo que haya a los lados. -->
-    <FrameLayout
+    <!-- Como Proton: la flecha de volver en un circulo y el titulo grande a la
+         izquierda, no centrado. -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp">
 
         <ImageView
             android:id="@+id/ajustes_volver"
-            android:layout_width="@dimen/clave_icon_size"
-            android:layout_height="@dimen/clave_icon_size"
-            android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_vault_menu_circle"
             android:contentDescription="Volver"
-            android:padding="8dp"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back_clave"
             android:tint="@color/clave_text" />
 
         <TextView
             android:id="@+id/ajustes_titulo"
             style="@style/ClaveText.Title"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
             android:letterSpacing="0.01"
+            android:maxLines="1"
             android:text="Ajustes"
             android:textColor="@color/clave_text" />
-    </FrameLayout>
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"

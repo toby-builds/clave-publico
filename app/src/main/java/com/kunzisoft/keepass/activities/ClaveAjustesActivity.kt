@@ -41,6 +41,67 @@ class ClaveAjustesActivity : AppCompatActivity() {
         val contenedor = findViewById<LinearLayout>(R.id.ajustes_container)
         contenedor.removeAllViews()
 
+        // Como Proton: las filas van dentro de tarjetas, con su raya entre una y
+        // otra, y las que se encienden llevan su explicacion debajo.
+        abrirTarjeta(contenedor)
+        selector(contenedor, "Tema", nombreTema()) { elegirTema() }
+        selector(contenedor, "Borrar del portapapeles", nombrePortapapeles()) {
+            elegirPortapapeles()
+        }
+        selector(contenedor, "Bloquear con", nombreBloqueo()) { elegirBloqueo() }
+        selector(contenedor, "Cerrar la bóveda sola", nombreCierre()) { elegirCierre() }
+        cerrarTarjeta()
+
+        encabezado(contenedor, "Privacidad")
+        interruptor(
+            contenedor,
+            "Usar íconos web",
+            ClaveAjustes.iconosWeb(this),
+            "Decida si quiere ver los íconos de sitio web en sus elementos."
+        ) { valor ->
+            ClaveAjustes.guardarIconosWeb(this, valor)
+        }
+        // La revision de filtraciones sale a internet: se puede apagar aqui.
+        interruptor(
+            contenedor,
+            "Revisar contraseñas filtradas",
+            ClaveAjustes.filtradas(this),
+            "Solo se envían los cinco primeros caracteres de un código derivado de " +
+                "cada contraseña. La contraseña no sale del teléfono."
+        ) { valor ->
+            ClaveAjustes.guardarFiltradas(this, valor)
+        }
+        interruptor(
+            contenedor,
+            "Permitir capturas de pantalla",
+            PreferencesUtil.isScreenshotModeEnabled(this),
+            "Si se activa, podrá tomar capturas de pantalla de la aplicación y ver su " +
+                "vista previa en la lista de aplicaciones recientes."
+        ) { valor ->
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean(getString(R.string.enable_screenshot_mode_key), valor).apply()
+        }
+
+        encabezado(contenedor, "Mostrar")
+        interruptor(
+            contenedor,
+            "Usuario siempre visible",
+            ClaveAjustes.usuarioVisible(this),
+            "El nombre de usuario se queda a la vista al abrir una entrada."
+        ) { valor ->
+            ClaveAjustes.guardarUsuarioVisible(this, valor)
+        }
+        interruptor(
+            contenedor,
+            "Completado siempre visible",
+            ClaveAjustes.completadoVisible(this),
+            "Los datos completados se quedan a la vista después de rellenarlos."
+        ) { valor ->
+            ClaveAjustes.guardarCompletadoVisible(this, valor)
+        }
+
+        encabezado(contenedor, "La bóveda")
+        abrirTarjeta(contenedor)
         // Las llaves de acceso viven en su pantalla, la que ya trae la app. Solo
         // se ofrece en Android 14 o más, que es donde Android deja que una app
         // sea gestor de llaves; en versiones anteriores no hay nada que abrir.
@@ -63,53 +124,68 @@ class ClaveAjustesActivity : AppCompatActivity() {
                 )
             )
         }
-        selector(contenedor, "Tema", nombreTema()) { elegirTema() }
-        // La boveda no se cierra sola salvo que aqui se diga lo contrario.
-        selector(contenedor, "Cerrar la bóveda sola", nombreCierre()) { elegirCierre() }
-        selector(contenedor, "Bloquear con", nombreBloqueo()) { elegirBloqueo() }
-        selector(contenedor, "Borrar del portapapeles", nombrePortapapeles()) { elegirPortapapeles() }
-        interruptor(contenedor, "Iconos web de los sitios", ClaveAjustes.iconosWeb(this)) { valor ->
-            ClaveAjustes.guardarIconosWeb(this, valor)
-        }
-        // La revision de filtraciones sale a internet: se puede apagar aqui.
-        interruptor(
-            contenedor,
-            "Revisar contraseñas filtradas",
-            ClaveAjustes.filtradas(this)
-        ) { valor ->
-            ClaveAjustes.guardarFiltradas(this, valor)
-        }
-        interruptor(
-            contenedor,
-            "Permitir capturas de pantalla",
-            PreferencesUtil.isScreenshotModeEnabled(this)
-        ) { valor ->
-            PreferenceManager.getDefaultSharedPreferences(this).edit()
-                .putBoolean(getString(R.string.enable_screenshot_mode_key), valor).apply()
-        }
-        interruptor(contenedor, "Usuario siempre visible", ClaveAjustes.usuarioVisible(this)) { valor ->
-            ClaveAjustes.guardarUsuarioVisible(this, valor)
-        }
-        interruptor(
-            contenedor,
-            "Completado siempre visible",
-            ClaveAjustes.completadoVisible(this)
-        ) { valor ->
-            ClaveAjustes.guardarCompletadoVisible(this, valor)
-        }
+        cerrarTarjeta()
 
         val hueco = View(this)
-        hueco.layoutParams = LinearLayout.LayoutParams(1, 40)
+        hueco.layoutParams = LinearLayout.LayoutParams(1, 24)
         contenedor.addView(hueco)
 
         val cerrar = TextView(this)
         cerrar.text = "Cerrar sesión"
         cerrar.setTextColor(ContextCompat.getColor(this, R.color.clave_peligro))
         cerrar.textSize = 16f
-        cerrar.setPadding(0, 40, 0, 40)
+        cerrar.setPadding(dp(4), dp(20), dp(4), dp(20))
         cerrar.setOnClickListener { cerrarSesion() }
         contenedor.addView(cerrar)
     }
+
+    /** La tarjeta abierta, para que las filas que vengan entren dentro. */
+    private var tarjeta: LinearLayout? = null
+
+    private fun abrirTarjeta(contenedor: LinearLayout) {
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_field_clave)
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametros.bottomMargin = dp(10)
+        caja.layoutParams = parametros
+        contenedor.addView(caja)
+        tarjeta = caja
+    }
+
+    private fun cerrarTarjeta() {
+        tarjeta = null
+    }
+
+    /** El nombre de un grupo de ajustes, como "Privacidad" en Proton. */
+    private fun encabezado(contenedor: LinearLayout, texto: String) {
+        val vista = TextView(this)
+        vista.text = texto
+        vista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        vista.textSize = 18f
+        vista.setTypeface(vista.typeface, android.graphics.Typeface.BOLD)
+        vista.setPadding(dp(4), dp(18), dp(4), dp(10))
+        contenedor.addView(vista)
+    }
+
+    /** La raya entre filas, que empieza donde empieza el texto. */
+    private fun separador(caja: LinearLayout) {
+        if (caja.childCount == 0) return
+        val cajaRaya = LinearLayout(this)
+        cajaRaya.setPadding(dp(16), 0, 0, 0)
+        val raya = View(this)
+        raya.setBackgroundColor(ContextCompat.getColor(this, R.color.clave_border))
+        raya.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+        )
+        cajaRaya.addView(raya)
+        caja.addView(cajaRaya)
+    }
+
+    private fun dp(valor: Int): Int = (valor * resources.displayMetrics.density).toInt()
 
     private fun cerrarSesion() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ClaveDialog)
@@ -304,54 +380,100 @@ class ClaveAjustesActivity : AppCompatActivity() {
         valor: String,
         alPulsar: () -> Unit
     ) {
+        // La tarjeta abierta manda; si no hay ninguna, se crea una para esta fila.
+        val caja = tarjeta ?: run {
+            abrirTarjeta(contenedor)
+            val nueva = tarjeta!!
+            cerrarTarjeta()
+            nueva
+        }
+        separador(caja)
+
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setPadding(0, 40, 0, 40)
+        fila.setPadding(dp(16), dp(14), dp(16), dp(14))
         fila.isClickable = true
         fila.setOnClickListener { alPulsar() }
 
+        val columna = LinearLayout(this)
+        columna.orientation = LinearLayout.VERTICAL
+        columna.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+        // Como Proton: el nombre en pequeño arriba y el valor debajo, que es lo
+        // que dice en qué está puesto el ajuste.
         val etiqueta = TextView(this)
         etiqueta.text = titulo
-        etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        etiqueta.textSize = 16f
-        etiqueta.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        etiqueta.textSize = 14f
+        columna.addView(etiqueta)
 
         val detalle = TextView(this)
         detalle.text = valor
-        detalle.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        // Detalle de la fila: body2 de Proton (14 sp).
-        detalle.textSize = 14f
+        detalle.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        detalle.textSize = 17f
+        columna.addView(detalle)
+        fila.addView(columna)
 
-        fila.addView(etiqueta)
-        fila.addView(detalle)
-        contenedor.addView(fila)
+        val flecha = TextView(this)
+        flecha.text = "›"
+        flecha.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        flecha.textSize = 18f
+        flecha.setPadding(dp(8), 0, 0, 0)
+        fila.addView(flecha)
+
+        caja.addView(fila)
     }
 
     private fun interruptor(
         contenedor: LinearLayout,
         titulo: String,
         encendido: Boolean,
+        explicacion: String = "",
         alCambiar: (Boolean) -> Unit
     ) {
+        // Como Proton: cada interruptor en su tarjeta y, debajo de la tarjeta,
+        // la frase que dice qué cambia al encenderlo.
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_field_clave)
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametros.bottomMargin = if (explicacion.isEmpty()) dp(10) else dp(6)
+        caja.layoutParams = parametros
+
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setPadding(0, 28, 0, 28)
+        fila.setPadding(dp(16), dp(16), dp(12), dp(16))
 
         val etiqueta = TextView(this)
         etiqueta.text = titulo
         etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        etiqueta.textSize = 16f
-        etiqueta.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        etiqueta.textSize = 17f
+        etiqueta.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        fila.addView(etiqueta)
 
         val control = Switch(this)
         control.isChecked = encendido
+        control.contentDescription = titulo
         control.setOnCheckedChangeListener { _, valor -> alCambiar(valor) }
-
-        fila.addView(etiqueta)
         fila.addView(control)
-        contenedor.addView(fila)
+        caja.addView(fila)
+        contenedor.addView(caja)
+
+        if (explicacion.isNotEmpty()) {
+            val nota = TextView(this)
+            nota.text = explicacion
+            nota.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+            nota.textSize = 13f
+            nota.setPadding(dp(4), dp(2), dp(4), dp(16))
+            contenedor.addView(nota)
+        }
     }
 
     companion object {
