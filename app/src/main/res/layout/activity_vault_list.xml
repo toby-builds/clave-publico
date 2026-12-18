@@ -83,6 +83,26 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Aviso de respaldo: solo se ve cuando la boveda no se esta copiando.
+             Antes eso vivia escondido en un panel y la app parecia sana sin
+             hablar con el servidor. -->
+        <TextView
+            android:id="@+id/vault_respaldo_aviso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:background="@drawable/bg_search_field"
+            android:text=""
+            android:textColor="@color/clave_accent_soft"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"

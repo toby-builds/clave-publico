@@ -50,12 +50,13 @@ object ClaveRespaldoAuto {
     )
 
     /**
-     * Apagado de fábrica: la app no manda nada a ningun sitio por su cuenta
-     * hasta que la subida este probada contra el servidor del usuario.
+     * Encendido de fabrica: una app de contrasenas que se instala sin hablar
+     * con el servidor parece sana y no lo esta. El que lo quiera apagar, lo
+     * apaga a mano y se respeta.
      */
     fun activo(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(ACTIVO, false)
+            .getBoolean(ACTIVO, true)
 
     fun activar(context: Context, encendido: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -67,6 +68,48 @@ object ClaveRespaldoAuto {
             cancelar(context)
         }
         android.util.Log.i("ClaveRespaldoAuto", "automatico=" + encendido)
+    }
+
+    /**
+     * Una linea corta que dice si la boveda se esta copiando, para enseñarla en
+     * la lista. Vacia cuando todo va bien: no se molesta a nadie sin motivo.
+     */
+    fun estadoVisible(context: Context): String {
+        if (!activo(context)) {
+            return "Respaldo apagado: la bóveda no se copia al servidor. Se enciende en Respaldo."
+        }
+        val intento = ClaveRespaldoLlave.ultimoIntento(context)
+        val resultado = ClaveRespaldoLlave.ultimoResultado(context)
+        if (intento.isEmpty()) {
+            return if (ClaveRespaldoLlave.hayLlave(context))
+                "Todavía no hay copia en el servidor."
+            else
+                "Todavía no hay copia: se prepara al abrir la bóveda con la contraseña."
+        }
+        val copio = resultado.contains("Subida", ignoreCase = true) ||
+            resultado.contains("aplicada", ignoreCase = true) ||
+            resultado.contains("nada que subir", ignoreCase = true)
+        if (!copio) {
+            return "No se pudo copiar (" + intento + "): " + resultado
+        }
+        // Se copio, pero si hace mucho que no se sabe nada, conviene decirlo.
+        val horas = horasDesde(intento)
+        return if (horas >= 48) {
+            "Sin copia nueva desde " + intento + "."
+        } else {
+            ""
+        }
+    }
+
+    /** Horas pasadas desde "2026-12-17 20:05". -1 si no se entiende. */
+    private fun horasDesde(texto: String): Long {
+        return try {
+            val lector = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+            val momento = lector.parse(texto) ?: return -1
+            (System.currentTimeMillis() - momento.time) / 3600000L
+        } catch (e: Exception) {
+            -1
+        }
     }
 
     /** El día de hoy como lo nombra el servidor: 2026-12-16. */

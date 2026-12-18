@@ -401,6 +401,10 @@ class VaultListActivity : DatabaseActivity() {
         // Si el respaldo puso la copia del portal mientras la app estaba en
         // segundo plano, se aplica ahora en la boveda abierta.
         revisarCopiaDelPortal()
+        // Que se vea si la boveda se esta copiando o no, y aviso de la primera
+        // vez de que la copia va al servidor.
+        pintarAvisoRespaldo()
+        avisoDeRespaldoLaPrimeraVez()
         // Si el telefono ya tenia su identificador de avisos de una sesion
         // anterior, se manda al servidor en cuanto hay permiso de respaldo.
         com.kunzisoft.keepass.app.ClaveAvisos.asegurarSuscripcion(paraElRespaldo)
@@ -434,6 +438,64 @@ class VaultListActivity : DatabaseActivity() {
         override fun onReceive(contexto: android.content.Context, intencion: android.content.Intent) {
             if (intencion.action != com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION) return
             runOnUiThread { revisarCopiaDelPortal() }
+        }
+    }
+
+    /**
+     * Una linea arriba de la lista que dice si la boveda se esta copiando. Solo
+     * aparece cuando hay algo que decir: apagado, sin copia o con un fallo.
+     * Antes eso vivia en un panel y la app parecia sana sin hablar con el
+     * servidor.
+     */
+    private fun pintarAvisoRespaldo() {
+        val aviso = findViewById<TextView>(R.id.vault_respaldo_aviso) ?: return
+        val contexto = applicationContext
+        Thread {
+            val texto = try {
+                com.kunzisoft.keepass.app.ClaveRespaldoAuto.estadoVisible(contexto)
+            } catch (e: Exception) {
+                ""
+            }
+            runOnUiThread {
+                if (texto.isEmpty()) {
+                    aviso.visibility = View.GONE
+                } else {
+                    aviso.text = texto
+                    aviso.visibility = View.VISIBLE
+                }
+            }
+        }.start()
+    }
+
+    /**
+     * La primera vez que se abre la boveda se dice, una sola vez, que la copia
+     * va cifrada al servidor y donde se apaga. Sin esto, la copia empieza a
+     * salir del telefono sin que el usuario lo sepa.
+     */
+    private fun avisoDeRespaldoLaPrimeraVez() {
+        val prefs = getSharedPreferences("clave_respaldo", MODE_PRIVATE)
+        if (prefs.getBoolean("aviso_visto", false)) return
+        if (!com.kunzisoft.keepass.app.ClaveRespaldoAuto.activo(this)) {
+            prefs.edit().putBoolean("aviso_visto", true).apply()
+            return
+        }
+        prefs.edit().putBoolean("aviso_visto", true).apply()
+        try {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Copia de seguridad")
+                .setMessage(
+                    "Tu bóveda se está copiando cifrada al servidor. " +
+                        "Se apaga cuando quieras en Respaldo."
+                )
+                .setPositiveButton("Entendido") { dialogo, _ -> dialogo.dismiss() }
+                .setNegativeButton("Apagar") { dialogo, _ ->
+                    com.kunzisoft.keepass.app.ClaveRespaldoAuto.activar(this, false)
+                    pintarAvisoRespaldo()
+                    dialogo.dismiss()
+                }
+                .show()
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveRespaldoAuto", "no se pudo mostrar el aviso", e)
         }
     }
 
