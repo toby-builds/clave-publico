@@ -42,7 +42,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:gravity="center"
+                android:gravity="start|center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
@@ -54,33 +54,7 @@
                     android:maxLines="1"
                     android:text="Todos los elementos" />
 
-                <TextView
-                    android:id="@+id/vault_chevron"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp"
-                    android:text="⌄"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="18sp" />
             </LinearLayout>
-
-            <!-- Proton lleva en la esquina una pildora morada con la palabra
-                 "Crear" (recorte 05-boton-crear). Se copia tal cual, a 16 dp del borde. -->
-            <TextView
-                android:id="@+id/vault_crear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"
-                android:background="@drawable/bg_pildora_acento"
-                android:paddingStart="18dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="8dp"
-                android:text="Crear"
-                android:textColor="?attr/colorOnPrimary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
 
             <!-- Dentro de una boveda, el "+" para anadir una entrada a esa
                  boveda, que es donde Toby lo buscaba. -->

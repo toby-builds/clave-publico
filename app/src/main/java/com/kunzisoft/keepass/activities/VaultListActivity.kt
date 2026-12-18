@@ -280,8 +280,6 @@ class VaultListActivity : DatabaseActivity() {
         // El nombre de arriba abre la lista de bovedas, como el selector de
         // Proton, y "Crear" hace lo mismo que el "+".
         titleView.setOnClickListener { openDrawer() }
-        findViewById<View>(R.id.vault_chevron).setOnClickListener { openDrawer() }
-        findViewById<View>(R.id.vault_crear).setOnClickListener { showAddMenu() }
         drawerPanel = findViewById(R.id.drawer_panel)
         drawerScrim = findViewById(R.id.drawer_scrim)
         drawerVaults = findViewById(R.id.drawer_vaults)
