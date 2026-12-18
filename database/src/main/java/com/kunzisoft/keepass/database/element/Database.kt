@@ -1259,12 +1259,18 @@ open class Database {
         entry.parent?.let { padre ->
             if (padre.getChildEntries().any { it.nodeId == entry.nodeId }) return padre
         }
-        val grupos: Collection<Group> = mDatabaseKDBX?.getGroupIndexes()
-            ?: mDatabaseKDB?.getGroupIndexes()
-            ?: emptyList()
-        return grupos.firstOrNull { grupo ->
-            grupo.getChildEntries().any { it.nodeId == entry.nodeId }
+        return buscarGrupoConEntrada(rootGroup, entry, 0)
+    }
+
+    /** Recorre el arbol buscando el grupo que tiene esta entrada como hija. */
+    private fun buscarGrupoConEntrada(grupo: Group?, entry: Entry, fondo: Int): Group? {
+        if (grupo == null || fondo > 40) return null
+        if (grupo.getChildEntries().any { it.nodeId == entry.nodeId }) return grupo
+        grupo.getChildGroups().forEach { hijo ->
+            val encontrado = buscarGrupoConEntrada(hijo, entry, fondo + 1)
+            if (encontrado != null) return encontrado
         }
+        return null
     }
 
     fun recycle(group: Group, recyclerBinTitle: String) {
