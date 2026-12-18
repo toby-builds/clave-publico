@@ -11,7 +11,14 @@ appId: com.cesarronier.clave.prueba
       visible: "isn't responding"
     commands:
       - tapOn: "Wait"
+# Si la tanda anterior dejo la app en otra pantalla, se vuelve a la lista.
 - launchApp
+- runFlow:
+    when:
+      notVisible: "Buscar en todos los elementos"
+    commands:
+      - pressKey: Back
+      - pressKey: Back
 
 - runFlow:
     when:

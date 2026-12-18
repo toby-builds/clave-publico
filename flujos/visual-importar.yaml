@@ -10,7 +10,8 @@ appId: com.cesarronier.clave.prueba
       visible: "isn't responding"
     commands:
       - tapOn: "Wait"
-- launchApp
+- launchApp:
+    clearState: true
 
 # Telefono nuevo: se crea la boveda con la contrasena de las pruebas.
 - runFlow:
