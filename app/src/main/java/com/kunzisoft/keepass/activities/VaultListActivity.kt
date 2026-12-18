@@ -3015,7 +3015,13 @@ class VaultListActivity : DatabaseActivity() {
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val item = items[position]) {
                 is ListItem.Header -> (holder as HeaderHolder).label.text = item.label
-                is ListItem.Row -> (holder as RowHolder).bind(item.row)
+                is ListItem.Row -> {
+                    // La linea de la fila no se pinta cuando debajo viene un
+                    // encabezado o se acaba la lista, como en Proton.
+                    val ultima = position == items.size - 1 ||
+                        items[position + 1] is ListItem.Header
+                    (holder as RowHolder).bind(item.row, ultima)
+                }
             }
         }
 
@@ -3034,8 +3040,10 @@ class VaultListActivity : DatabaseActivity() {
             private val title: TextView = view.findViewById(R.id.row_title)
             private val subtitle: TextView = view.findViewById(R.id.row_subtitle)
             private val otpIcono: android.widget.ImageView = view.findViewById(R.id.row_otp)
+            private val separador: View = view.findViewById(R.id.row_separador)
 
-            fun bind(row: VaultRow) {
+            fun bind(row: VaultRow, ultima: Boolean = false) {
+                separador.visibility = if (ultima) View.GONE else View.VISIBLE
                 val contexto = itemView.context
                 val lado = (48 * itemView.resources.displayMetrics.density).toInt()
                 val semilla = row.url.ifEmpty { row.title }

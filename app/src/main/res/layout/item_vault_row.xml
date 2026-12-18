@@ -4,13 +4,17 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <!-- Fila principal: icono + textos + icono de dos pasos -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="14dp">
 
         <!-- El icono va a 40 dp, la medida de Proton (LoginIcon.kt, size = 40).
              Es el del sitio si se pudo traer, y si no la inicial de la entrada
@@ -29,10 +33,11 @@
                 android:scaleType="fitCenter" />
         </FrameLayout>
 
+        <!-- Textos: empiezan 16 dp despues del icono -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -71,4 +76,13 @@
             android:visibility="gone" />
 
     </LinearLayout>
+
+    <!-- Linea separadora: 1 dp, empieza donde empieza el texto (20 + 40 + 16 = 76 dp) -->
+    <View
+        android:id="@+id/row_separador"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="76dp"
+        android:layout_marginEnd="20dp"
+        android:background="@color/clave_border" />
 </LinearLayout>
