@@ -1,0 +1,95 @@
+# La duda de fondo: al mandar una entrada a la Papelera, ¿se mueve o se copia?
+#
+# Se crean dos entradas iguales (mismo titulo y mismo usuario), se manda el
+# sobrante a la Papelera desde Duplicados, y se deja la pantalla en la lista y
+# en la Papelera. La cuenta exacta la hace despues ci/informe-uuid.py leyendo el
+# archivo de la boveda: cuantas "Recordatorio" hay, en que grupo esta cada una
+# y con que identificador.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# Dos entradas iguales.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Recordatorio"
+- tapOn: "Usuario"
+- inputText: "cedula-prueba"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Recordatorio"
+    timeout: 30000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "Nombre"
+- inputText: "Recordatorio"
+- tapOn: "Usuario"
+- inputText: "cedula-prueba"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "Recordatorio"
+    timeout: 30000
+- takeScreenshot: evidencia/papelera-antes
+
+# El sobrante, a la Papelera.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Duplicados"
+    timeout: 15000
+- tapOn: "Duplicados"
+- extendedWaitUntil:
+    visible: ".*sobrante.*"
+    timeout: 30000
+- takeScreenshot: evidencia/papelera-duplicados
+- tapOn: "Borrar .* sobrante.*"
+- extendedWaitUntil:
+    visible: "¿Mandar los sobrantes a la Papelera?"
+    timeout: 15000
+- tapOn: "Borrar"
+- extendedWaitUntil:
+    visible: "Listo"
+    timeout: 30000
+- takeScreenshot: evidencia/papelera-listo
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 15000
+- takeScreenshot: evidencia/papelera-lista-despues
+
+# Lo que quedo en la Papelera.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Papelera"
+    timeout: 15000
+- tapOn: "Papelera"
+- extendedWaitUntil:
+    visible: "Recordatorio"
+    timeout: 30000
+- takeScreenshot: evidencia/papelera-dentro

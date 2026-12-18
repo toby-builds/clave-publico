@@ -115,5 +115,20 @@ fi
 flujo flujos/guardado-normal.yaml
 captura guardado-normal
 
+# --------------------------------- 6. borrar una entrada: ¿se mueve o se copia?
+flujo flujos/papelera-duplicado.yaml
+captura papelera-despues
+
+# La cuenta exacta, leyendo el archivo que dejo la app.
+adb shell am force-stop "$APP_ID"
+adb shell "cat '$ARCHIVO'" > "$EVIDENCIA/boveda-final.kdbx" 2>/dev/null || true
+if [ -s "$EVIDENCIA/boveda-final.kdbx" ]; then
+  anota "boveda final copiada ($(stat -c%s "$EVIDENCIA/boveda-final.kdbx") bytes)"
+  python3 ci/informe-uuid.py "$EVIDENCIA/boveda-final.kdbx" 0000 2>&1 | tee -a "$EVIDENCIA/informe.txt"
+  grep '^INFORME' "$EVIDENCIA/informe.txt" >> "$EVIDENCIA/corridas.txt" 2>/dev/null || true
+else
+  anota "no se pudo copiar la boveda final para contarla"
+fi
+
 anota "RESUMEN fallos=$fallos"
 [ "$fallos" -eq 0 ]

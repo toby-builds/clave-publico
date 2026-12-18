@@ -91,6 +91,11 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      - name: Python para leer la boveda
+        run: |
+          python3 -m pip install --quiet pykeepass
+          python3 -c "import pykeepass; print('pykeepass', pykeepass.__version__)"
+
       - name: Emulador y prueba del duplicado
         env:
           APP_ID: com.cesarronier.clave
