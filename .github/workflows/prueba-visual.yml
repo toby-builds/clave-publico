@@ -26,6 +26,9 @@ jobs:
   compilar:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Sin esto el token no puede empujar la rama con el registro de la compilacion.
+    permissions:
+      contents: write
     steps:
       - name: Traer el codigo
         uses: actions/checkout@v5
