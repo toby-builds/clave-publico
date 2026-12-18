@@ -2,11 +2,37 @@
 # prueba, crear una entrada, abrirla, volver a la lista y cerrar y abrir la app.
 # No prueba la fusion de verdad (esa necesita el portal y la boveda de Toby):
 # prueba que la app arranca, abre una entrada y vuelve sin romperse.
+#
+# En el emulador sale a veces el dialogo "X isn't responding" del lanzador del
+# sistema (Quickstep) encima de la app. No es de Clave, pero tapa el arbol de
+# accesibilidad y hace fallar las comprobaciones, asi que se cierra al pasar.
 appId: com.cesarronier.clave
 ---
 # Telefono limpio: como si se instalara por primera vez.
 - launchApp:
     clearState: true
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
+
+# Cualquiera de las tres pantallas de arranque vale: crear la boveda, entrar en
+# ella, o la lista si ya estaba creada.
+- extendedWaitUntil:
+    visible: "Crea tu contraseña maestra|Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
 
 - runFlow:
     when:
@@ -70,6 +96,21 @@ appId: com.cesarronier.clave
 # Cerrar del todo y volver a abrir: aqui se ve si el arranque se rompe.
 - stopApp
 - launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
 
 - runFlow:
     when:
