@@ -2658,7 +2658,7 @@ class VaultListActivity : DatabaseActivity() {
         } else {
             null
         }
-        ClaveAddSheet.show(this) { tipo ->
+        ClaveAddSheet.show(this, { tipo ->
             hayQueRecargar = true
             startActivity(
                 ClaveFormularioActivity.intent(
@@ -2668,7 +2668,12 @@ class VaultListActivity : DatabaseActivity() {
                     boveda?.nodeId
                 )
             )
-        }
+        }, {
+            // "Más" abre la pantalla de tipos, como Proton, y esa pantalla ya
+            // abre el formulario del tipo que se elija.
+            hayQueRecargar = true
+            startActivity(ClaveTiposActivity.intent(this, boveda?.nodeId))
+        })
     }
 
     /** Abre el editor de una nota nueva, en la boveda que este elegida. */

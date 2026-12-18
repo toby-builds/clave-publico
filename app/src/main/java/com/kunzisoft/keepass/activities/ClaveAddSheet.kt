@@ -66,21 +66,22 @@ object ClaveAddSheet {
         Tipo("Más", "Guarde los datos de Wi-Fi, contraseña, SSH o personalícelo", R.drawable.ic_tipo_mas, MAS)
     )
 
-    // Lo que hay dentro de "Más", con sus encabezados, y al final lo libre.
+    // Lo que hay dentro de "Más", en el orden de la pantalla de Proton
+    // (CreateItemScreen.kt): primero Tecnología y después Finanzas.
     val secundarios = listOf(
-        Tipo("Clave SSH", "Servidor, puerto y usuario para entrar por SSH", R.drawable.ic_tipo_ssh, ClaveFormularioActivity.TIPO_SSH, "Tecnología"),
-        Tipo("Red WiFi", "El nombre de la red y su contraseña", R.drawable.ic_tipo_wifi, ClaveFormularioActivity.TIPO_WIFI, "Tecnología"),
         Tipo("Credencial API", "Clave y secreto de un servicio", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Tecnología"),
         Tipo("Base de datos", "Servidor, usuario y contraseña", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Tecnología"),
         Tipo("Servidor", "Datos de acceso a un servidor", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Tecnología"),
         Tipo("Licencia de software", "Clave de activación y a quién pertenece", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Tecnología"),
+        Tipo("Clave SSH", "Servidor, puerto y usuario para entrar por SSH", R.drawable.ic_tipo_ssh, ClaveFormularioActivity.TIPO_SSH, "Tecnología"),
+        Tipo("Red WiFi", "El nombre de la red y su contraseña", R.drawable.ic_tipo_wifi, ClaveFormularioActivity.TIPO_WIFI, "Tecnología"),
         Tipo("Cuenta bancaria", "Banco, cuenta y datos del titular", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Finanzas"),
         Tipo("Cartera de criptomonedas", "La frase de recuperación o la clave", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS, "Finanzas"),
-        // Lo libre, al final y sin grupo, como "Empezar desde cero".
-        Tipo("Elemento personalizado", "Empezar desde cero y elegir los campos", R.drawable.ic_tipo_mas, ClaveFormularioActivity.TIPO_MAS)
+        // Lo libre, sin grupo: en la pantalla es el botón "Empezar desde cero".
+        Tipo("Empezar desde cero", "Elegir los campos desde cero", R.drawable.ic_mode_edit_white_24dp, ClaveFormularioActivity.TIPO_MAS)
     )
 
-    fun show(context: Context, onTipo: (Tipo) -> Unit) {
+    fun show(context: Context, onTipo: (Tipo) -> Unit, onMas: () -> Unit) {
         var quieroMas = false
         val dialogo = hoja(context, principales) { tipo ->
             if (tipo.clave == MAS) quieroMas = true else onTipo(tipo)
@@ -89,19 +90,10 @@ object ClaveAddSheet {
         dialogoDismiss = { dialogo.dismiss() }
         dialogo.setOnDismissListener {
             dialogoDismiss = null
-            if (quieroMas) showMas(context, onTipo)
+            // "Más" ya no abre otra hoja: Proton abre una pantalla entera con
+            // los tipos agrupados y el "Empezar desde cero" arriba.
+            if (quieroMas) onMas()
         }
-        dialogo.show()
-    }
-
-    /** Lo que hay dentro de "Más": el resto de tipos y el elemento libre. */
-    fun showMas(context: Context, onTipo: (Tipo) -> Unit) {
-        val dialogo = hoja(context, secundarios) { tipo ->
-            onTipo(tipo)
-            dialogoDismiss?.invoke()
-        }
-        dialogoDismiss = { dialogo.dismiss() }
-        dialogo.setOnDismissListener { dialogoDismiss = null }
         dialogo.show()
     }
 
