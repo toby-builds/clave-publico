@@ -78,28 +78,32 @@ jobs:
             git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" registro-build || true
           fi
 
-      - name: Firmar con una llave de usar y tirar
+      - name: Firmar con la llave permanente
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
         run: |
           set -e
+          if [ -z "${FIRMA_B64:-}" ]; then
+            echo "Falta el secreto ANDROID_SIGNING_B64 en este repositorio." >&2
+            echo "Sin el no se firma: no se usa otra llave, porque el APK no montaria encima del anterior." >&2
+            exit 1
+          fi
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
           BT="$ANDROID_HOME/build-tools/36.0.0"
-          mkdir -p apk
+          mkdir -p apk "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
           APK=$(ls app/build/outputs/apk/prueba/release/*.apk | head -1)
           echo "APK compilado: $APK"
-          if "$BT/apksigner" verify "$APK" > /dev/null 2>&1; then
-            cp "$APK" apk/clave-prueba.apk
-          else
-            keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
-              -storepass pruebadepaso -keypass pruebadepaso \
-              -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
-              -dname "CN=Prueba Clave, O=Prueba, C=ES"
-            "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
-            "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
-              --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
-              --out apk/clave-prueba.apk apk/alineado.apk
-            rm -f apk/alineado.apk
-            "$BT/apksigner" verify apk/clave-prueba.apk
-          fi
+          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/firma/llave.jks" \
+            --ks-pass "file:$RUNNER_TEMP/firma/pass.txt" \
+            --key-pass "file:$RUNNER_TEMP/firma/pass.txt" \
+            --ks-key-alias "$(cat "$RUNNER_TEMP/firma/alias.txt")" \
+            --out apk/clave-prueba.apk apk/alineado.apk
+          rm -f apk/alineado.apk
+          "$BT/apksigner" verify apk/clave-prueba.apk
+          "$BT/apksigner" verify --print-certs apk/clave-prueba.apk | grep -m1 'SHA-256' || true
           ls -l apk
 
       # El APK de prueba tambien queda en una rama, para poder pasarselo a Toby
@@ -111,7 +115,8 @@ jobs:
           set -e
           rm -rf "$RUNNER_TEMP/apkrama" && mkdir -p "$RUNNER_TEMP/apkrama"
           cp apk/clave-prueba.apk "$RUNNER_TEMP/apkrama/clave-prueba.apk"
-          printf 'Copia de prueba de Clave. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/apkrama/LEEME.txt"
+          HUELLA=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs apk/clave-prueba.apk | grep -m1 'SHA-256' | sed 's/.*digest: //')
+          printf 'Copia de prueba de Clave. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\nCertificado de firma SHA-256: %s\n' "$GITHUB_RUN_ID" "$HUELLA" > "$RUNNER_TEMP/apkrama/LEEME.txt"
           cd "$RUNNER_TEMP/apkrama"
           git init -q -b apk-prueba
           git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
