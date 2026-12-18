@@ -3,7 +3,6 @@ package com.kunzisoft.keepass.activities
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,18 +38,6 @@ object ClaveAddSheet {
         /** El encabezado bajo el que sale; vacio es sin encabezado. */
         val grupo: String = ""
     )
-
-    // Colores de Proton Pass medidos en el telefono, tema oscuro.
-    private val COLOR_MORADO = Color.parseColor("#A779FF")
-    private val COLOR_VERDE_AZULADO = Color.parseColor("#4FD1A5")
-    private val COLOR_AMBAR = Color.parseColor("#F5B544")
-    private val COLOR_ROSA = Color.parseColor("#F0647E")
-    private val COLOR_VERDE = Color.parseColor("#6FCF97")
-    private val COLOR_AZUL = Color.parseColor("#7AA7FF")
-    private val COLOR_GRIS = Color.parseColor("#8C8C93")
-
-    // La caja del icono lleva el color del tipo al 18 % de opacidad.
-    private const val ALPHA_FONDO_ICONO = 0.18f
 
     // Textos oficiales en espanol del repo de Proton Pass:
     // pass/features/item-create/src/main/res/values-es-rES/strings.xml
@@ -150,19 +137,13 @@ object ClaveAddSheet {
                 .inflate(R.layout.item_tipo_row, lista, false)
             val icono = row.findViewById<ImageView>(R.id.tipo_icono)
             icono.setImageResource(tipo.icono)
-            // Cada tipo pinta su icono y su caja con su color.
-            val color = colorDe(tipo)
-            icono.setColorFilter(color)
+            // Cada tipo pinta su icono y su caja con los recursos del tema actual.
+            val colorIcono = ContextCompat.getColor(context, colorIconoDe(tipo))
+            val colorCaja = ContextCompat.getColor(context, colorCajaDe(tipo))
+            icono.setColorFilter(colorIcono)
             val caja = icono.parent as View
-            // Se tiñe el fondo existente para conservar las esquinas redondeadas.
-            caja.backgroundTintList = ColorStateList.valueOf(
-                Color.argb(
-                    (ALPHA_FONDO_ICONO * 255).toInt(),
-                    Color.red(color),
-                    Color.green(color),
-                    Color.blue(color)
-                )
-            )
+            // La caja lleva su color entero, no el icono con transparencia.
+            caja.backgroundTintList = ColorStateList.valueOf(colorCaja)
             row.findViewById<TextView>(R.id.tipo_titulo).text = tipo.titulo
             row.findViewById<TextView>(R.id.tipo_descripcion).text = tipo.descripcion
             // La linea separadora no se ve en la ultima fila.
@@ -187,16 +168,29 @@ object ClaveAddSheet {
         return dialog
     }
 
-    /** El color propio de cada tipo según Proton Pass. */
-    private fun colorDe(tipo: Tipo): Int {
+    /** El recurso de color del icono según el tipo de elemento. */
+    private fun colorIconoDe(tipo: Tipo): Int {
         return when (tipo.clave) {
-            ClaveFormularioActivity.TIPO_LOGIN -> COLOR_MORADO
-            ClaveFormularioActivity.TIPO_ALIAS -> COLOR_VERDE_AZULADO
-            ClaveFormularioActivity.TIPO_NOTA -> COLOR_AMBAR
-            ClaveFormularioActivity.TIPO_PASSWORD -> COLOR_ROSA
-            ClaveFormularioActivity.TIPO_TARJETA -> COLOR_VERDE
-            ClaveFormularioActivity.TIPO_IDENTIDAD -> COLOR_AZUL
-            else -> COLOR_GRIS
+            ClaveFormularioActivity.TIPO_LOGIN -> R.color.clave_tipo_login_icono
+            ClaveFormularioActivity.TIPO_ALIAS -> R.color.clave_tipo_alias_icono
+            ClaveFormularioActivity.TIPO_NOTA -> R.color.clave_tipo_nota_icono
+            ClaveFormularioActivity.TIPO_PASSWORD -> R.color.clave_tipo_password_icono
+            ClaveFormularioActivity.TIPO_TARJETA -> R.color.clave_tipo_tarjeta_icono
+            ClaveFormularioActivity.TIPO_IDENTIDAD -> R.color.clave_tipo_identidad_icono
+            else -> R.color.clave_tipo_resto_icono
+        }
+    }
+
+    /** El recurso de color de la caja del icono según el tipo de elemento. */
+    private fun colorCajaDe(tipo: Tipo): Int {
+        return when (tipo.clave) {
+            ClaveFormularioActivity.TIPO_LOGIN -> R.color.clave_tipo_login_caja
+            ClaveFormularioActivity.TIPO_ALIAS -> R.color.clave_tipo_alias_caja
+            ClaveFormularioActivity.TIPO_NOTA -> R.color.clave_tipo_nota_caja
+            ClaveFormularioActivity.TIPO_PASSWORD -> R.color.clave_tipo_password_caja
+            ClaveFormularioActivity.TIPO_TARJETA -> R.color.clave_tipo_tarjeta_caja
+            ClaveFormularioActivity.TIPO_IDENTIDAD -> R.color.clave_tipo_identidad_caja
+            else -> R.color.clave_tipo_resto_caja
         }
     }
 
