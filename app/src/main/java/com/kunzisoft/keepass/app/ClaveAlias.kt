@@ -41,19 +41,18 @@ object ClaveAlias {
     // ------------------------------------------------------------------ la llave
 
     /**
-     * Busca la llave de la API en la bóveda. Primero una entrada que se llame
-     * "SimpleLogin"; si no, cualquier campo que se llame "api", "llave", "key" o
-     * "token" y viva en una entrada que hable de SimpleLogin.
+     * Las llaves que pueden ser la de SimpleLogin, en orden: primero las de una
+     * entrada que se llame "SimpleLogin", después las de un campo que se llame
+     * "api", "llave", "key" o "token". La pantalla las prueba en ese orden hasta
+     * que una contesta, así da igual cómo se llame la entrada.
      */
-    fun llave(database: ContextualDatabase): Llave? {
-        val raiz = database.rootGroup ?: return null
+    fun llaves(database: ContextualDatabase): List<Llave> {
+        val raiz = database.rootGroup ?: return emptyList()
         val encontradas = mutableListOf<Pair<String, String>>()
         recorrer(raiz, encontradas)
-        // Primero las entradas cuyo nombre lo dice.
-        encontradas.firstOrNull { it.first.contains("simplelogin", true) }?.let {
-            return Llave(it.second, it.first)
-        }
-        return encontradas.firstOrNull()?.let { Llave(it.second, it.first) }
+        val ordenadas = encontradas.filter { it.first.contains("simplelogin", true) } +
+            encontradas.filterNot { it.first.contains("simplelogin", true) }
+        return ordenadas.map { Llave(it.second, it.first) }.take(6)
     }
 
     private fun recorrer(

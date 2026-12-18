@@ -39,6 +39,7 @@ class ClaveAliasActivity : DatabaseActivity() {
     private lateinit var contenido: LinearLayout
     private var elegir = false
     private var cargando = false
+    private var llaveBuena: ClaveAlias.Llave? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,22 +107,33 @@ class ClaveAliasActivity : DatabaseActivity() {
             aviso("La bóveda no está abierta.")
             return
         }
-        val llave = ClaveAlias.llave(base)
-        if (llave == null) {
+        val llaves = ClaveAlias.llaves(base)
+        if (llaves.isEmpty()) {
             sinLlave()
             return
         }
         cargando = true
         aviso("Buscando tus alias en SimpleLogin…")
         Thread {
-            val cuenta = ClaveAlias.cuenta(llave.clave)
-            val lista = if (cuenta == null) emptyList() else ClaveAlias.listar(llave.clave)
+            // Se prueban las llaves en orden hasta que una contesta: así no
+            // importa cómo se llame la entrada donde está guardada.
+            var cuenta: ClaveAlias.Cuenta? = null
+            var buena: ClaveAlias.Llave? = null
+            for (candidata in llaves) {
+                cuenta = ClaveAlias.cuenta(candidata.clave)
+                if (cuenta != null) {
+                    buena = candidata
+                    break
+                }
+            }
+            val lista = if (buena == null) emptyList() else ClaveAlias.listar(buena.clave)
             runOnUiThread {
                 cargando = false
-                if (cuenta == null) {
-                    fallo(llave.entrada)
+                llaveBuena = buena
+                if (cuenta == null || buena == null) {
+                    fallo(llaves.first().entrada)
                 } else {
-                    pintar(cuenta, lista, llave.entrada)
+                    pintar(cuenta, lista, buena.entrada)
                 }
             }
         }.start()
@@ -252,8 +264,7 @@ class ClaveAliasActivity : DatabaseActivity() {
     }
 
     private fun crear(notaTexto: String) {
-        val base = database ?: return
-        val llave = ClaveAlias.llave(base) ?: return
+        val llave = llaveBuena ?: return
         avisoCorto("Creando el alias…")
         Thread {
             val nuevo = ClaveAlias.crear(llave.clave, notaTexto)
