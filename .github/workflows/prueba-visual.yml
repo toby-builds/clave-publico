@@ -15,6 +15,10 @@ on:
     paths:
       - "flujos/visual-*.yaml"
       - "ci/demo-boveda.xml"
+      # Tambien cuando cambia el codigo de la app o este mismo archivo: si no,
+      # los arreglos de pantallas no disparaban la compilacion.
+      - "app/src/**"
+      - ".github/workflows/prueba-visual.yml"
   workflow_dispatch:
     inputs:
       flujos:
