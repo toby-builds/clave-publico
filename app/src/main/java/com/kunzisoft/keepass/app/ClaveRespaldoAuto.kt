@@ -293,8 +293,7 @@ object ClaveRespaldoAuto {
         // Se avisa a la pantalla para que recargue la boveda sin cerrarla, si
         // esta abierta.
         try {
-            com.kunzisoft.keepass.utils.sendInternalBroadcast(
-                context,
+            context.sendInternalBroadcast(
                 com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION
             )
         } catch (e: Exception) {
