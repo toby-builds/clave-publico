@@ -11,14 +11,9 @@ appId: com.cesarronier.clave.prueba
       visible: "isn't responding"
     commands:
       - tapOn: "Wait"
-# Si la tanda anterior dejo la app en otra pantalla, se vuelve a la lista.
+# La app ya esta abierta y desbloqueada por el flujo de importar: se abre tal
+# cual. Nada de "atras", que cerraba la app y dejaba el flujo sin pantalla.
 - launchApp
-- runFlow:
-    when:
-      notVisible: "Buscar en todos los elementos"
-    commands:
-      - pressKey: Back
-      - pressKey: Back
 
 - runFlow:
     when:
