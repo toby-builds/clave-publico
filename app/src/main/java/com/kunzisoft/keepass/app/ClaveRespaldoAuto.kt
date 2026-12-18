@@ -33,6 +33,8 @@ object ClaveRespaldoAuto {
     private const val TRABAJO = "clave-respaldo-diario"
     private const val TRABAJO_RED = "clave-respaldo-cada-15"
     private const val TRABAJO_YA = "clave-respaldo-ahora"
+    /** La segunda subida, la de un cambio que llego mientras se subia el anterior. */
+    private const val TRABAJO_OTRA = "clave-respaldo-otra"
     /** Segundos de espera tras un cambio antes de subir. */
     private const val ESPERA_TRAS_CAMBIO = 3L
     private const val PREFS = "clave_respaldo"
@@ -202,16 +204,27 @@ object ClaveRespaldoAuto {
      * pedida, no se reinicia su espera. Con REPLACE, entrar y salir de la lista
      * reiniciaba la cuenta y el trabajo podia no llegar a correr nunca.
      */
-    private fun encolarSubida(context: Context) {
+    private fun encolarSubida(context: Context, trabajo: String = TRABAJO_YA) {
         val peticion = OneTimeWorkRequestBuilder<ClaveRespaldoWorker>()
             .setConstraints(restricciones())
             .setInitialDelay(ESPERA_TRAS_CAMBIO, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            TRABAJO_YA, ExistingWorkPolicy.KEEP, peticion
+            trabajo, ExistingWorkPolicy.KEEP, peticion
         )
-        android.util.Log.i("ClaveRespaldoAuto", "subida pedida")
+        android.util.Log.i("ClaveRespaldoAuto", "subida pedida (" + trabajo + ")")
+    }
+
+    /**
+     * Otra subida para lo que cambio mientras se subia. Va con nombre propio
+     * porque el trabajo que la pide sigue corriendo: con el mismo nombre, el
+     * "si ya hay una pedida, no la toques" se la comeria y el segundo cambio
+     * esperaria al trabajo de cada 15 minutos.
+     */
+    fun encolarOtraSubida(context: Context) {
+        if (!activo(context)) return
+        encolarSubida(context, TRABAJO_OTRA)
     }
 
     /**

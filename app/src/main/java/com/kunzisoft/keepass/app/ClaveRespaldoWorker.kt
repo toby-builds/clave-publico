@@ -40,9 +40,17 @@ class ClaveRespaldoWorker(
             android.util.Log.i("ClaveRespaldoAuto", "trabajo: " + mensaje)
             return Result.retry()
         }
+        val antes = archivo.lastModified()
         val resultado = ClaveRespaldoAuto.subir(contexto)
         ClaveRespaldoLlave.marcarIntento(contexto, hora(), resultado.mensaje)
         android.util.Log.i("ClaveRespaldoAuto", "trabajo: " + resultado.mensaje)
+        // Si la boveda cambio mientras subia (se guardo otra vez), se pide otra
+        // subida en el acto: si no, ese segundo cambio se quedaba esperando al
+        // trabajo de cada 15 minutos y para Toby era "esto no se guardo".
+        if (archivo.lastModified() != antes) {
+            ClaveRespaldoAuto.encolarOtraSubida(contexto)
+            android.util.Log.i("ClaveRespaldoAuto", "cambio mientras subia: se encola otra subida")
+        }
         return when {
             resultado.ok -> Result.success()
             resultado.reintentar -> Result.retry()
