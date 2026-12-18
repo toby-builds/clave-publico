@@ -337,12 +337,9 @@ object ClaveRespaldoAuto {
         } catch (e: Exception) {
             android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar a la pantalla", e)
         }
-        // Sin "cierra y vuelve a abrir": la boveda abierta se recarga sola.
-        avisar(
-            context,
-            "Copia del portal aplicada",
-            "Se puso la copia del portal del " + copia.fecha + "."
-        )
+        // Sin aviso en pantalla: cuando el cambio lo hace el sistema, la app lo
+        // aplica y ya. Queda la senal interna de arriba para que la pantalla
+        // recargue, y el registro, pero al usuario no se le enseña nada.
         return mensaje
     }
 
