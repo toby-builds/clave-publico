@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  El mismo contenedor de campo (bg_field_clave), pero que responde al toque.
+  Las filas que se arman en codigo usaban el fondo liso: se tocaban y no pasaba
+  nada a la vista, que es lo que hacia pensar que la fila no hacia nada.
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/clave_ripple">
+    <item android:drawable="@drawable/bg_field_clave" />
+</ripple>

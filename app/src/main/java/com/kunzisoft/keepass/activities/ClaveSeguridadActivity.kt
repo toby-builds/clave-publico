@@ -132,7 +132,8 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                     encontradas.add(
                         partes.getOrElse(0) { "" } + "|" + partes.getOrElse(1) { "" } + "|" +
                             partes.getOrElse(2) { "" } + "|" +
-                            (if (veces == 1) "1 vez" else "$veces veces")
+                            (if (veces == 1) "1 vez" else "$veces veces") + "|" +
+                            partes.getOrElse(4) { "" }
                     )
                 }
             }
@@ -278,7 +279,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setBackgroundResource(R.drawable.bg_field_clave)
+        fila.setBackgroundResource(R.drawable.bg_fila_pulsable)
         // Proton: 16 dp por los cuatro lados (PassItemDetailFieldRow.kt).
         fila.setPadding(dp(16), dp(16), dp(16), dp(16))
         val parametros = LinearLayout.LayoutParams(
@@ -393,7 +394,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
-        fila.setBackgroundResource(R.drawable.bg_field_clave)
+        fila.setBackgroundResource(R.drawable.bg_fila_pulsable)
         fila.setPadding(dp(16), dp(16), dp(16), dp(16))
         val parametros = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -485,6 +486,10 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
 
+            // El uuid de la entrada va en el quinto trozo: asi la fila puede
+            // pedir a la lista que la abra, que es donde esta la boveda.
+            val entrada = partes.getOrElse(4) { "" }
+
             val semilla = url.ifEmpty { nombre }
             val logo = ImageView(this)
             logo.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
@@ -522,6 +527,21 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             columna.addView(segunda)
             fila.addView(columna)
 
+            if (entrada.isNotEmpty()) {
+                fila.isClickable = true
+                // Solo el brillo del toque: una fila de lista no lleva tarjeta.
+                val brillo = android.util.TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackground, brillo, true)
+                fila.setBackgroundResource(brillo.resourceId)
+                fila.setOnClickListener {
+                    setResult(
+                        RESULT_ABRIR_ENTRADA,
+                        android.content.Intent().putExtra(EXTRA_ENTRADA, entrada)
+                    )
+                    finish()
+                }
+            }
+
             container.addView(fila)
         }
     }
@@ -546,6 +566,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
 
         const val RESULT_IMPORTAR = Activity.RESULT_FIRST_USER + 1
         const val RESULT_AJUSTES = Activity.RESULT_FIRST_USER + 2
+        /** Se toco una entrada de una lista: la lista la abre y se recorre al volver. */
+        const val RESULT_ABRIR_ENTRADA = Activity.RESULT_FIRST_USER + 3
+        const val EXTRA_ENTRADA = "seguridad_entrada"
 
         fun intent(
             context: Context,

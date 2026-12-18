@@ -52,6 +52,7 @@ class VaultListActivity : DatabaseActivity() {
 
     private lateinit var listView: RecyclerView
     private lateinit var searchView: EditText
+    private lateinit var buscarLimpiar: android.widget.ImageView
     private lateinit var titleView: TextView
     private lateinit var drawerPanel: View
     private lateinit var drawerScrim: View
@@ -200,6 +201,15 @@ class VaultListActivity : DatabaseActivity() {
                 ClaveSeguridadActivity.RESULT_IMPORTAR -> pedirArchivo()
                 ClaveSeguridadActivity.RESULT_AJUSTES ->
                     startActivity(ClaveAjustesActivity.intent(this))
+                ClaveSeguridadActivity.RESULT_ABRIR_ENTRADA -> {
+                    // Se toco una entrada dentro del monitor: se abre aqui, que es
+                    // donde esta la boveda, y al volver la lista se recorre. La
+                    // proxima vez que se entre al monitor los numeros son nuevos.
+                    val buscada = resultado.data
+                        ?.getStringExtra(ClaveSeguridadActivity.EXTRA_ENTRADA).orEmpty()
+                    val fila = allRows.firstOrNull { it.entrada() == buscada }
+                    if (fila != null) abrirFicha(fila)
+                }
             }
         }
 
@@ -310,6 +320,7 @@ class VaultListActivity : DatabaseActivity() {
 
         listView = findViewById(R.id.vault_list)
         searchView = findViewById(R.id.vault_search_input)
+        buscarLimpiar = findViewById(R.id.vault_search_clear)
         titleView = findViewById(R.id.vault_list_title)
         // El nombre de arriba abre la lista de bovedas, como el selector de
         // Proton, y "Crear" hace lo mismo que el "+".
@@ -325,8 +336,16 @@ class VaultListActivity : DatabaseActivity() {
         searchView.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun afterTextChanged(s: android.text.Editable?) = applyFilter()
+            override fun afterTextChanged(s: android.text.Editable?) {
+                // El aspa solo esta cuando hay algo que borrar.
+                buscarLimpiar.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+                applyFilter()
+            }
         })
+        buscarLimpiar.setOnClickListener {
+            // Vaciar de una vez: el foco se queda en el buscador para seguir escribiendo.
+            searchView.text.clear()
+        }
 
         findViewById<View>(R.id.vault_menu).setOnClickListener { openDrawer() }
         drawerScrim.setOnClickListener { closeDrawer() }
@@ -338,6 +357,7 @@ class VaultListActivity : DatabaseActivity() {
             selectedVault = null
             filtroTipo = null
             titleView.text = "Todos los elementos"
+            if (!searchView.text.isNullOrEmpty()) searchView.text.clear()
             closeDrawer()
             applyFilter()
         }
@@ -884,7 +904,7 @@ class VaultListActivity : DatabaseActivity() {
         )
         organizar.textSize = 16f
         organizar.gravity = android.view.Gravity.CENTER
-        organizar.setBackgroundResource(R.drawable.bg_field_clave)
+        organizar.setBackgroundResource(R.drawable.bg_fila_pulsable)
         organizar.setPadding(0, dp(14), 0, dp(14))
         organizar.isClickable = true
         organizar.setOnClickListener {
@@ -1148,6 +1168,9 @@ class VaultListActivity : DatabaseActivity() {
             enabled && vault != null -> fila.setOnClickListener {
                 selectedVault = vault
                 titleView.text = vault
+                // Cambiar de sitio con una busqueda puesta dejaba la boveda nueva
+                // filtrada por la palabra de antes, y parecia vacia.
+                if (!searchView.text.isNullOrEmpty()) searchView.text.clear()
                 closeDrawer()
                 applyFilter()
             }
@@ -1459,11 +1482,14 @@ class VaultListActivity : DatabaseActivity() {
      * que se puede arreglar, para que al tocar una fila se vea su lista sin
      * volver a abrir la boveda.
      */
+    /** Lo que identifica la entrada en las listas del monitor. */
+    private fun VaultRow.entrada(): String = entry?.uuid?.toString().orEmpty()
+
     private fun abrirSeguridad() {
         val vivas = allRows.filter { !it.enPapelera }
         val debiles = vivas.filter { esDebil(it.password) }.take(300).map {
             it.title + "|" + it.subtitle + "|" + it.url + "|" +
-                it.password.length + " caracteres"
+                it.password.length + " caracteres|" + it.entrada()
         }
         val repetidas = vivas.filter { it.password.isNotEmpty() }
             .groupBy { it.password }
@@ -1472,7 +1498,7 @@ class VaultListActivity : DatabaseActivity() {
             .map { lista ->
                 val primera = lista.first()
                 primera.title + "|" + primera.subtitle + "|" + primera.url + "|" +
-                    "en " + lista.size + " elementos"
+                    "en " + lista.size + " elementos|" + primera.entrada()
             }
         // Solo cuentas de verdad: un inicio de sesión con usuario o dirección.
         // Antes entraba cualquier cosa sin el campo de dos pasos, notas incluidas,
@@ -1486,19 +1512,19 @@ class VaultListActivity : DatabaseActivity() {
         val sinCodigo = sinCodigoTodas
             .filter { com.kunzisoft.keepass.app.ClaveDosPasos.ofrece(sitiosConDosPasos, it.url) }
             .take(300)
-            .map { it.title + "|" + it.subtitle + "|" + it.url }
+            .map { it.title + "|" + it.subtitle + "|" + it.url + "|" + it.entrada() }
         // Las de sitios que no están en la lista no son un fallo: van aparte.
         val sinDatos = sinCodigoTodas
             .filter { !com.kunzisoft.keepass.app.ClaveDosPasos.ofrece(sitiosConDosPasos, it.url) }
             .take(300)
-            .map { it.title + "|" + it.subtitle + "|" + it.url }
+            .map { it.title + "|" + it.subtitle + "|" + it.url + "|" + it.entrada() }
         val conCodigo = cuentas.count { it.otpSecret.isNotBlank() || it.otp.isNotBlank() }
         com.kunzisoft.keepass.app.ClaveDosPasos.refrescarSiToca(this)
         // Para la revisión de filtraciones: el SHA-1 se saca aquí y solo sale del
         // teléfono el prefijo, ya en la pantalla de Seguridad.
         val candidatas = vivas.filter { it.password.isNotEmpty() }.take(500).map {
             it.title + "|" + it.subtitle + "|" + it.url + "|" +
-                com.kunzisoft.keepass.app.ClaveFiltradas.sha1(it.password)
+                com.kunzisoft.keepass.app.ClaveFiltradas.sha1(it.password) + "|" + it.entrada()
         }
         android.util.Log.i(
             "ClaveSeguridad",
@@ -2837,7 +2863,7 @@ class VaultListActivity : DatabaseActivity() {
 
         val tarjeta = LinearLayout(this)
         tarjeta.orientation = LinearLayout.VERTICAL
-        tarjeta.setBackgroundResource(R.drawable.bg_field_clave)
+        tarjeta.setBackgroundResource(R.drawable.bg_fila_pulsable)
         tarjeta.setPadding(dp(16), dp(10), dp(12), dp(10))
         tarjeta.layoutParams = LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
@@ -2873,7 +2899,7 @@ class VaultListActivity : DatabaseActivity() {
         // Las dos cosas que se pueden hacer con la boveda.
         val acciones = LinearLayout(this)
         acciones.orientation = LinearLayout.VERTICAL
-        acciones.setBackgroundResource(R.drawable.bg_field_clave)
+        acciones.setBackgroundResource(R.drawable.bg_fila_pulsable)
 
         val ponerIcono = TextView(this)
         ponerIcono.text = "Poner icono"

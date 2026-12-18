@@ -96,6 +96,18 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:textSize="16sp" />
+
+            <!-- Vaciar la busqueda de una vez, como el aspa del buscador de Proton. -->
+            <ImageView
+                android:id="@+id/vault_search_clear"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="Borrar la busqueda"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close_white_24dp"
+                android:tint="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
