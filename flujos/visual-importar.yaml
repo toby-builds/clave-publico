@@ -33,11 +33,11 @@ appId: com.cesarronier.clave.prueba
 - extendedWaitUntil:
     visible: "Nueva bóveda"
     timeout: 20000
-- scrollUntilVisible:
-    element:
-      text: "Importar contraseñas y códigos"
-    direction: DOWN
-    visibilityPercentage: 50
+# La fila de importar vive arriba del cajon, junto a las bovedas: no hay que
+# desplazar nada. Desplazar hacia abajo la sacaba de la pantalla.
+- extendedWaitUntil:
+    visible: "Importar contraseñas y códigos"
+    timeout: 20000
 - tapOn: "Importar contraseñas y códigos"
 - extendedWaitUntil:
     visible: "demo-boveda.xml"
