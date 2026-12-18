@@ -3075,14 +3075,11 @@ class VaultListActivity : DatabaseActivity() {
                 }
 
                 title.text = row.title
-                // Las etiquetas, al final de la segunda línea: "#casa #trabajo".
-                subtitle.text = if (row.etiquetas.isEmpty()) {
-                    row.subtitle
-                } else {
-                    val etiquetas = row.etiquetas.joinToString(" ") { "#" + it }
-                    if (row.subtitle.isBlank()) etiquetas else row.subtitle + "  " + etiquetas
-                }
-                // El icono dice que la entrada tiene dos pasos; el codigo no se
+                // Como Proton (LoginRow.kt): debajo del titulo solo va lo que
+                // identifica la entrada, sin las etiquetas. Las etiquetas siguen
+                // en la entrada y siguen sirviendo para buscar.
+                subtitle.text = row.subtitle
+                // La marca de dos pasos vive al lado del titulo; el codigo no se
                 // ensena en la lista.
                 otpIcono.visibility = if (row.otpSecret.isNotBlank() || row.otp.isNotBlank()) {
                     View.VISIBLE
