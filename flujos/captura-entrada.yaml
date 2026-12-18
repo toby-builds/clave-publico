@@ -1,0 +1,22 @@
+# Abre la entrada de prueba desde la lista. La captura la saca el molde al
+# terminar el flujo: si la app revienta al abrir, aqui se ve.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- tapOn: "Facebook"
+- extendedWaitUntil:
+    visible: "Sitio web"
+    timeout: 30000
+- assertVisible: "facebook.com"

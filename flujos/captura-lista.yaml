@@ -1,0 +1,48 @@
+# Deja la app en la lista de entradas, con una entrada de prueba creada.
+# La captura la saca el molde al terminar el flujo.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# La entrada de prueba, solo si no esta ya.
+- runFlow:
+    when:
+      notVisible: "Facebook"
+    commands:
+      - tapOn:
+          id: "nav_add"
+      - tapOn: "Inicio de sesión"
+      - tapOn: "Nombre"
+      - inputText: "Facebook"
+      - tapOn: "Usuario"
+      - inputText: "toby@example.invalid"
+      - tapOn: "Sitio web"
+      - inputText: "facebook.com"
+      - tapOn: "Crear|Guardar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- assertVisible: "Facebook"

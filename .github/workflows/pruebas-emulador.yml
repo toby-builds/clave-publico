@@ -65,7 +65,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash ci/molde/molde.sh flujos/capturas-entrega.yaml
+          script: bash ci/molde/molde.sh flujos/captura-lista.yaml flujos/captura-entrada.yaml
 
       - name: Dejar las capturas en la rama capturas
         if: always()
