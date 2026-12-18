@@ -29,11 +29,17 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
+            android:gravity="center"
             android:letterSpacing="0.01"
             android:text="Categorías"
             android:textColor="@color/clave_text"
-            android:textSize="28sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
+
+        <View
+            android:id="@+id/clave_espaciador_titulo"
+            android:layout_width="48dp"
+            android:layout_height="1dp" />
     </LinearLayout>
 
     <ScrollView
