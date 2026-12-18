@@ -56,19 +56,9 @@
 
             </LinearLayout>
 
-            <!-- Dentro de una boveda, el "+" para anadir una entrada a esa
-                 boveda, que es donde Toby lo buscaba. -->
-            <ImageView
-                android:id="@+id/vault_add"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Nuevo elemento en esta bóveda"
-                android:padding="8dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_add_clave"
-                android:tint="?attr/colorOnSurface"
-                android:visibility="gone" />
+            <!-- Proton no tiene un "+" en la cabecera: se crea con el boton
+                 del centro de la barra de abajo, que es el mismo en todas las
+                 pantallas. El de aqui se fue. -->
         </LinearLayout>
 
         <LinearLayout

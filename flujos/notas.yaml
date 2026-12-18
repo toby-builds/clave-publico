@@ -43,19 +43,15 @@ appId: com.cesarronier.clave
     visible: "Nota de prueba"
     timeout: 30000
 
-# 2. Su sitio propio en el cajon, con la cuenta.
+# 2. Proton no tiene seccion "Notas": una nota es un elemento mas y se ve en
+#    "Todos los elementos", que es donde esta ahora.
 - tapOn:
     id: "vault_menu"
 - extendedWaitUntil:
-    visible: "Notas"
+    visible: "Todos los elementos"
     timeout: 15000
 - takeScreenshot: evidencia/notas-en-cajon
-- scrollUntilVisible:
-    element:
-      text: "Notas"
-    direction: DOWN
-    visibilityPercentage: 50
-- tapOn: "Notas"
+- tapOn: "Todos los elementos"
 - extendedWaitUntil:
     visible: "Nota de prueba"
     timeout: 15000

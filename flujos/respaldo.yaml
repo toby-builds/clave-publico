@@ -20,18 +20,22 @@ appId: com.cesarronier.clave
     visible: "Buscar en todos los elementos"
     timeout: 60000
 
+# El respaldo salio del cajon: ahora esta en Ajustes > La boveda > Respaldo.
 - tapOn:
-    id: "vault_menu"
+    id: "nav_profile"
 - extendedWaitUntil:
-    visible: "Crear"
+    visible: "Ajustes"
     timeout: 15000
-# El cajón ahora va por secciones: la fila del respaldo está más abajo.
 - scrollUntilVisible:
     element:
-      text: "Respaldo automático"
+      text: "Respaldo"
     direction: DOWN
     timeout: 20000
     visibilityPercentage: 50
+- tapOn: "Respaldo"
+- extendedWaitUntil:
+    visible: "Guardar una copia en el teléfono"
+    timeout: 15000
 - tapOn: "Respaldo automático"
 - extendedWaitUntil:
     visible: "Detalles del respaldo"
@@ -86,13 +90,17 @@ appId: com.cesarronier.clave
 
 # 5. Lo técnico, en su pantalla: bajar la última y comprobar que se descifra.
 - tapOn:
-    id: "vault_menu"
+    id: "nav_profile"
 - scrollUntilVisible:
     element:
-      text: "Respaldo automático"
+      text: "Respaldo"
     direction: DOWN
     timeout: 20000
     visibilityPercentage: 50
+- tapOn: "Respaldo"
+- extendedWaitUntil:
+    visible: "Guardar una copia en el teléfono"
+    timeout: 15000
 - tapOn: "Respaldo automático"
 - extendedWaitUntil:
     visible: "Detalles del respaldo"
@@ -119,13 +127,17 @@ appId: com.cesarronier.clave
     visible: "Buscar en todos los elementos"
     timeout: 15000
 - tapOn:
-    id: "vault_menu"
+    id: "nav_profile"
 - scrollUntilVisible:
     element:
-      text: "Respaldo automático"
+      text: "Respaldo"
     direction: DOWN
     timeout: 20000
     visibilityPercentage: 50
+- tapOn: "Respaldo"
+- extendedWaitUntil:
+    visible: "Guardar una copia en el teléfono"
+    timeout: 15000
 - tapOn: "Respaldo automático"
 - extendedWaitUntil:
     visible: "Última copia: .* [0-9]{2}:[0-9]{2}"

@@ -120,6 +120,22 @@ class VaultListActivity : DatabaseActivity() {
                     abrirCodigos()
                     return@registerForActivityResult
                 }
+                eleccion == "generador" -> {
+                    ClaveGenerador.mostrar(this) { }
+                    return@registerForActivityResult
+                }
+                eleccion == "duplicados" -> {
+                    duplicadosLauncher.launch(ClaveDuplicadosActivity.intent(this))
+                    return@registerForActivityResult
+                }
+                eleccion == "qr2fa" -> {
+                    elegirOrigenQr(paraDosPasos = true)
+                    return@registerForActivityResult
+                }
+                eleccion == "qrweb" -> {
+                    elegirOrigenQr(paraDosPasos = false)
+                    return@registerForActivityResult
+                }
                 eleccion.startsWith("tipo:") -> {
                     val tipo = try {
                         Tipo.valueOf(eleccion.removePrefix("tipo:"))
@@ -332,7 +348,7 @@ class VaultListActivity : DatabaseActivity() {
             )
         }
         // El "+" de dentro de una boveda: la entrada nueva entra en esa boveda.
-        findViewById<View>(R.id.vault_add).setOnClickListener { showAddMenu() }
+        // El "+" de la cabecera se fue: el de la barra de abajo ya abre lo mismo.
 
         // Con "Bloquear con: Ninguno" el atras no cierra la boveda: la app se va
         // al fondo y al volver sigue abierta. Antes el atras la cerraba aunque el
@@ -814,16 +830,10 @@ class VaultListActivity : DatabaseActivity() {
                 grupo = group
             )
         }
-        // Las entradas que se quedaron en la raiz no son de ninguna boveda: se
-        // dicen, para que no desaparezcan de la vista y se puedan mover.
-        val sinBoveda = allRows.count { !it.enPapelera && it.vault == null }
-        if (sinBoveda > 0) {
-            addDrawerRow(
-                SIN_BOVEDA, sinBoveda, SIN_BOVEDA,
-                detalle = "Entradas que no están en ninguna bóveda",
-                icono = R.drawable.ic_current_folder_white_24dp
-            )
-        } else if (selectedVault == SIN_BOVEDA) {
+        // Proton no tiene fila "sin boveda": una entrada suelta se ve en "Todos
+        // los elementos", que es donde aparece todo. Aqui igual: la fila se va y
+        // esas entradas se siguen viendo en Todos los elementos.
+        if (selectedVault == SIN_BOVEDA) {
             selectedVault = null
             titleView.text = "Todos los elementos"
         }
@@ -847,127 +857,129 @@ class VaultListActivity : DatabaseActivity() {
         // ExploreContent.kt) y las notas no tienen seccion propia, son entradas
         // del tipo Nota que se crean con el "+" y se ven en la lista.
 
-        // Lo que se puede hacer desde el cajon, agrupado por para que es.
-        addDrawerSeccion("Crear")
-        addDrawerRow(
-            "Nueva nota", -1, null,
-            detalle = "Título y cuerpo, guardada cifrada",
-            icono = R.drawable.ic_tipo_nota,
-            accion = { nuevaNota() }
+        // Proton, en su cajon, solo tiene: Todos los elementos, las bovedas y la
+        // papelera. Lo que estaba aqui de mas se fue a donde Proton lo tiene:
+        //   - Nueva boveda -> el boton "Organizar bovedas", abajo del cajon.
+        //   - Generar una contrasena -> Explorar > Herramientas.
+        //   - Duplicados y los QR -> Explorar > Herramientas.
+        //   - Guardar copia y Respaldo automatico -> Ajustes > La boveda.
+        //   - Tema y Cerrar la boveda -> ya estaban en Ajustes; aqui sobraban.
+        val organizar = TextView(this)
+        organizar.text = "Organizar bóvedas"
+        organizar.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_accent_soft)
         )
-        addDrawerRow(
-            "Nueva bóveda", -1, null,
-            detalle = "Separa lo tuyo de lo importado",
-            icono = R.drawable.ic_add_white_24dp,
-            accion = { nuevaBoveda() }
-        )
-        addDrawerRow(
-            "Generar una contraseña", -1, null,
-            detalle = "Larga, con símbolos y números",
-            icono = R.drawable.ic_tipo_password,
-            accion = { closeDrawer(); ClaveGenerador.mostrar(this) { } }
-        )
-        addDrawerSeccion("Herramientas")
-        addDrawerRow(
-            "Duplicados", -1, null,
-            detalle = detalleDuplicados(),
-            icono = R.drawable.ic_content_copy_white_24dp,
-            accion = {
-                // El cajon se cierra antes de salir: si se queda abierto, al
-                // volver tapa la lista y parece que la pantalla no hizo nada.
-                closeDrawer()
-                duplicadosLauncher.launch(ClaveDuplicadosActivity.intent(this))
-            }
-        )
-        addDrawerRow(
-            "Escanear QR para un código de dos pasos", -1, null,
-            detalle = "El QR que da el sitio al activar los dos pasos",
-            icono = R.drawable.ic_shield_white_24dp,
-            accion = { elegirOrigenQr(paraDosPasos = true) }
-        )
-        addDrawerRow(
-            "Escanear QR para una entrada nueva", -1, null,
-            detalle = "De un QR con la dirección del sitio",
-            icono = R.drawable.ic_add_clave,
-            accion = { elegirOrigenQr(paraDosPasos = false) }
-        )
-        addDrawerSeccion("Respaldo")
-        addDrawerRow(
-            "Guardar una copia en el teléfono", -1, null,
-            detalle = "Un archivo .kdbx; eliges dónde (Descargas, Drive, Dropbox)",
-            icono = R.drawable.ic_file_key_white_24dp,
-            accion = {
-                closeDrawer()
-                exportarLauncher.launch(ClaveExportar.nombreSugerido())
-            }
-        )
-        addDrawerRow(
-            "Respaldo automático", -1, null,
-            detalle = "Una copia al día, cifrada con tu contraseña",
-            icono = R.drawable.ic_nube_clave,
-            accion = {
-                val base = mDatabase
-                closeDrawer()
-                if (base == null) aviso("La bóveda no está abierta") else
-                    com.kunzisoft.keepass.app.ClaveRespaldoUi.mostrar(this, base)
-            }
-        )
-        addDrawerSeccion("Ajustes")
-        temaDetalle = addDrawerRow(
-            "Tema", -1, null,
-            detalle = "Ahora: del sistema",
-            accion = { elegirTema() }
-        )
-        pintarEtiquetaTema()
-        // Cerrar sesión va aparte, abajo del todo: no es un ajuste que se toca
-        // a menudo y no debe quedar pegado a Tema.
-        addDrawerSeccion("Sesión")
-        addDrawerRow(
-            "Cerrar la bóveda", -1, null,
-            detalle = "Pide la huella o la contraseña al abrirla otra vez",
-            peligro = true,
-            icono = R.drawable.ic_lock_white_24dp,
-            accion = {
-                val base = mDatabase
-                closeDrawer()
-                closeDatabase(base)
-                startActivity(ClaveUnlockActivity.intent(this, create = false))
-                finish()
-            }
-        )
-    }
-
-    /** Cuantos sobrantes hay, para decirlo en la fila de Duplicados. */
-    private fun detalleDuplicados(): String {
-        val vivas = allRows.filter { !it.enPapelera }
-        val porSecreto = vivas.filter { it.otpSecret.isNotBlank() }
-            .groupBy { ClaveCriterio.secreto(it.otpSecret) }
-            .filterValues { it.size > 1 }
-        // Dos entradas del mismo nombre y usuario solo cuentan como repetidas
-        // si comparten el secreto de dos pasos, o si a una le falta: dos
-        // entradas del mismo correo con secretos distintos no se repiten.
-        val porTitulo = vivas
-            .groupBy { ClaveCriterio.claveTitulo(it.title, it.username) }
-            .filterValues { it.size > 1 }
-            .values
-            .sumOf { lista ->
-                val secretos = lista.map { ClaveCriterio.secreto(it.otpSecret) }
-                val distintos = secretos.filter { it.isNotEmpty() }.distinct().size
-                if (distintos > 1 && secretos.none { it.isEmpty() }) 0 else lista.size - 1
-            }
-        val sobrantes = porSecreto.values.sumOf { it.size - 1 } + porTitulo
-        return when {
-            sobrantes == 0 -> "Nada repetido"
-            sobrantes == 1 -> "1 sobrante"
-            else -> "$sobrantes sobrantes"
+        organizar.textSize = 16f
+        organizar.gravity = android.view.Gravity.CENTER
+        organizar.setBackgroundResource(R.drawable.bg_field_clave)
+        organizar.setPadding(0, dp(14), 0, dp(14))
+        organizar.isClickable = true
+        organizar.setOnClickListener {
+            closeDrawer()
+            hojaOrganizarBovedas()
         }
+        accionesCajon.addView(organizar)
     }
 
     /**
-     * Un titulo de seccion en la parte de acciones del cajon. Separa lo que se
-     * crea, lo que son herramientas, el respaldo y los ajustes, en vez de tener
-     * once cosas seguidas sin orden.
+     * "Organizar bovedas", como el boton de abajo del cajon de Proton: la lista
+     * de bovedas, cada una se puede editar, y la de crear una nueva.
+     *
+     * En Proton es una pantalla entera. Aqui es una hoja porque el trabajo con
+     * la base ya vive en esta pantalla; lo que se ve y lo que se puede hacer es
+     * lo mismo.
      */
+    private fun hojaOrganizarBovedas() {
+        val database = mDatabase ?: return
+        val caja = LinearLayout(this)
+        caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_hoja)
+        caja.setPadding(dp(16), dp(16), dp(16), dp(24))
+
+        val titulo = TextView(this)
+        titulo.text = "Organizar bóvedas"
+        titulo.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_text)
+        )
+        titulo.textSize = 20f
+        titulo.setTypeface(titulo.typeface, android.graphics.Typeface.BOLD)
+        titulo.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        titulo.setPadding(0, dp(4), 0, dp(14))
+        caja.addView(titulo)
+
+        val lista = LinearLayout(this)
+        lista.orientation = LinearLayout.VERTICAL
+        lista.setBackgroundResource(R.drawable.bg_field_clave)
+        caja.addView(lista)
+
+        val papelera = try {
+            database.recycleBin
+        } catch (e: Exception) {
+            null
+        }
+        database.rootGroup?.getChildGroups()?.forEach { grupo ->
+            if ((plantillas != null && grupo == plantillas) ||
+                (papelera != null && grupo == papelera)
+            ) {
+                return@forEach
+            }
+            val nombre = grupo.title.ifEmpty { "(sin nombre)" }
+            val cuantos = allRows.count { it.vault == nombre }
+            if (lista.childCount > 0) {
+                val raya = View(this)
+                raya.setBackgroundColor(
+                    androidx.core.content.ContextCompat.getColor(this, R.color.clave_border)
+                )
+                raya.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+                )
+                lista.addView(raya)
+            }
+            val fila = TextView(this)
+            fila.text = nombre + "  ·  " + cuantos
+            fila.setTextColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.clave_text)
+            )
+            fila.textSize = 17f
+            fila.setPadding(dp(16), dp(16), dp(16), dp(16))
+            fila.isClickable = true
+            fila.setOnClickListener {
+                dialogoOrganizar?.dismiss()
+                editarBoveda(grupo)
+            }
+            lista.addView(fila)
+        }
+
+        val nueva = TextView(this)
+        nueva.text = "Nueva bóveda"
+        nueva.setTextColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.clave_accent_soft)
+        )
+        nueva.textSize = 17f
+        nueva.setTypeface(nueva.typeface, android.graphics.Typeface.BOLD)
+        nueva.setPadding(dp(4), dp(16), dp(4), dp(4))
+        nueva.isClickable = true
+        nueva.setOnClickListener {
+            dialogoOrganizar?.dismiss()
+            nuevaBoveda()
+        }
+        caja.addView(nueva)
+
+        val dialogo = android.app.Dialog(
+            this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar
+        )
+        dialogoOrganizar = dialogo
+        dialogo.setContentView(caja)
+        dialogo.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogo.window?.setGravity(android.view.Gravity.BOTTOM)
+        dialogo.show()
+    }
+
+    private var dialogoOrganizar: android.app.Dialog? = null
+
     private fun addDrawerSeccion(titulo: String) {
         val texto = TextView(this)
         texto.text = titulo
@@ -1165,15 +1177,8 @@ class VaultListActivity : DatabaseActivity() {
         val query = searchView.text?.toString()?.trim()?.lowercase().orEmpty()
         val verPapelera = selectedVault == PAPELERA
         pintarCabecera(verPapelera)
-        // El "+" solo tiene sentido dentro de una boveda de verdad.
-        findViewById<View>(R.id.vault_add)?.visibility =
-            if (selectedVault != null && selectedVault != PAPELERA &&
-                selectedVault != SIN_BOVEDA && selectedVault != NOTAS
-            ) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+        // El "+" de la cabecera ya no existe: se crea con el boton del centro de
+        // la barra de abajo, como en Proton.
         val tipoPedido = filtroTipo
         val filtered = allRows.filter { row ->
             val enSuSitio = if (verPapelera) {
@@ -1542,10 +1547,19 @@ class VaultListActivity : DatabaseActivity() {
         // todo de Explorar, no mezclados con los tipos de elemento
         // (ExploreContent.kt y ExploreToolsSection.kt).
         val conCodigo = vivas.count { it.otp.isNotBlank() || it.otpSecret.isNotBlank() }
-        filas.add(
-            "Herramientas|Códigos||" + conCodigo + "|codigos"
-        )
+        filas.add("Herramientas|Códigos||" + conCodigo + "|codigos")
         iconos.add(R.drawable.ic_nav_shield)
+        // Lo que salio del cajon porque Proton no lo tiene ahi y su sitio es
+        // Explorar > Herramientas (ExploreToolsSection.kt): el generador y los
+        // duplicados. Los dos QR van aqui porque son herramientas de escaneo.
+        filas.add("Herramientas|Generador de contraseñas||0|generador")
+        iconos.add(R.drawable.ic_tipo_password)
+        filas.add("Herramientas|Duplicados||0|duplicados")
+        iconos.add(R.drawable.ic_content_copy_white_24dp)
+        filas.add("Herramientas|Escanear un QR de dos pasos||0|qr2fa")
+        iconos.add(R.drawable.ic_shield_white_24dp)
+        filas.add("Herramientas|Escanear un QR de un sitio||0|qrweb")
+        iconos.add(R.drawable.ic_add_clave)
 
         val bovedas = vivas.mapNotNull { it.vault }.distinct()
         if (bovedas.size > 1) {
