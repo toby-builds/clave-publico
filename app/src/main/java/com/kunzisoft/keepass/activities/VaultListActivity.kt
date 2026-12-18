@@ -203,6 +203,19 @@ class VaultListActivity : DatabaseActivity() {
             }
         }
 
+    /**
+     * Vuelve de una pantalla que puede haber cambiado la boveda (crear, editar,
+     * borrar). Antes se ponia la marca ANTES de salir y se gastaba en el primer
+     * onResume, asi que la entrada se guardaba y la lista seguia igual hasta que
+     * otra cosa la recargaba. Ahora se recorre al volver, como ya hacian los
+     * otros dos lanzadores.
+     */
+    private val pantallaLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            hayQueRecargar = true
+            mDatabase?.let { database -> onDatabaseRetrieved(database) }
+        }
+
     private val enteLauncher: ActivityResultLauncher<Array<String>> =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) leerEnte(uri)
@@ -1745,7 +1758,7 @@ class VaultListActivity : DatabaseActivity() {
                     0 -> copiar("Contraseña", row.password)
                     1 -> {
                         hayQueRecargar = true
-                        startActivity(ClaveFormularioActivity.intent(this, claveDeFila(row), id))
+                        pantallaLauncher.launch(ClaveFormularioActivity.intent(this, claveDeFila(row), id))
                     }
                     2 -> anclar(row, !row.anclado)
                     3 -> duplicar(row)
@@ -2677,8 +2690,7 @@ class VaultListActivity : DatabaseActivity() {
             null
         }
         ClaveAddSheet.show(this, { tipo ->
-            hayQueRecargar = true
-            startActivity(
+            pantallaLauncher.launch(
                 ClaveFormularioActivity.intent(
                     this,
                     tipo.clave,
@@ -2689,8 +2701,7 @@ class VaultListActivity : DatabaseActivity() {
         }, {
             // "Más" abre la pantalla de tipos, como Proton, y esa pantalla ya
             // abre el formulario del tipo que se elija.
-            hayQueRecargar = true
-            startActivity(ClaveTiposActivity.intent(this, boveda?.nodeId))
+            pantallaLauncher.launch(ClaveTiposActivity.intent(this, boveda?.nodeId))
         })
     }
 
@@ -2708,8 +2719,7 @@ class VaultListActivity : DatabaseActivity() {
         }
         // Al volver hay que recorrer la boveda otra vez: si no, la nota se
         // guarda pero la lista sigue enseñando lo de antes.
-        hayQueRecargar = true
-        startActivity(
+        pantallaLauncher.launch(
             ClaveFormularioActivity.intent(
                 this, ClaveFormularioActivity.TIPO_NOTA, null, boveda?.nodeId
             )
