@@ -1166,9 +1166,31 @@ class VaultListActivity : DatabaseActivity() {
     private fun dp(valor: Int): Int = (valor * resources.displayMetrics.density).toInt()
 
 
+    /**
+     * La cabecera de la papelera, como Proton: el icono del bote en el circulo,
+     * el titulo "Papelera" y el buscador diciendo que busca ahi dentro. Fuera de
+     * la papelera todo queda como estaba.
+     */
+    private fun pintarCabecera(enPapelera: Boolean) {
+        if (enPapelera) {
+            titleView.text = "Papelera"
+            findViewById<ImageView>(R.id.vault_menu)?.setImageResource(
+                R.drawable.ic_content_delete_white_24dp
+            )
+            searchView.hint = "Buscar en la papelera…"
+        } else {
+            // Al salir de la papelera, el icono y el buscador vuelven a lo suyo.
+            findViewById<ImageView>(R.id.vault_menu)?.setImageResource(
+                R.drawable.ic_nav_list
+            )
+            searchView.hint = "Buscar en todos los elementos"
+        }
+    }
+
     private fun applyFilter() {
         val query = searchView.text?.toString()?.trim()?.lowercase().orEmpty()
         val verPapelera = selectedVault == PAPELERA
+        pintarCabecera(verPapelera)
         // El "+" solo tiene sentido dentro de una boveda de verdad.
         findViewById<View>(R.id.vault_add)?.visibility =
             if (selectedVault != null && selectedVault != PAPELERA &&
