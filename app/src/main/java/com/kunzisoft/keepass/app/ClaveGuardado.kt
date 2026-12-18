@@ -78,6 +78,14 @@ object ClaveGuardado {
             // Si algo escribe la boveda entre estas dos lineas, los dos tamanos no coinciden.
             android.util.Log.i("ClaveGuardado", "Despues de la huella: ${describir(archivo)}")
             android.util.Log.i("ClaveGuardado", "Boveda escrita: ${archivo.length()} bytes")
+            // Un guardado correcto pide la copia en el acto. Antes solo se
+            // pedia al entrar o salir de la lista, asi que crear o editar una
+            // entrada no pedia nada y la copia esperaba al dia siguiente.
+            try {
+                ClaveRespaldoAuto.pedirSubidaTrasCambio(context)
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveGuardado", "no se pudo pedir la copia", e)
+            }
             true
         } catch (e: Exception) {
             android.util.Log.e("ClaveGuardado", "No se pudo escribir la boveda", e)

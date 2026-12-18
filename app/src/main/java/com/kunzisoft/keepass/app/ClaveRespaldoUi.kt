@@ -52,6 +52,21 @@ object ClaveRespaldoUi {
         ultima.setPadding(0, 0, 0, dp(12))
         caja.addView(ultima)
 
+        // El ultimo intento, con lo que paso. Antes solo se veia la copia que
+        // dice el servidor, asi que un intento que fallo no dejaba rastro.
+        val intento = TextView(contexto)
+        intento.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text2))
+        intento.textSize = 12f
+        intento.setPadding(0, 0, 0, dp(8))
+        val horaIntento = ClaveRespaldoLlave.ultimoIntento(contexto)
+        val quePaso = ClaveRespaldoLlave.ultimoResultado(contexto)
+        intento.text = if (horaIntento.isEmpty()) {
+            "Último intento: todavía ninguno"
+        } else {
+            "Último intento: " + horaIntento + " — " + quePaso
+        }
+        caja.addView(intento)
+
         val subir = Button(contexto)
         subir.text = "Subir ahora"
         caja.addView(subir)

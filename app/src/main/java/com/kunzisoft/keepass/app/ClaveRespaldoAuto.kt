@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 object ClaveRespaldoAuto {
 
     private const val TRABAJO = "clave-respaldo-diario"
+    private const val TRABAJO_RED = "clave-respaldo-cada-15"
     private const val TRABAJO_YA = "clave-respaldo-ahora"
     /** Segundos de espera tras un cambio antes de subir. */
     private const val ESPERA_TRAS_CAMBIO = 10L
@@ -86,11 +87,23 @@ object ClaveRespaldoAuto {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             TRABAJO, ExistingPeriodicWorkPolicy.KEEP, peticion
         )
-        android.util.Log.i("ClaveRespaldoAuto", "copia diaria programada")
+        // Red de seguridad: cada 15 minutos se mira si la boveda cambio y solo
+        // entonces se sube. Es lo que cubre los casos en que el telefono se
+        // bloquea antes de poder encolar la subida del cambio.
+        val cadaRato = PeriodicWorkRequestBuilder<ClaveRespaldoWorker>(
+            15, TimeUnit.MINUTES
+        )
+            .setConstraints(restricciones())
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            TRABAJO_RED, ExistingPeriodicWorkPolicy.KEEP, cadaRato
+        )
+        android.util.Log.i("ClaveRespaldoAuto", "copia diaria y red de 15 minutos programadas")
     }
 
     fun cancelar(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO)
+        WorkManager.getInstance(context).cancelUniqueWork(TRABAJO_RED)
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO_YA)
     }
 
@@ -101,25 +114,45 @@ object ClaveRespaldoAuto {
      */
     fun subirSiToca(context: Context) {
         if (!activo(context)) return
-        val guardada = ClaveRespaldoLlave.cargar(context) ?: return
-        val archivo = java.io.File(guardada.archivo)
+        // Sin abrir la llave del Keystore: aqui solo se mira si el archivo
+        // cambio. Abrir la llave puede fallar con el telefono bloqueado, y ese
+        // fallo dejaba el aviso sin encolar en silencio. Lo que haga falta de
+        // la llave lo resuelve el trabajo, en segundo plano, y si no puede,
+        // reintenta.
+        val ruta = ClaveRespaldoLlave.archivoGuardado(context)
+        if (ruta.isEmpty()) return
+        val archivo = java.io.File(ruta)
         if (!archivo.exists()) return
-        // Se sube cuando el archivo ha cambiado de verdad, no solo una vez al
-        // día: si añade una contraseña después de la copia de hoy, sube esa
-        // misma tarde. La fecha del archivo se apunta al subir, así no hay
-        // forma de perder un cambio por comparar relojes.
         if (archivo.lastModified() <= ClaveRespaldoLlave.subidaMtime(context)) return
+        encolarSubida(context)
+    }
+
+    /**
+     * Pide una subida en cuanto se guarda algo. Se llama desde el guardado de
+     * la boveda: antes solo se pedia al entrar o salir de la lista, asi que
+     * crear o editar una entrada no pedia nada y la copia esperaba al dia
+     * siguiente.
+     */
+    fun pedirSubidaTrasCambio(context: Context) {
+        if (!activo(context)) return
+        encolarSubida(context)
+    }
+
+    /**
+     * Encola la subida con los 10 segundos de freno. Con KEEP: si ya hay una
+     * pedida, no se reinicia su espera. Con REPLACE, entrar y salir de la lista
+     * reiniciaba la cuenta y el trabajo podia no llegar a correr nunca.
+     */
+    private fun encolarSubida(context: Context) {
         val peticion = OneTimeWorkRequestBuilder<ClaveRespaldoWorker>()
             .setConstraints(restricciones())
-            // Unos segundos de espera: si guarda cinco cosas seguidas, sube una
-            // vez con todo, no cinco.
             .setInitialDelay(ESPERA_TRAS_CAMBIO, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            TRABAJO_YA, ExistingWorkPolicy.REPLACE, peticion
+            TRABAJO_YA, ExistingWorkPolicy.KEEP, peticion
         )
-        android.util.Log.i("ClaveRespaldoAuto", "copia de hoy pedida")
+        android.util.Log.i("ClaveRespaldoAuto", "subida pedida")
     }
 
     /**

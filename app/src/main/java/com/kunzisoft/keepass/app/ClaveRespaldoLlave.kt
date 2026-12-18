@@ -40,6 +40,9 @@ object ClaveRespaldoLlave {
     private const val SUBIDA_MTIME = "subida_mtime"
     /** Cuando se subio la copia, en ISO UTC, tal como lo dijo el servidor. */
     private const val HORA_SUBIDA = "subida_hora"
+    /** Cuando se intento subir por ultima vez y que paso. */
+    private const val ULTIMO_INTENTO = "ultimo_intento"
+    private const val ULTIMO_RESULTADO = "ultimo_resultado"
     private const val ETIQUETA = "AES/GCM/NoPadding"
     private const val TAMANO_IV = 12
 
@@ -196,4 +199,27 @@ object ClaveRespaldoLlave {
     /** La hora ISO UTC de la copia que subimos la última vez. Vacío si no se sabe. */
     fun horaSubida(context: Context): String =
         prefs(context).getString(HORA_SUBIDA, "").orEmpty()
+
+    /**
+     * Dónde está la bóveda, sin abrir la llave del Keystore. Sirve para decidir
+     * si hay algo que subir sin tocar el chip, que es lo que puede tardar.
+     */
+    fun archivoGuardado(context: Context): String =
+        prefs(context).getString(ARCHIVO, "").orEmpty()
+
+    /** Apunta el último intento de subida y lo que pasó, para poder verlo. */
+    fun marcarIntento(context: Context, hora: String, resultado: String) {
+        prefs(context).edit()
+            .putString(ULTIMO_INTENTO, hora)
+            .putString(ULTIMO_RESULTADO, resultado)
+            .apply()
+    }
+
+    /** Cuando fue el último intento, "2026-12-17 20:05". Vacío si no hubo. */
+    fun ultimoIntento(context: Context): String =
+        prefs(context).getString(ULTIMO_INTENTO, "").orEmpty()
+
+    /** Qué pasó en ese intento. Vacío si no hubo. */
+    fun ultimoResultado(context: Context): String =
+        prefs(context).getString(ULTIMO_RESULTADO, "").orEmpty()
 }
