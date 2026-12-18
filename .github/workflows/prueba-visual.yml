@@ -6,6 +6,11 @@ name: Copia de prueba (compila y captura)
 # No toca la app oficial ni su boveda, y no publica nada fuera del repositorio.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "flujos/visual-*.yaml"
+      - "ci/demo-boveda.xml"
   workflow_dispatch:
     inputs:
       flujos:
