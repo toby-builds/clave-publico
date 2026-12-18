@@ -34,7 +34,7 @@ object ClaveRespaldoAuto {
     private const val TRABAJO_RED = "clave-respaldo-cada-15"
     private const val TRABAJO_YA = "clave-respaldo-ahora"
     /** Segundos de espera tras un cambio antes de subir. */
-    private const val ESPERA_TRAS_CAMBIO = 10L
+    private const val ESPERA_TRAS_CAMBIO = 3L
     private const val PREFS = "clave_respaldo"
     private const val ACTIVO = "activo"
     private const val CANAL_AVISOS = "clave_respaldo_avisos"

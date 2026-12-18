@@ -1,0 +1,24 @@
+# Crea una segunda entrada, la que despues se cae al reponer por fuera la copia
+# anterior.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "^Título$"
+- inputText: "ZetaRecarga"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "ZetaRecarga"
+    timeout: 30000

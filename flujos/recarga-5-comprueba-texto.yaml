@@ -1,0 +1,15 @@
+# Lo escrito sin guardar sigue en la pantalla despues de que la boveda cambie
+# por fuera.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "SIN GUARDAR|SINGUARDAR"
+    timeout: 60000

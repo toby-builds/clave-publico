@@ -1,0 +1,19 @@
+# Despues de reponer por fuera la copia sin ZetaRecarga y volver a la app,
+# la lista tiene que haberse enterado sola: ZetaRecarga ya no esta.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+- assertNotVisible: "ZetaRecarga"

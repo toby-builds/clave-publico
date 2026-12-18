@@ -1,0 +1,45 @@
+# Recarga de la lista (0.5.78): deja la boveda abierta con una entrada nueva,
+# para despues reponer por fuera una copia sin ella y ver si la lista se
+# entera sola, sin cerrar la boveda.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+      - extendedWaitUntil:
+          visible: "Buscar en todos los elementos"
+          timeout: 60000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+      - extendedWaitUntil:
+          visible: "Buscar en todos los elementos"
+          timeout: 60000
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# La entrada que solo existe en la copia nueva.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn: "^Título$"
+- inputText: "AlfaRecarga"
+- tapOn: "Crear|Guardar"
+- extendedWaitUntil:
+    visible: "AlfaRecarga"
+    timeout: 30000

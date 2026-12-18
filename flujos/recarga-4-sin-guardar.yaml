@@ -1,0 +1,21 @@
+# Abre la entrada y escribe sin guardar: eso no se puede perder cuando la
+# boveda cambie por fuera.
+appId: com.cesarronier.clave
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- tapOn: "AlfaRecarga"
+- extendedWaitUntil:
+    visible: "Sitios web|Nombre de usuario"
+    timeout: 30000
+- tapOn: "^Título$"
+- inputText: "-SINGUARDAR"
