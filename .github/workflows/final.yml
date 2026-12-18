@@ -159,7 +159,9 @@ jobs:
   # igual en su rama y el fallo se lee en capturas-final.
   capturas:
     needs: compilar
-    if: ${{ inputs.flujos != '' }}
+    # Tambien corre cuando la compilacion sale por push: si no, las ocho
+    # pruebas se quedaban sin hacer y el APK salia sin pasar por el emulador.
+    if: ${{ inputs.flujos != '' || github.event_name == 'push' }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -219,7 +221,9 @@ jobs:
             adb push ci/demo-boveda.xml /sdcard/Download/ || true
             adb push ci/demo-boveda.xml /sdcard/Documents/ || true
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
-            bash ci/molde/molde.sh ${{ inputs.flujos }}
+            FLUJOS="${{ inputs.flujos }}"
+            if [ -z "$FLUJOS" ]; then FLUJOS="flujos/00-base.yaml flujos/contrasena.yaml flujos/dos-pasos.yaml flujos/codigos.yaml flujos/papelera.yaml flujos/bovedas.yaml flujos/importar-ente.yaml flujos/atras.yaml"; fi
+            bash ci/molde/molde.sh $FLUJOS
 
       - name: Dejar las capturas en la rama capturas-final
         if: always()
