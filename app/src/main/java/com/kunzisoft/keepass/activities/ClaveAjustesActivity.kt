@@ -216,6 +216,7 @@ class ClaveAjustesActivity : AppCompatActivity() {
 
         val aviso = TextView(this)
         aviso.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        // Aviso: caption de Proton (12 sp, interletra 0.03).
         aviso.textSize = 12f
         aviso.setPadding(0, dp(8), 0, 0)
         aviso.visibility = View.GONE
@@ -319,7 +320,8 @@ class ClaveAjustesActivity : AppCompatActivity() {
         val detalle = TextView(this)
         detalle.text = valor
         detalle.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        detalle.textSize = 15f
+        // Detalle de la fila: body2 de Proton (14 sp).
+        detalle.textSize = 14f
 
         fila.addView(etiqueta)
         fila.addView(detalle)
