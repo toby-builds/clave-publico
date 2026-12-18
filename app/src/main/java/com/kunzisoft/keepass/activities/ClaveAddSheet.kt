@@ -99,8 +99,8 @@ object ClaveAddSheet {
     private var dialogoDismiss: (() -> Unit)? = null
 
     /**
-     * Arma una hoja con esos tipos: filas con encabezado cuando toca, el alto
-     * justo para que se vea entera y, si no cabe, se desplaza dentro.
+     * Arma una hoja con esos tipos: bloques con encabezado y tarjeta cuando
+     * toca, el alto justo para que se vea entera y, si no cabe, se desplaza.
      */
     private fun hoja(
         context: Context,
@@ -111,46 +111,55 @@ object ClaveAddSheet {
         val content = LayoutInflater.from(context)
             .inflate(R.layout.sheet_nuevo_elemento, null)
         val lista = content.findViewById<LinearLayout>(R.id.hoja_lista)
+        val densidad = context.resources.displayMetrics.density
+        fun dp(valor: Int) = (valor * densidad).toInt()
 
-        var grupoActual = ""
-        tipos.forEachIndexed { indice, tipo ->
-            if (tipo.grupo != grupoActual) {
-                grupoActual = tipo.grupo
-                if (grupoActual.isNotEmpty()) {
-                    val encabezado = TextView(context)
-                    encabezado.text = grupoActual
-                    encabezado.setTextColor(
-                        ContextCompat.getColor(context, R.color.clave_text2)
-                    )
-                    encabezado.textSize = 12f
-                    val densidad = context.resources.displayMetrics.density
-                    encabezado.setPadding(
-                        (16 * densidad).toInt(),
-                        (14 * densidad).toInt(),
-                        (16 * densidad).toInt(),
-                        (4 * densidad).toInt()
-                    )
-                    lista.addView(encabezado)
-                }
+        // Separar por grupos conservando el orden original
+        val grupos = mutableListOf<Pair<String, MutableList<Tipo>>>()
+        tipos.forEach { tipo ->
+            val actual = grupos.lastOrNull()
+            if (actual != null && actual.first == tipo.grupo) {
+                actual.second.add(tipo)
+            } else {
+                grupos.add(tipo.grupo to mutableListOf(tipo))
             }
-            val row = LayoutInflater.from(context)
-                .inflate(R.layout.item_tipo_row, lista, false)
-            val icono = row.findViewById<ImageView>(R.id.tipo_icono)
-            icono.setImageResource(tipo.icono)
-            // Cada tipo pinta su icono y su caja con los recursos del tema actual.
-            val colorIcono = ContextCompat.getColor(context, colorIconoDe(tipo))
-            val colorCaja = ContextCompat.getColor(context, colorCajaDe(tipo))
-            icono.setColorFilter(colorIcono)
-            val caja = icono.parent as View
-            // La caja lleva su color entero, no el icono con transparencia.
-            caja.backgroundTintList = ColorStateList.valueOf(colorCaja)
-            row.findViewById<TextView>(R.id.tipo_titulo).text = tipo.titulo
-            row.findViewById<TextView>(R.id.tipo_descripcion).text = tipo.descripcion
-            // La linea separadora no se ve en la ultima fila.
-            val separador = row.findViewById<View>(R.id.tipo_separador)
-            separador.visibility = if (indice == tipos.lastIndex) View.GONE else View.VISIBLE
-            row.setOnClickListener { alElegir(tipo) }
-            lista.addView(row)
+        }
+
+        grupos.forEachIndexed { indiceGrupo, (nombreGrupo, listaGrupo) ->
+            if (nombreGrupo.isNotEmpty()) {
+                val encabezado = TextView(context)
+                encabezado.text = nombreGrupo
+                encabezado.setTextColor(
+                    ContextCompat.getColor(context, R.color.clave_text2)
+                )
+                encabezado.textSize = 13f
+                encabezado.letterSpacing = 0.02f
+                encabezado.setPadding(dp(20), dp(16), dp(20), dp(6))
+                lista.addView(encabezado)
+            }
+
+            // Tarjeta del bloque (cada tipo en su tarjeta individual como en Proton)
+            listaGrupo.forEachIndexed { indiceTipo, tipo ->
+                val row = LayoutInflater.from(context)
+                    .inflate(R.layout.item_tipo_row, lista, false)
+                val icono = row.findViewById<ImageView>(R.id.tipo_icono)
+                icono.setImageResource(tipo.icono)
+                // Cada tipo pinta su icono y su caja con los recursos del tema actual.
+                val colorIcono = ContextCompat.getColor(context, colorIconoDe(tipo))
+                val colorCaja = ContextCompat.getColor(context, colorCajaDe(tipo))
+                icono.setColorFilter(colorIcono)
+                val caja = icono.parent as View
+                // La caja lleva su color entero, no el icono con transparencia.
+                caja.backgroundTintList = ColorStateList.valueOf(colorCaja)
+                row.findViewById<TextView>(R.id.tipo_titulo).text = tipo.titulo
+                row.findViewById<TextView>(R.id.tipo_descripcion).text = tipo.descripcion
+                // La linea separadora no se ve en la ultima fila del bloque.
+                val separador = row.findViewById<View>(R.id.tipo_separador)
+                separador.visibility =
+                    if (indiceTipo == listaGrupo.lastIndex) View.GONE else View.VISIBLE
+                row.setOnClickListener { alElegir(tipo) }
+                lista.addView(row)
+            }
         }
 
         dialog.setContentView(content)
