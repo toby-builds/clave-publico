@@ -36,7 +36,9 @@ appId: com.cesarronier.clave.prueba
     visible: "Buscar en todos los elementos"
     timeout: 20000
 
-# Camino 2: abrir el cajón y volver tocando fuera del panel.
+# Camino 2: abrir el cajón y volver con el atrás del teléfono. Antes se tocaba
+# fuera del panel (drawer_scrim), pero ese toque cae debajo de la hoja "Organizar
+# bóvedas" y no llega: el cajón se quedaba abierto y el buscador tapado.
 - tapOn:
     id: "vault_menu"
 - extendedWaitUntil:
@@ -45,8 +47,7 @@ appId: com.cesarronier.clave.prueba
 - extendedWaitUntil:
     visible: "Papelera"
     timeout: 20000
-- tapOn:
-    id: "drawer_scrim"
+- back
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"
     timeout: 20000
