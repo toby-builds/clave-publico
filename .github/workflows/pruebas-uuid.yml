@@ -1,0 +1,129 @@
+name: Prueba del arreglo de UUID repetidos
+
+# Instala la 0.5.73, mete a proposito una boveda con dos entradas con el mismo
+# UUID, captura el fallo, instala encima la 0.5.75 y comprueba que la abre sola
+# y que el guardado normal sigue funcionando. No compila nada, no publica nada.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama_vieja:
+        description: "Rama con el APK viejo (sin firmar)"
+        required: false
+        default: "apk-0.5.73"
+      archivo_viejo:
+        description: "Nombre del APK viejo"
+        required: false
+        default: "clave-0.5.73-sin-firmar.apk"
+      rama_nueva:
+        description: "Rama con el APK nuevo (sin firmar)"
+        required: false
+        default: "apk"
+      archivo_nuevo:
+        description: "Nombre del APK nuevo"
+        required: false
+        default: "clave-0.5.75-sin-firmar.apk"
+
+jobs:
+  uuid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Traer los dos APK
+        env:
+          RAMA_VIEJA: ${{ inputs.rama_vieja }}
+          ARCHIVO_VIEJO: ${{ inputs.archivo_viejo }}
+          RAMA_NUEVA: ${{ inputs.rama_nueva }}
+          ARCHIVO_NUEVO: ${{ inputs.archivo_nuevo }}
+        run: |
+          set -e
+          mkdir -p apk
+          git fetch --depth 1 origin "$RAMA_VIEJA"
+          git show "FETCH_HEAD:$ARCHIVO_VIEJO" > "apk/vieja.apk"
+          git fetch --depth 1 origin "$RAMA_NUEVA"
+          git show "FETCH_HEAD:$ARCHIVO_NUEVO" > "apk/nueva.apk"
+          ls -l apk
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Firmar los dos con la misma llave de prueba
+        run: |
+          set -e
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
+            -storepass pruebadepaso -keypass pruebadepaso \
+            -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Prueba Clave, O=Prueba, C=ES"
+          for par in "vieja:firma-vieja" "nueva:firma-nueva"; do
+            origen="apk/${par%%:*}.apk"
+            destino="apk/${par##*:}.apk"
+            "$BT/zipalign" -p -f 4 "$origen" "apk/alineado.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
+              --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
+              --out "$destino" apk/alineado.apk
+            rm -f "apk/alineado.apk" "$origen"
+            "$BT/apksigner" verify "$destino"
+          done
+          ls -l apk
+          echo "Firmados con llave de prueba (no es la de Toby, no se guarda)."
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y prueba del duplicado
+        env:
+          APP_ID: com.cesarronier.clave
+          APK_VIEJA: apk/firma-vieja.apk
+          APK_NUEVA: apk/firma-nueva.apk
+          FIXTURE: ci/prueba-uuid-duplicado.kdbx
+          EVIDENCIA: evidencia
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash ci/uuid-duplicado.sh
+
+      - name: Dejar las capturas en la rama capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/*.xml "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          fi
+          cd "$RUNNER_TEMP/rama"
+          ls -l
+          git init -q -b capturas-uuid
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas del arreglo de UUID" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas-uuid

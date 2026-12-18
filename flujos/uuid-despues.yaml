@@ -1,0 +1,65 @@
+# "Despues": la 0.5.75 abre la misma boveda con el duplicado, sola, sin aviso
+# rojo y sin perder ninguna de las tres entradas. Y al cerrar y volver a abrir
+# sigue abriendo, ya sin el duplicado.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+# Las tres entradas, sin tocar nada mas.
+- extendedWaitUntil:
+    visible: "Entrada uno"
+    timeout: 90000
+- assertVisible: "Entrada duplicada"
+- assertVisible: "Entrada normal"
+# Y sin el aviso de identificadores repetidos.
+- assertNotVisible: ".*same UUID.*"
+- assertNotVisible: ".*mismo UUID.*"
+- assertNotVisible: ".*duplicate UUID.*"
+- takeScreenshot: evidencia/uuid-despues-abierta
+
+# Cerrar del todo y volver a abrir: tiene que seguir abriendo sola.
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Entrada uno"
+    timeout: 90000
+- assertVisible: "Entrada duplicada"
+- assertVisible: "Entrada normal"
+- takeScreenshot: evidencia/uuid-despues-reabierta

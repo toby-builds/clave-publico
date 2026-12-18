@@ -1,0 +1,33 @@
+# "Antes": la app abre una boveda con dos entradas con el mismo UUID. En la
+# 0.5.73 esto se queda trabado con el aviso rojo. No comprueba nada: entra,
+# espera y deja la captura, para poder ver con los ojos que el fallo ocurre.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+# Se le da tiempo a cargar (o a trabarse).
+- extendedWaitUntil:
+    visible: ".*same UUID.*|.*mismo UUID.*|.*Entrada uno.*|.*duplicate UUID.*"
+    timeout: 60000
+- takeScreenshot: evidencia/uuid-antes-pantalla
+
+# Si sale el dialogo de KeePassDX, se captura tambien sin tocarlo.
+- runFlow:
+    when:
+      visible: ".*duplicate UUIDs.*|.*UUIDs duplicados.*"
+    commands:
+      - takeScreenshot: evidencia/uuid-antes-dialogo

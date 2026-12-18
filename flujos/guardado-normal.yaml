@@ -1,0 +1,74 @@
+# Una boveda normal, despues del arreglo: abrir, crear una entrada, guardar,
+# cerrar y volver a abrir. Aqui se ve que el guardado sigue funcionando.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+
+# Una entrada nueva.
+- runFlow:
+    when:
+      notVisible: "Prueba guardado"
+    commands:
+      - tapOn:
+          id: "nav_add"
+      - tapOn: "Inicio de sesión"
+      - tapOn: "Nombre"
+      - inputText: "Prueba guardado"
+      - tapOn: "Usuario"
+      - inputText: "guardado@example.invalid"
+      - tapOn: "Crear|Guardar"
+
+- extendedWaitUntil:
+    visible: "Prueba guardado"
+    timeout: 30000
+- takeScreenshot: evidencia/guardado-creada
+
+# Cerrar y abrir: la entrada tiene que seguir ahi.
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "0000"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- assertVisible: "Prueba guardado"
+- takeScreenshot: evidencia/guardado-reabierta
