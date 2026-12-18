@@ -152,6 +152,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         // Proton llama a esta pantalla Pass Monitor y la titula así, grande y a
         // la izquierda.
         titulo.text = "Pass Monitor"
+        titulo.visibility = View.VISIBLE
         cuenta.visibility = View.GONE
         container.removeAllViews()
 
@@ -232,6 +233,29 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             setResult(RESULT_AJUSTES)
             finish()
         }
+    }
+
+    /**
+     * Lo que Proton explica en cada lista, en el mismo tono que su telefono
+     * (usted). La de debiles es la que se ve en su captura palabra por palabra.
+     */
+    private fun explicacionDe(encabezado: String): String = when (encabezado) {
+        "Contraseñas débiles" ->
+            "Las contraseñas débiles son fáciles de adivinar. Genere contraseñas " +
+                "seguras para mantener sus cuentas seguras."
+        "Contraseñas reusadas" ->
+            "Genere contraseñas únicas para cada cuenta y mejore su seguridad."
+        "Contraseñas comprometidas" ->
+            "Las contraseñas comprometidas son las que se han expuesto en filtraciones " +
+                "de datos. Nunca reutilice contraseñas para limitar el impacto de una " +
+                "filtración."
+        "2FA inactiva" ->
+            "Para añadir seguridad, configure la autenticación de dos factores en las " +
+                "siguientes cuentas."
+        "Sitios sin datos" ->
+            "No sabemos si estos sitios ofrecen dos pasos: no están en la lista de " +
+                "2fa.directory."
+        else -> ""
     }
 
     /** Una fila de resumen: azulejo con el icono, titulo, frase y el numero. */
@@ -389,10 +413,27 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ lista
 
     private fun pintarLista(encabezado: String, items: List<String>) {
-        titulo.text = encabezado
-        cuenta.text = items.size.toString()
-        cuenta.visibility = View.VISIBLE
+        // Como Proton: en la lista el titulo de la barra se va y el nombre va
+        // grande dentro, con la explicacion debajo.
+        titulo.visibility = View.GONE
+        cuenta.visibility = View.GONE
         container.removeAllViews()
+
+        val tituloGrande = TextView(this)
+        tituloGrande.text = encabezado
+        tituloGrande.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        tituloGrande.textSize = 28f
+        tituloGrande.setTypeface(tituloGrande.typeface, android.graphics.Typeface.BOLD)
+        tituloGrande.setPadding(dp(4), dp(12), dp(4), dp(12))
+        container.addView(tituloGrande)
+
+        val explicacion = TextView(this)
+        explicacion.text = explicacionDe(encabezado)
+        explicacion.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        explicacion.textSize = 16f
+        explicacion.setLineSpacing(dp(4).toFloat(), 1f)
+        explicacion.setPadding(dp(4), 0, dp(4), dp(18))
+        container.addView(explicacion)
 
         if (items.isEmpty()) {
             val vacio = TextView(this)
@@ -422,9 +463,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
 
             val semilla = url.ifEmpty { nombre }
             val logo = ImageView(this)
-            logo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+            logo.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
             logo.setImageBitmap(
-                ClaveIconos.letraBitmap(nombre.take(1).uppercase(), dp(40), ClaveIconos.color(semilla))
+                ClaveIconos.letraBitmap(nombre.take(1).uppercase(), dp(44), ClaveIconos.color(semilla))
             )
             fila.addView(logo)
 
@@ -437,8 +478,8 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             val nombreVista = TextView(this)
             nombreVista.text = nombre
             nombreVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-            // Titulo de la fila: body1 de Proton (16 sp).
-        nombreVista.textSize = 16f
+            // Titulo de la fila, como el de la lista de Proton.
+            nombreVista.textSize = 17f
             nombreVista.maxLines = 1
             nombreVista.ellipsize = android.text.TextUtils.TruncateAt.END
             columna.addView(nombreVista)
@@ -451,7 +492,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                 else -> dominio(url)
             }
             segunda.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-            segunda.textSize = 12f
+            segunda.textSize = 15f
             segunda.maxLines = 1
             segunda.ellipsize = android.text.TextUtils.TruncateAt.END
             columna.addView(segunda)
