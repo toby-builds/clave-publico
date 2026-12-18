@@ -310,13 +310,16 @@ class ClaveFormularioActivity : DatabaseActivity() {
             ),
             Campo("nota", "Nota", MULTILINEA)
         )
+        // El elemento libre: en Proton empieza vacio y se le van agregando
+        // campos. Aqui hay un par de campos propios, que van primero, y debajo
+        // los de siempre para que la entrada siga sirviendo de login.
         TIPO_MAS -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "WiFi de casa"),
-            Campo("usuario", "Usuario", TEXTO),
-            Campo("contrasena", "Contraseña", CONTRASENA, protegido = true),
-            Campo("sitio", "Sitio o red", TEXTO),
-            Campo("extra_nombre", "Otro campo (nombre)", TEXTO, pista = "SSID, host, PIN"),
-            Campo("extra_valor", "Otro campo (valor)", TEXTO, protegido = true),
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("extra_nombre", "Nombre del campo", TEXTO, tarjeta = "propio"),
+            Campo("extra_valor", "Valor del campo", TEXTO, protegido = true, tarjeta = "propio"),
+            Campo("usuario", "Nombre de usuario", TEXTO, tarjeta = "usuario"),
+            Campo("contrasena", "Contraseña", CONTRASENA, protegido = true, tarjeta = "usuario"),
+            Campo("sitio", "Sitio web", TEXTO, tarjeta = "sitio"),
             Campo("nota", "Nota", MULTILINEA)
         )
         // El orden de Proton (CreateLoginScreen.kt): usuario, contraseña y la
