@@ -6,14 +6,12 @@
     android:background="@color/clave_bg"
     android:orientation="vertical">
 
-    <!-- Barra de arriba: volver a la izquierda, titulo centrado como en Proton.
-         Va en un marco para que el titulo quede en el centro exacto de la
-         pantalla, sin que lo empuje lo que haya a los lados. -->
+    <!-- Barra superior: volver a la izquierda, titulo centrado y cuenta a la derecha. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="20dp">
 
         <ImageView
             android:id="@+id/seguridad_volver"
@@ -21,6 +19,7 @@
             android:layout_height="40dp"
             android:layout_gravity="start|center_vertical"
             android:contentDescription="Volver"
+            android:background="@drawable/bg_pildora_busqueda"
             android:padding="8dp"
             android:src="@drawable/ic_back_clave"
             android:tint="@color/clave_text" />
@@ -52,7 +51,8 @@
         android:id="@+id/seguridad_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:id="@+id/seguridad_container"
@@ -62,6 +62,128 @@
             android:paddingStart="20dp"
             android:paddingTop="8dp"
             android:paddingEnd="20dp"
-            android:paddingBottom="32dp" />
+            android:paddingBottom="32dp">
+
+            <!-- Tarjeta superior: Monitoreo del Dark Web (como Proton) -->
+            <LinearLayout
+                android:id="@+id/seguridad_dark_web_tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_clave"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.01"
+                    android:text="Monitoreo de la Dark Web"
+                    android:textColor="@color/clave_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingMultiplier="1.3"
+                    android:text="Recibe notificaciones si el correo electrónico, contraseña u otro dato personal ha sido filtrado."
+                    android:textColor="@color/clave_text2"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/seguridad_dark_web_activar"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_button_clave"
+                    android:gravity="center"
+                    android:text="Activar"
+                    android:textAlignment="center"
+                    android:textColor="@color/clave_accent_text"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Bloque "De cuentas": filas agrupadas en tarjeta -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.02"
+                android:text="De cuentas"
+                android:textColor="@color/clave_text2"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/seguridad_bloque_cuentas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_clave"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp" />
+
+            <!-- Bloque "Estado de la contraseña": filas agrupadas en tarjeta -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.02"
+                android:text="Estado de la contraseña"
+                android:textColor="@color/clave_text2"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/seguridad_bloque_contrasenas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_clave"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp" />
+
+            <!-- Seccion de listas de detalle (contrasenas debiles, repetidas, 2FA):
+                 titulo grande, frase de ayuda y contenedor de filas en tarjeta. -->
+            <LinearLayout
+                android:id="@+id/seguridad_lista_seccion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/seguridad_lista_titulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:letterSpacing="0.01"
+                    android:lineSpacingMultiplier="1.21"
+                    android:textColor="@color/clave_text"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seguridad_lista_ayuda"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="@color/clave_text2"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/seguridad_lista_filas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tarjeta_clave"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp" />
+            </LinearLayout>
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>
