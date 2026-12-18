@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Caparazon de la pantalla de Ajustes: las filas se anaden en codigo
+     dentro de ajustes_container. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/clave_root"
     android:layout_width="match_parent"
@@ -6,14 +8,12 @@
     android:background="@color/clave_bg"
     android:orientation="vertical">
 
-    <!-- Barra de arriba: volver a la izquierda, titulo centrado como en Proton.
-         Va en un marco para que el titulo quede en el centro exacto de la
-         pantalla, sin que lo empuje lo que haya a los lados. -->
+    <!-- Barra de arriba: volver a la izquierda, titulo centrado como en Proton. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="20dp">
 
         <ImageView
             android:id="@+id/ajustes_volver"
@@ -38,10 +38,13 @@
             android:textStyle="bold" />
     </FrameLayout>
 
+    <!-- Contenedor vacio con margenes laterales de 20 dp; el codigo lo rellena
+         con bloques agrupados en tarjetas (bg_tarjeta_clave). -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:id="@+id/ajustes_container"
