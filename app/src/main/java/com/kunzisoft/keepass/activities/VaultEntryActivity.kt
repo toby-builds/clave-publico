@@ -318,7 +318,8 @@ class VaultEntryActivity : AppCompatActivity() {
         val fila = LinearLayout(this)
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = android.view.Gravity.CENTER_VERTICAL
-        fila.setPadding(dp(16), dp(14), dp(12), dp(14))
+        // Proton: 16 dp por los cuatro lados (PassItemDetailFieldRow.kt).
+        fila.setPadding(dp(16), dp(16), dp(12), dp(16))
 
         val vistaIcono = ImageView(this)
         vistaIcono.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
@@ -334,7 +335,8 @@ class VaultEntryActivity : AppCompatActivity() {
         columna.layoutParams = LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
         )
-        columna.setPadding(dp(12), 0, dp(8), 0)
+        // 8 dp entre el icono y el texto, como Proton.
+        columna.setPadding(dp(8), 0, dp(8), 0)
         fila.addView(columna)
 
         val vistaEtiqueta = TextView(this)
