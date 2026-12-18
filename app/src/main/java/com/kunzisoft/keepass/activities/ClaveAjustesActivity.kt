@@ -350,7 +350,11 @@ class ClaveAjustesActivity : AppCompatActivity() {
         val hoja = hojaVacia("Portapapeles")
         val contenido = hoja.contenido
         abrirTarjeta(contenido)
-        val fila = selectorVivo(
+        // El valor se guarda en una variable aparte porque la fila todavía no
+        // existe cuando se arma su propia pulsación: nombrarla dentro de su
+        // inicialización no compila.
+        var filaValor: TextView? = null
+        filaValor = selectorVivo(
             contenido,
             "Borrar portapapeles",
             nombrePortapapeles()
@@ -359,7 +363,7 @@ class ClaveAjustesActivity : AppCompatActivity() {
                 .coerceAtLeast(0)
             hojaOpciones("Borrar portapapeles", etiquetas, actual) { cual ->
                 ClaveAjustes.guardarPortapapeles(this, valores[cual])
-                fila.text = nombrePortapapeles()
+                filaValor?.text = nombrePortapapeles()
                 pintar()
             }
         }
