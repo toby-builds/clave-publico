@@ -1,0 +1,46 @@
+# Paso 9: el cajón abre y vuelve por los dos caminos, el atrás del teléfono y
+# tocando fuera del panel. Va con el paso 8 porque son los dos sitios donde se
+# puede quedar uno encerrado.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn:
+          text: "Contraseña"
+          index: 0
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Camino 1: abrir el cajón y volver con el atrás del teléfono.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
+
+# Camino 2: abrir el cajón y volver tocando fuera del panel.
+- tapOn:
+    id: "vault_menu"
+- extendedWaitUntil:
+    visible: "Bóvedas"
+    timeout: 20000
+- tapOn:
+    id: "drawer_scrim"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000

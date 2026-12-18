@@ -1,0 +1,48 @@
+# Paso 8: Pass Monitor entra y sale por los dos caminos, la flecha de arriba y
+# el atrás del teléfono. El 18 de diciembre Toby se quedó encerrado ahí en la
+# rama de Gemini, así que este camino ya no se entrega sin probar.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn:
+          text: "Contraseña"
+          index: 0
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+
+# Camino 1: entrar y salir con la flecha de arriba.
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible:
+      id: "stats_back"
+    timeout: 20000
+- tapOn:
+    id: "stats_back"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
+
+# Camino 2: entrar y salir con el atrás del teléfono.
+- tapOn:
+    id: "nav_shield"
+- extendedWaitUntil:
+    visible:
+      id: "stats_back"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 20000
