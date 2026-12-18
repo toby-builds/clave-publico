@@ -349,6 +349,27 @@ class MainCredentialActivity : DatabaseModeActivity() {
         mMainCredentialViewModel.onDatabaseRetrieved(database)
     }
 
+    /** Verdadero mientras se reintenta la carga arreglando identificadores repetidos. */
+    private var arreglandoDuplicados = false
+
+    /**
+     * Busca el error de identificadores repetidos dentro de la cadena de causas.
+     * Al leer el archivo, el error de verdad queda envuelto en uno generico de
+     * lectura (DatabaseInputKDBX lo mete dentro de otro), asi que mirar solo el
+     * de fuera no lo encuentra. Por eso la pantalla de la contrasena se quedaba
+     * trabada sin ofrecer el arreglo.
+     */
+    private fun esUuidDuplicado(error: Throwable?): Boolean {
+        var actual: Throwable? = error
+        var vueltas = 0
+        while (actual != null && vueltas < 8) {
+            if (actual is DuplicateUuidDatabaseException) return true
+            actual = actual.cause
+            vueltas++
+        }
+        return false
+    }
+
     override fun onDatabaseActionFinished(
         database: ContextualDatabase,
         actionTask: String,
@@ -359,8 +380,53 @@ class MainCredentialActivity : DatabaseModeActivity() {
             ACTION_DATABASE_LOAD_TASK -> {
                 if (result.isSuccess) {
                     mMainCredentialViewModel.onDatabaseRetrieved(database)
+                    // Si la carga fue el reintento que arreglo los identificadores
+                    // repetidos, se guarda ya para que el archivo quede sano.
+                    if (arreglandoDuplicados) {
+                        arreglandoDuplicados = false
+                        try {
+                            mDatabaseViewModel.saveDatabase(save = true)
+                        } catch (e: Exception) {
+                            android.util.Log.w("MainCredential", "no se pudo guardar el arreglo", e)
+                        }
+                    }
                 } else {
                     mainCredentialView.requestPasswordFocus()
+                    // Arreglo automatico: si el archivo tiene dos entradas con el
+                    // mismo identificador, se guarda una copia tal cual y se
+                    // vuelve a cargar arreglando el duplicado. Sin dialogos y sin
+                    // perder nada.
+                    if (!arreglandoDuplicados && esUuidDuplicado(result.exception)) {
+                        result.data?.let { datos ->
+                            val uri: android.net.Uri? =
+                                datos.getParcelableCompat(DATABASE_URI_KEY)
+                            if (uri != null) {
+                                arreglandoDuplicados = true
+                                try {
+                                    val copia = com.kunzisoft.keepass.app.ClaveRespaldoAuto
+                                        .guardarCopiaDelArchivo(this, uri)
+                                    android.util.Log.i(
+                                        "MainCredential",
+                                        "identificadores repetidos: copia guardada en " + copia
+                                    )
+                                } catch (e: Exception) {
+                                    android.util.Log.w(
+                                        "MainCredential", "no se pudo guardar la copia", e
+                                    )
+                                }
+                                mDatabaseViewModel.loadDatabase(
+                                    databaseUri = uri,
+                                    mainCredential = datos.getParcelableCompat(MAIN_CREDENTIAL_KEY)
+                                        ?: MainCredential(),
+                                    readOnly = datos.getBoolean(READ_ONLY_KEY),
+                                    allowUserVerification = datos.getBoolean(USER_VERIFICATION_KEY),
+                                    cipherEncryptDatabase = datos.getParcelableCompat(CIPHER_DATABASE_KEY),
+                                    fixDuplicateUuid = true
+                                )
+                                return
+                            }
+                        }
+                    }
                     // Manage special exceptions
                     when (result.exception) {
                         is DuplicateUuidDatabaseException -> {

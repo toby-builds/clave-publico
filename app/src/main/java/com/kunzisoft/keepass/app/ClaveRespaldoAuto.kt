@@ -393,6 +393,30 @@ object ClaveRespaldoAuto {
         return destino.name
     }
 
+    /**
+     * Guarda una copia del archivo de la boveda tal como esta, en la carpeta de
+     * la app, antes de tocarlo. Devuelve el nombre, o vacio si no pudo.
+     */
+    fun guardarCopiaDelArchivo(context: Context, uri: android.net.Uri): String {
+        return try {
+            val marca = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(java.util.Date())
+            var destino = File(context.filesDir, "clave-antes-de-arreglar-" + marca + ".kdbx")
+            var numero = 2
+            while (destino.exists()) {
+                destino = File(context.filesDir, "clave-antes-de-arreglar-" + marca + "-" + numero + ".kdbx")
+                numero++
+            }
+            val entrada = context.contentResolver.openInputStream(uri) ?: return ""
+            entrada.use { desde ->
+                destino.outputStream().use { hacia -> desde.copyTo(hacia) }
+            }
+            destino.name
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveRespaldoAuto", "no se pudo copiar la boveda", e)
+            ""
+        }
+    }
+
     /** Copia la boveda que hay ahora mismo, con fecha y hora en el nombre. */
     private fun guardarAparte(archivo: File, prefijo: String): File {
         val marca = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(java.util.Date())
