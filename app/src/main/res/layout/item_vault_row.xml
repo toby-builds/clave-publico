@@ -33,11 +33,11 @@
                 android:scaleType="fitCenter" />
         </FrameLayout>
 
-        <!-- Textos: empiezan 16 dp despues del icono -->
+        <!-- Textos: empiezan 14 dp despues del icono (ItemRow.kt: padding start = 14.dp) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -77,12 +77,12 @@
 
     </LinearLayout>
 
-    <!-- Linea separadora: 1 dp, empieza donde empieza el texto (20 + 40 + 16 = 76 dp) -->
+    <!-- Linea separadora: 1 dp, empieza donde empieza el texto (20 + 40 + 14 = 74 dp) -->
     <View
         android:id="@+id/row_separador"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginStart="76dp"
+        android:layout_marginStart="74dp"
         android:layout_marginEnd="20dp"
         android:background="@color/clave_border" />
 </LinearLayout>

@@ -32,11 +32,11 @@
                 android:contentDescription="@null" />
         </FrameLayout>
 
-        <!-- Textos: titulo y descripcion, separados 16 dp de la caja -->
+        <!-- Textos: titulo y descripcion, separados 14 dp de la caja (ItemRow.kt: padding start = 14.dp) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -57,12 +57,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Linea separadora: 1 dp, empieza donde empieza el texto (20 + 40 + 16 = 76 dp desde la izquierda) -->
+    <!-- Linea separadora: 1 dp, empieza donde empieza el texto (20 + 40 + 14 = 74 dp desde la izquierda) -->
     <View
         android:id="@+id/tipo_separador"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginStart="76dp"
+        android:layout_marginStart="74dp"
         android:layout_marginEnd="20dp"
         android:background="@color/clave_border" />
 </LinearLayout>
