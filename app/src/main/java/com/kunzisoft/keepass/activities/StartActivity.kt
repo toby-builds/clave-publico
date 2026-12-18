@@ -25,6 +25,24 @@ class StartActivity : AppCompatActivity() {
         val abrirSeguridad = intent.getBooleanExtra(
             com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, false
         )
+        val entradaId = intent.getStringExtra(
+            com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_ID
+        ).orEmpty()
+        val entradaTitulo = intent.getStringExtra(
+            com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_TITULO
+        ).orEmpty()
+        val entradaUsuario = intent.getStringExtra(
+            com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_USUARIO
+        ).orEmpty()
+        // Tocando un aviso con la bóveda abierta: se deja el encargo de abrir
+        // esa ficha concreta y se vuelve a la pantalla que ya estaba.
+        if (abrirSeguridad && bovedaAbierta() && entradaId.isNotEmpty()) {
+            com.kunzisoft.keepass.app.ClaveFiltradas.pedirAbrirEntrada(
+                entradaId, entradaTitulo, entradaUsuario
+            )
+            finish()
+            return
+        }
         // Con la bóveda abierta se deja el encargo y se vuelve a la pantalla que
         // ya estaba: así Seguridad se abre encima y no se monta una segunda lista
         // de la bóveda (que dejaba a Seguridad abriéndose y cerrándose sola).
@@ -43,7 +61,11 @@ class StartActivity : AppCompatActivity() {
             return
         }
 
-        startActivity(ClaveUnlockActivity.intent(this, create, abrirSeguridad))
+        startActivity(
+            ClaveUnlockActivity.intent(
+                this, create, abrirSeguridad, entradaId, entradaTitulo, entradaUsuario
+            )
+        )
         finish()
     }
 
