@@ -163,8 +163,7 @@ jobs:
             adb push ci/demo-boveda.xml /sdcard/Documents/ || true
             # Sin este aviso, el selector de archivos no siempre ve lo que se
             # acaba de copiar y la boveda de prueba no aparece.
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
-              -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
             bash ci/molde/molde.sh ${{ inputs.flujos || 'flujos/visual-importar.yaml flujos/visual-pantallas.yaml' }}
 
       # La rama se crea siempre, aunque no haya ni una captura: asi el fallo se
