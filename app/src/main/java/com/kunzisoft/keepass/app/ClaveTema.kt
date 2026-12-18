@@ -24,7 +24,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 
 /**
- * Tema de Clave: del sistema (lo normal), claro u oscuro.
+ * Tema de Clave: oscuro por defecto, con opcion de claro o seguir al sistema.
  *
  * No se guarda un estilo de KeePassDX: solo se le dice a AppCompat que modo de
  * noche usar, y ClaveTheme resuelve los colores desde values / values-night.
@@ -40,7 +40,7 @@ object ClaveTema {
 
     fun actual(context: Context): String {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(CLAVE_PREFERENCIA, SISTEMA) ?: SISTEMA
+        return prefs.getString(CLAVE_PREFERENCIA, OSCURO) ?: OSCURO
     }
 
     fun guardar(context: Context, valor: String) {
