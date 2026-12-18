@@ -912,6 +912,11 @@ class VaultListActivity : DatabaseActivity() {
         lista.setBackgroundResource(R.drawable.bg_field_clave)
         caja.addView(lista)
 
+        val plantillas = try {
+            database.templatesGroup
+        } catch (e: Exception) {
+            null
+        }
         val papelera = try {
             database.recycleBin
         } catch (e: Exception) {
