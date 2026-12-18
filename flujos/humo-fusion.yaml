@@ -1,0 +1,86 @@
+# Prueba de humo de la fusion (0.5.73): arrancar de cero, crear la boveda de
+# prueba, crear una entrada, abrirla, volver a la lista y cerrar y abrir la app.
+# No prueba la fusion de verdad (esa necesita el portal y la boveda de Toby):
+# prueba que la app arranca, abre una entrada y vuelve sin romperse.
+appId: com.cesarronier.clave
+---
+# Telefono limpio: como si se instalara por primera vez.
+- launchApp:
+    clearState: true
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- takeScreenshot: evidencia/fusion-lista
+
+# Una entrada de prueba, solo si no esta ya.
+- runFlow:
+    when:
+      notVisible: "Facebook"
+    commands:
+      - tapOn:
+          id: "nav_add"
+      - tapOn: "Inicio de sesión"
+      - tapOn: "Nombre"
+      - inputText: "Facebook"
+      - tapOn: "Usuario"
+      - inputText: "toby@example.invalid"
+      - tapOn: "Sitio web"
+      - inputText: "facebook.com"
+      - tapOn: "Crear|Guardar"
+
+- extendedWaitUntil:
+    visible: "Facebook"
+    timeout: 30000
+
+# Abrir la entrada.
+- tapOn: "Facebook"
+- extendedWaitUntil:
+    visible: "Sitios web"
+    timeout: 30000
+- assertVisible: "facebook.com"
+- takeScreenshot: evidencia/fusion-entrada
+
+# Volver a la lista.
+- back
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 30000
+- assertVisible: "Facebook"
+- takeScreenshot: evidencia/fusion-vuelta
+
+# Cerrar del todo y volver a abrir: aqui se ve si el arranque se rompe.
+- stopApp
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 90000
+- assertVisible: "Facebook"
+- takeScreenshot: evidencia/fusion-reabierta

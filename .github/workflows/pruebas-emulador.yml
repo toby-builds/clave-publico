@@ -1,20 +1,29 @@
 name: Capturas en emulador
 
-# Instala un APK ya firmado en un emulador, abre la app, crea una entrada de
-# prueba y deja las capturas en la rama "capturas". No compila nada y no
-# publica nada fuera del repositorio.
+# Instala un APK en un emulador, corre los flujos que se le pidan y deja las
+# capturas en la rama "capturas". No compila nada y no publica nada fuera del
+# repositorio.
+#
+# Si el APK viene sin firma (el de la rama "apk"), se firma aqui con una llave
+# de usar y tirar que solo vive en el runner: no es la llave de Toby y no se
+# guarda en ningun sitio. Asi se prueba el mismo APK que se entrega sin tocar
+# la llave buena.
 
 on:
   workflow_dispatch:
     inputs:
       rama_apk:
-        description: "Rama donde esta el APK firmado"
+        description: "Rama donde esta el APK (apk = sin firmar, apk-firmada = firmado)"
         required: false
-        default: "apk-firmada"
+        default: "apk"
       archivo_apk:
         description: "Nombre del APK dentro de esa rama"
         required: false
-        default: "clave-0.5.70-firmada.apk"
+        default: "clave-0.5.73-sin-firmar.apk"
+      flujos:
+        description: "Flujos a correr, separados por espacios"
+        required: false
+        default: "flujos/humo-fusion.yaml"
 
 jobs:
   capturas:
@@ -26,7 +35,7 @@ jobs:
       - name: Traer el codigo
         uses: actions/checkout@v5
 
-      - name: Traer el APK firmado
+      - name: Traer el APK
         env:
           RAMA: ${{ inputs.rama_apk }}
           ARCHIVO: ${{ inputs.archivo_apk }}
@@ -36,6 +45,37 @@ jobs:
           git fetch --depth 1 origin "$RAMA"
           git show "FETCH_HEAD:$ARCHIVO" > "apk/$ARCHIVO"
           ls -l apk
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Firmar para la prueba con una llave de usar y tirar
+        run: |
+          set -e
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          APK=$(ls apk/*.apk | head -1)
+          if "$BT/apksigner" verify "$APK" > /dev/null 2>&1; then
+            echo "El APK ya venia firmado: $APK"
+            exit 0
+          fi
+          echo "El APK viene sin firma; se firma aqui solo para la prueba."
+          keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
+            -storepass pruebadepaso -keypass pruebadepaso \
+            -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Prueba Clave, O=Prueba, C=ES"
+          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
+            --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
+            --out apk/prueba.apk apk/alineado.apk
+          rm -f "$APK" apk/alineado.apk
+          mv apk/prueba.apk apk/clave-prueba.apk
+          "$BT/apksigner" verify apk/clave-prueba.apk
+          echo "Firmado con llave de prueba (no es la de Toby, no se guarda)."
 
       - name: Enable KVM
         run: |
@@ -65,7 +105,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash ci/molde/molde.sh flujos/captura-lista.yaml flujos/captura-entrada.yaml
+          script: bash ci/molde/molde.sh ${{ inputs.flujos }}
 
       - name: Dejar las capturas en la rama capturas
         if: always()
