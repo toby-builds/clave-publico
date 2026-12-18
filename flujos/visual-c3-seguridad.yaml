@@ -5,7 +5,9 @@ appId: com.cesarronier.clave.prueba
     when:
       visible: "Escribe tu contraseña"
     commands:
-      - tapOn: "Contraseña"
+      - tapOn:
+          text: "Contraseña"
+          index: 0
       - inputText: "ClavePrueba2026"
       - tapOn: "Entrar"
 - extendedWaitUntil:

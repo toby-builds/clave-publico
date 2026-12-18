@@ -14,7 +14,9 @@ appId: com.cesarronier.clave.prueba
     when:
       visible: "Crea tu contraseña maestra"
     commands:
-      - tapOn: "Contraseña"
+      - tapOn:
+          text: "Contraseña"
+          index: 0
       - inputText: "ClavePrueba2026"
       - tapOn: "Repite la contraseña"
       - inputText: "ClavePrueba2026"
