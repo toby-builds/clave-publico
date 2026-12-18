@@ -26,6 +26,7 @@ import com.kunzisoft.keepass.app.ClaveGenerador
 import com.kunzisoft.keepass.app.ClaveAjustes
 import com.kunzisoft.keepass.app.ClaveCriterio
 import com.kunzisoft.keepass.app.ClaveBarras
+import com.kunzisoft.keepass.app.ClaveDemo
 import com.kunzisoft.keepass.app.ClaveDosPasos
 import com.kunzisoft.keepass.app.ClaveEnte
 import com.kunzisoft.keepass.app.ClaveFavicon
@@ -660,6 +661,20 @@ class VaultListActivity : DatabaseActivity() {
         if (!database.loaded || database.rootGroup == null) {
             hayQueRecargar = true
             return
+        }
+        // La copia de prueba es para comparar pantallas con Proton: si la boveda
+        // se abre vacia hay que crear las entradas a mano antes de poder mirar
+        // nada. Se siembran una vez, la primera vez que la boveda esta vacia.
+        if (!ClaveDemo.yaSembrada(this) && ClaveDemo.vacia(database)) {
+            ClaveDemo.marcarSembrada(this)
+            if (ClaveDemo.sembrar(database)) {
+                android.util.Log.i("ClaveDemo", "datos de ejemplo sembrados")
+                try {
+                    ClaveGuardado.guardar(this, database)
+                } catch (e: Exception) {
+                    android.util.Log.e("ClaveDemo", "No se pudo escribir la boveda", e)
+                }
+            }
         }
         if (!hayQueRecargar) return
         hayQueRecargar = false
