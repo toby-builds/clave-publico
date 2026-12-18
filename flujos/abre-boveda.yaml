@@ -1,0 +1,29 @@
+# Abre la boveda de prueba y comprueba que la lista sale. Sirve para saber si
+# la app acepta el archivo que tiene delante: si abre, si; si se queda en la
+# pantalla de la contrasena con "Contrasena incorrecta", no.
+appId: com.cesarronier.clave
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Wait"
+
+- extendedWaitUntil:
+    visible: "Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 90000
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- assertNotVisible: "Contraseña incorrecta"
