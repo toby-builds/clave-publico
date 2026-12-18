@@ -3,7 +3,7 @@
     android:id="@+id/clave_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/clave_bg">
+    android:background="?android:attr/colorBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,22 +19,28 @@
             android:paddingTop="16dp"
             android:paddingEnd="4dp">
 
+            <!-- Como Proton (HomeContent.kt + AllVaultsIcon.kt): circulo de 48 dp
+                 con fondo interactionNormMinor1 e icono de 20 dp en interactionNormMajor2. -->
             <ImageView
                 android:id="@+id/vault_menu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_vault_menu_circle"
                 android:contentDescription="Bóvedas"
-                android:padding="8dp"
-                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+                android:padding="14dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_list"
+                android:tint="?attr/colorPrimary" />
 
             <!-- Como Proton (CollapsibleSearchTopBar.kt): el titulo va
                  centrado entre el icono de la izquierda y la accion de la
-                 derecha, y la fila mide lo que mide el icono (40 dp), con 16 dp
-                 arriba. La letra es la "headline" de Proton: 20 sp, peso 700,
-                 interletra 0.01 em, alto de linea 24 sp (Typography.kt). -->
+                 derecha, separado 8 dp (Spacing.small). La letra es la "headline"
+                 de Proton: 20 sp, peso 700, interletra 0.01 em. -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="horizontal">
@@ -44,10 +50,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:maxLines="1"
                     android:letterSpacing="0.01"
+                    android:maxLines="1"
                     android:text="Todos los elementos"
-                    android:textColor="@color/clave_text"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -55,26 +61,27 @@
                     android:id="@+id/vault_chevron"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="6dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
                     android:text="⌄"
-                    android:textColor="@color/clave_text2"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="18sp" />
             </LinearLayout>
 
             <!-- Proton lleva en la esquina una pildora morada con la palabra
-                 "Crear" (recorte 05-boton-crear). Se copia tal cual. -->
+                 "Crear" (recorte 05-boton-crear). Se copia tal cual, a 16 dp del borde. -->
             <TextView
                 android:id="@+id/vault_crear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:background="@drawable/bg_pildora_acento"
                 android:paddingStart="18dp"
                 android:paddingTop="8dp"
                 android:paddingEnd="18dp"
                 android:paddingBottom="8dp"
                 android:text="Crear"
-                android:textColor="@color/clave_accent_text"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -84,11 +91,12 @@
                 android:id="@+id/vault_add"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Nuevo elemento en esta bóveda"
                 android:padding="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_add_clave"
-                android:tint="@color/clave_text"
+                android:tint="?attr/colorOnSurface"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -98,6 +106,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/bg_search_field"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -108,7 +117,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_search_clave" android:tint="@color/clave_text2" />
+                android:src="@drawable/ic_search_clave"
+                android:tint="?attr/colorOnSurfaceVariant" />
 
             <EditText
                 android:id="@+id/vault_search_input"
@@ -120,10 +130,10 @@
                 android:hint="Buscar en todos los elementos"
                 android:importantForAutofill="no"
                 android:inputType="text"
-                android:maxLines="1"
                 android:letterSpacing="0.03"
-                android:textColor="@color/clave_text"
-                android:textColorHint="@color/clave_text2"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -133,12 +143,12 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingTop="8dp" />
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp" />
 
-        <!-- Barra de 56 dp, la medida de Proton (PassHomeBottomBar.kt), con los
-             iconos centrados. Medido sobre la captura de Proton de su telefono:
-             los centros caen en el mismo sitio (36/108/180/251/323 contra
-             35/107/179/250/322), asi que no hay que bajar nada. -->
+        <!-- Barra de 56 dp, la medida de Proton (PassHomeBottomBar.kt), fondo
+             bottomBarBackground (#13131D oscuro / #FFFFFF claro), con cinco
+             iconos de 24 dp y el central en morado. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
@@ -149,52 +159,72 @@
             <ImageView
                 android:id="@+id/nav_list"
                 android:layout_width="0dp"
-                android:layout_height="24dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Elementos"
-                android:padding="0dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_list"
+                android:tint="?attr/colorPrimary" />
 
             <ImageView
                 android:id="@+id/nav_shield"
                 android:layout_width="0dp"
-                android:layout_height="24dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Seguridad"
-                android:padding="0dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_shield" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_shield"
+                android:tint="?attr/colorOnSurface" />
 
-            <ImageView
-                android:id="@+id/nav_add"
+            <FrameLayout
                 android:layout_width="0dp"
-                android:layout_height="24dp"
-                android:layout_weight="1"
-                android:contentDescription="Nuevo elemento"
-                android:padding="0dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_add_clave" android:tint="@color/clave_text" />
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/nav_add"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_nav_add_clave"
+                    android:contentDescription="Nuevo elemento"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_add_clave"
+                    android:tint="?attr/colorOnSurface" />
+            </FrameLayout>
 
             <ImageView
                 android:id="@+id/nav_grid"
                 android:layout_width="0dp"
-                android:layout_height="24dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Categorías"
-                android:padding="0dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_grid" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_grid"
+                android:tint="?attr/colorOnSurface" />
 
             <ImageView
                 android:id="@+id/nav_profile"
                 android:layout_width="0dp"
-                android:layout_height="24dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Perfil"
-                android:padding="0dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_person" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_person"
+                android:tint="?attr/colorOnSurface" />
         </LinearLayout>
     </LinearLayout>
 
@@ -209,18 +239,19 @@
         android:id="@+id/drawer_panel"
         android:layout_width="300dp"
         android:layout_height="match_parent"
-        android:background="@color/clave_bg"
+        android:background="?attr/colorSurface"
         android:orientation="vertical"
-        android:paddingTop="48dp"
         android:paddingStart="16dp"
+        android:paddingTop="16dp"
         android:paddingEnd="16dp"
         android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:letterSpacing="0.01"
             android:text="Bóvedas"
-            android:textColor="@color/clave_text"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -247,7 +278,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/clave_border" />
+                    android:background="?attr/colorOutline" />
 
                 <LinearLayout
                     android:id="@+id/drawer_acciones"
