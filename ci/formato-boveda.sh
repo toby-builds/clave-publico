@@ -44,11 +44,20 @@ flujo flujos/00-base.yaml || { anota "PARADA: no se pudo crear la boveda"; exit 
 
 # 2. Sacarla tal cual.
 adb root > /dev/null 2>&1 || true
+sleep 3
 adb wait-for-device
+if ! adb shell id 2>/dev/null | grep -q 'uid=0'; then
+  anota "AVISO: sin root al primer intento; se reintenta"
+  adb root > /dev/null 2>&1 || true
+  sleep 5
+  adb wait-for-device
+fi
+anota "usuario en el telefono: $(adb shell id 2>/dev/null | head -1)"
 adb shell am force-stop "$APP_ID"
-ARCHIVO=$(adb shell "find /data/data/$APP_ID/files -maxdepth 1 -name '*.kdbx' 2>/dev/null | head -1" | tr -d '\r')
+sleep 1
+ARCHIVO=$(adb shell "find /data/data/$APP_ID -name '*.kdbx' 2>/dev/null | head -1" | tr -d '\r')
 anota "boveda: ${ARCHIVO:-NO ENCONTRADA}"
-[ -n "${ARCHIVO:-}" ] || { anota "PARADA: sin archivo de boveda"; exit 1; }
+[ -n "${ARCHIVO:-}" ] || { anota "PARADA: sin archivo de boveda"; adb shell "ls -l /data/data/$APP_ID/files/ 2>&1" | tee -a "$EVIDENCIA/corridas.txt"; exit 1; }
 adb shell "cat '$ARCHIVO'" > "$EVIDENCIA/A-la-de-la-app.kdbx"
 
 # 3. Reescrita sin cambiar nada.
