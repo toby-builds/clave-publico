@@ -10,6 +10,12 @@ appId: com.cesarronier.clave.prueba
       visible: "isn't responding"
     commands:
       - tapOn: "Wait"
+# Espera a que la app termine de arrancar antes de decidir si hay que crear la
+# contrasena. Sin esta espera, la comprobacion corria antes de que la pantalla
+# existiera, se saltaba, y luego el flujo se quedaba esperando la lista.
+- extendedWaitUntil:
+    visible: "Crea tu contraseña maestra|Buscar en todos los elementos"
+    timeout: 60000
 - runFlow:
     when:
       visible: "Crea tu contraseña maestra"
