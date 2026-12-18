@@ -46,7 +46,8 @@ class ClaveStatsActivity : AppCompatActivity() {
                 val seccion = TextView(this)
                 seccion.text = label
                 seccion.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-                seccion.textSize = 15f
+                // Encabezado de seccion: caption de Proton (12 sp).
+                seccion.textSize = 12f
                 seccion.setPadding(0, 20, 0, 12)
                 seccion.setTextIsSelectable(false)
                 container.addView(seccion)
@@ -69,7 +70,7 @@ class ClaveStatsActivity : AppCompatActivity() {
             val valueView = TextView(this)
             valueView.text = value
             valueView.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-            valueView.textSize = 15f
+            valueView.textSize = 14f
             valueView.maxLines = 1
             valueView.ellipsize = android.text.TextUtils.TruncateAt.END
 

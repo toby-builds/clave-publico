@@ -204,14 +204,15 @@ class ClaveDuplicadosActivity : DatabaseActivity() {
         val cabecera = TextView(this)
         cabecera.text = titulo
         cabecera.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        cabecera.textSize = 15f
+        // Encabezado: caption de Proton (12 sp).
+        cabecera.textSize = 12f
         cabecera.setTypeface(cabecera.typeface, android.graphics.Typeface.BOLD)
         caja.addView(cabecera)
 
         val sub = TextView(this)
         sub.text = detalle
         sub.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        sub.textSize = 12f
+        sub.textSize = 14f
         sub.setPadding(0, dp(2), 0, dp(8))
         caja.addView(sub)
 
@@ -252,7 +253,7 @@ class ClaveDuplicadosActivity : DatabaseActivity() {
             val nombre = TextView(this)
             nombre.text = entrada.title.ifEmpty { "(sin nombre)" }
             nombre.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-            nombre.textSize = 14f
+            nombre.textSize = 16f
             texto.addView(nombre)
 
             val boveda = entrada.parent?.title.orEmpty()
