@@ -1,0 +1,17 @@
+flujo flujos/recarga-1-prepara.yaml OK
+captura 01-lista-con-alfa (205365 bytes)
+boveda en: /data/data/com.cesarronier.clave.prueba/files/vault.kdbx
+copia con alfa guardada
+flujo flujos/recarga-2-crea.yaml OK
+captura 02-lista-con-zeta (203328 bytes)
+boveda repuesta por fuera (sin ZetaRecarga)
+captura 03-archivo-cambiado (203328 bytes)
+captura 04-tras-volver (211933 bytes)
+flujo flujos/recarga-3-comprueba.yaml OK
+PRUEBA A OK: la lista se entero sola
+flujo flujos/recarga-4-sin-guardar.yaml FALLO
+captura 05-escribiendo-sin-guardar (105422 bytes)
+captura 06-tras-volver-con-texto (105422 bytes)
+flujo flujos/recarga-5-comprueba-texto.yaml FALLO
+PRUEBA B FALLO: se perdio el texto sin guardar
+fin
