@@ -3,6 +3,7 @@ package com.kunzisoft.keepass.activities
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,10 +40,17 @@ object ClaveAddSheet {
         val grupo: String = ""
     )
 
-    // Los colores de cada tipo son los de Proton, leidos de su codigo
-    // (PassColors.kt): el del icono es el token Major2 del tipo y el de la
-    // caja el Minor1. Viven en colors_clave.xml, con su version de dia y de
-    // noche, para que el tema claro no se quede con los colores de noche.
+    // Colores de Proton Pass medidos en el telefono, tema oscuro.
+    private val COLOR_MORADO = Color.parseColor("#A779FF")
+    private val COLOR_VERDE_AZULADO = Color.parseColor("#4FD1A5")
+    private val COLOR_AMBAR = Color.parseColor("#F5B544")
+    private val COLOR_ROSA = Color.parseColor("#F0647E")
+    private val COLOR_VERDE = Color.parseColor("#6FCF97")
+    private val COLOR_AZUL = Color.parseColor("#7AA7FF")
+    private val COLOR_GRIS = Color.parseColor("#8C8C93")
+
+    // La caja del icono lleva el color del tipo al 18 % de opacidad.
+    private const val ALPHA_FONDO_ICONO = 0.18f
 
     // Textos oficiales en espanol del repo de Proton Pass:
     // pass/features/item-create/src/main/res/values-es-rES/strings.xml
@@ -143,12 +151,17 @@ object ClaveAddSheet {
             val icono = row.findViewById<ImageView>(R.id.tipo_icono)
             icono.setImageResource(tipo.icono)
             // Cada tipo pinta su icono y su caja con su color.
-            val (colorIcono, colorCaja) = coloresDe(tipo)
-            icono.setColorFilter(ContextCompat.getColor(context, colorIcono))
+            val color = colorDe(tipo)
+            icono.setColorFilter(color)
             val caja = icono.parent as View
             // Se tiñe el fondo existente para conservar las esquinas redondeadas.
             caja.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(context, colorCaja)
+                Color.argb(
+                    (ALPHA_FONDO_ICONO * 255).toInt(),
+                    Color.red(color),
+                    Color.green(color),
+                    Color.blue(color)
+                )
             )
             row.findViewById<TextView>(R.id.tipo_titulo).text = tipo.titulo
             row.findViewById<TextView>(R.id.tipo_descripcion).text = tipo.descripcion
@@ -174,23 +187,16 @@ object ClaveAddSheet {
         return dialog
     }
 
-    /** El color del icono y el de su caja, por tipo, del codigo de Proton. */
-    private fun coloresDe(tipo: Tipo): Pair<Int, Int> {
+    /** El color propio de cada tipo según Proton Pass. */
+    private fun colorDe(tipo: Tipo): Int {
         return when (tipo.clave) {
-            ClaveFormularioActivity.TIPO_LOGIN ->
-                Pair(R.color.clave_tipo_login_icono, R.color.clave_tipo_login_caja)
-            ClaveFormularioActivity.TIPO_ALIAS ->
-                Pair(R.color.clave_tipo_alias_icono, R.color.clave_tipo_alias_caja)
-            ClaveFormularioActivity.TIPO_NOTA ->
-                Pair(R.color.clave_tipo_nota_icono, R.color.clave_tipo_nota_caja)
-            ClaveFormularioActivity.TIPO_PASSWORD ->
-                Pair(R.color.clave_tipo_password_icono, R.color.clave_tipo_password_caja)
-            ClaveFormularioActivity.TIPO_TARJETA ->
-                Pair(R.color.clave_tipo_tarjeta_icono, R.color.clave_tipo_tarjeta_caja)
-            ClaveFormularioActivity.TIPO_IDENTIDAD ->
-                Pair(R.color.clave_tipo_identidad_icono, R.color.clave_tipo_identidad_caja)
-            else ->
-                Pair(R.color.clave_tipo_otro_icono, R.color.clave_tipo_otro_caja)
+            ClaveFormularioActivity.TIPO_LOGIN -> COLOR_MORADO
+            ClaveFormularioActivity.TIPO_ALIAS -> COLOR_VERDE_AZULADO
+            ClaveFormularioActivity.TIPO_NOTA -> COLOR_AMBAR
+            ClaveFormularioActivity.TIPO_PASSWORD -> COLOR_ROSA
+            ClaveFormularioActivity.TIPO_TARJETA -> COLOR_VERDE
+            ClaveFormularioActivity.TIPO_IDENTIDAD -> COLOR_AZUL
+            else -> COLOR_GRIS
         }
     }
 
