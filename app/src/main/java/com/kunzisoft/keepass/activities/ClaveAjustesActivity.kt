@@ -124,6 +124,12 @@ class ClaveAjustesActivity : AppCompatActivity() {
                 )
             )
         }
+        // El respaldo estaba en el cajon y Proton no lo tiene ahi porque su
+        // boveda vive en su nube. Aqui es un archivo en el telefono, asi que se
+        // muda a donde Proton tiene lo de la boveda: Ajustes.
+        selector(contenedor, "Respaldo", "Abrir") {
+            startActivity(ClaveRespaldoActivity.intent(this))
+        }
         cerrarTarjeta()
 
         val hueco = View(this)

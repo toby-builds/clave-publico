@@ -21,15 +21,15 @@ appId: com.cesarronier.clave
     timeout: 60000
 
 - tapOn:
-    id: "vault_menu"
+    id: "nav_grid"
 # El cajón va por secciones: la fila puede quedar por debajo, se baja hasta ella.
 - scrollUntilVisible:
     element:
-      text: "Generar una contraseña"
+      text: "Generador de contraseñas"
     direction: DOWN
     timeout: 20000
     visibilityPercentage: 50
-- tapOn: "Generar una contraseña"
+- tapOn: "Generador de contraseñas"
 - extendedWaitUntil:
     visible: "Generar contraseña"
     timeout: 15000
@@ -37,7 +37,7 @@ appId: com.cesarronier.clave
 # 1. Una contraseña de verdad: 20 caracteres del alfabeto del generador.
 - assertVisible: '[a-zA-Z0-9!@#$%&*+=?-]{20}'
 - assertVisible: "Segura"
-- assertVisible: "Largo: 20 caracteres"
+- assertVisible: "20 caracteres"
 - takeScreenshot: evidencia/generador-aleatoria
 
 # 2. Memorable ocupa el mismo hueco: la ventana no encoge.
