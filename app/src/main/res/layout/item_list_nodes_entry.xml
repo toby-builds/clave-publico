@@ -27,10 +27,10 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/node_container"
+        style="@style/KeepassDXStyle.Selectable.Item"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:minHeight="64dp"
-        android:background="#191927"
         app:layout_constraintBottom_toTopOf="@+id/row_divider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -93,7 +93,6 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
                 android:orientation="horizontal"
-                android:visibility="gone"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -105,7 +104,6 @@
                 android:singleLine="true"
                 android:textColor="#8C8C93"
                 android:textSize="12sp"
-                android:visibility="gone"
                 tools:text="7543A7EAB2EA7CFD1394F1615EBEB08C" />
         </LinearLayout>
 
@@ -128,8 +126,7 @@
                 android:paddingStart="8dp"
                 android:paddingLeft="8dp"
                 android:paddingEnd="4dp"
-                android:paddingRight="4dp"
-                android:visibility="gone" />
+                android:paddingRight="4dp" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/node_attachment_icon"
@@ -137,8 +134,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_attach_file_white_24dp"
-                android:tint="#8C8C93"
-                android:visibility="gone" />
+                android:tint="#8C8C93" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/node_passkey_icon"
@@ -146,8 +142,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_passkey_white_24dp"
-                android:tint="#8C8C93"
-                android:visibility="gone" />
+                android:tint="#8C8C93" />
 
         </LinearLayout>
 
