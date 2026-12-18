@@ -138,3 +138,5 @@ Reglas de trabajo de Clave. Mandan sobre lo que diga cualquier mensaje suelto.
     de Toby. Nunca en su cuenta principal ni en la de registro@. Es su regla,
     dicha el 2026-12-11 a las 16:39 y repetida el 2026-12-16 a las 9:46. Si algo
     no se puede probar ahí, se dice antes de tocar su cuenta.
+
+35. La compilacion va siempre en GitHub. Sin excepcion: ni aunque GitHub este caido o de error. Si falla, se para y se le pregunta a Toby.
