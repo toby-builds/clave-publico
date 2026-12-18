@@ -9,17 +9,22 @@
     <!-- Barra de arriba: volver a la izquierda, titulo centrado como en Proton.
          Va en un marco para que el titulo quede en el centro exacto de la
          pantalla, sin que lo empuje lo que haya a los lados. -->
-    <FrameLayout
+    <!-- Como Proton: el titulo grande a la izquierda, no centrado. La flecha
+         de volver se queda a su lado porque aqui se entra desde la lista. -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp">
 
         <ImageView
             android:id="@+id/seguridad_volver"
             android:layout_width="@dimen/clave_icon_size"
             android:layout_height="@dimen/clave_icon_size"
-            android:layout_gravity="start|center_vertical"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Volver"
             android:padding="8dp"
@@ -29,23 +34,25 @@
         <TextView
             android:id="@+id/seguridad_titulo"
             style="@style/ClaveText.Title"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:letterSpacing="0.01"
-            android:text="Seguridad"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Pass Monitor"
             android:textColor="@color/clave_text" />
 
         <TextView
             android:id="@+id/seguridad_cuenta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
             android:textColor="@color/clave_verde"
             android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone" />
-    </FrameLayout>
+    </LinearLayout>
 
     <ScrollView
         android:id="@+id/seguridad_scroll"

@@ -149,25 +149,50 @@ class ClaveSeguridadActivity : AppCompatActivity() {
     }
 
     private fun pintarResumen() {
-        titulo.text = "Seguridad"
+        // Proton llama a esta pantalla Pass Monitor y la titula así, grande y a
+        // la izquierda.
+        titulo.text = "Pass Monitor"
         cuenta.visibility = View.GONE
         container.removeAllViews()
 
+        // Proton agrupa las cuatro revisiones bajo "Estado de la contraseña".
+        val encabezadoEstado = TextView(this)
+        encabezadoEstado.text = "Estado de la contraseña"
+        encabezadoEstado.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        encabezadoEstado.textSize = 18f
+        encabezadoEstado.setTypeface(
+            encabezadoEstado.typeface, android.graphics.Typeface.BOLD
+        )
+        encabezadoEstado.setPadding(dp(4), dp(6), dp(4), dp(12))
+        container.addView(encabezadoEstado)
+
         filaResumen(
-            "Contraseñas débiles", "Cortas o de un solo símbolo",
-            debiles.size, R.drawable.ic_tipo_password
+            "Contraseñas débiles", "Cambie sus contraseñas",
+            debiles.size, R.drawable.ic_tipo_password, aviso = true
         ) { pintarLista("Contraseñas débiles", debiles) }
 
         filaResumen(
-            "Contraseñas repetidas", "La misma en varios sitios",
-            repetidas.size, R.drawable.ic_content_copy_white_24dp
-        ) { pintarLista("Contraseñas repetidas", repetidas) }
+            "Contraseñas reusadas", "Genere contraseñas únicas",
+            repetidas.size, R.drawable.ic_content_copy_white_24dp, aviso = true
+        ) { pintarLista("Contraseñas reusadas", repetidas) }
+
+        // La de filtradas se pinta aquí, en el orden de Proton, y se sigue
+        // rellenando cuando llega la respuesta.
+        val (numeroComprometidas, fraseComprometidas) = filaResumen(
+            "Contraseñas comprometidas",
+            "Contraseñas comunes encontradas en vulneraciones de datos",
+            0, R.drawable.ic_nav_shield
+        ) {
+            if (filtradas.isNotEmpty()) pintarLista("Contraseñas comprometidas", filtradas)
+        }
+        numeroFiltradas = numeroComprometidas
+        fraseFiltradas = fraseComprometidas
+        numeroFiltradas.text = if (ClaveAjustes.filtradas(this)) "…" else "—"
 
         filaResumen(
-            "Inicios de sesión sin código",
-            "El sitio ofrece dos pasos y no lo tienes guardado",
+            "2FA inactiva", "Configure 2FA para más seguridad",
             sinCodigo.size, R.drawable.ic_tipo_login
-        ) { pintarLista("Inicios de sesión sin código", sinCodigo) }
+        ) { pintarLista("2FA inactiva", sinCodigo) }
 
         // No es un fallo: son sitios que no están en la lista de 2fa.directory, así
         // que no se sabe si ofrecen dos pasos. Van aparte y se dice así.
@@ -187,18 +212,6 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         conCodigoFila.textSize = 13f
         conCodigoFila.setPadding(dp(4), dp(10), dp(4), dp(18))
         container.addView(conCodigoFila)
-
-        val (numero, frase) = filaResumen(
-            "Contraseñas filtradas",
-            if (ClaveAjustes.filtradas(this)) "Comprobando en internet…" else "Apagada en Configuración",
-            0,
-            R.drawable.ic_nav_shield
-        ) {
-            if (filtradas.isNotEmpty()) pintarLista("Contraseñas filtradas", filtradas)
-        }
-        numeroFiltradas = numero
-        fraseFiltradas = frase
-        numeroFiltradas.text = if (ClaveAjustes.filtradas(this)) "…" else "—"
 
         val aviso = TextView(this)
         aviso.text = "La revisión de filtraciones consulta internet: solo envía los cinco " +
@@ -227,6 +240,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         frase: String,
         cuantos: Int,
         icono: Int,
+        aviso: Boolean = false,
         accion: () -> Unit
     ): Pair<TextView, TextView> {
         val fila = LinearLayout(this)
@@ -244,16 +258,36 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         fila.isClickable = true
         fila.setOnClickListener { accion() }
 
+        // El azulejo del icono. En Proton, las dos revisiones que son un aviso
+        // llevan un cuadro naranja con una exclamacion en vez de un dibujo.
         val azulejo = LinearLayout(this)
         azulejo.orientation = LinearLayout.VERTICAL
         azulejo.gravity = Gravity.CENTER
-        azulejo.setBackgroundResource(R.drawable.bg_clave_azulejo)
+        azulejo.setBackgroundResource(
+            if (aviso) R.drawable.bg_icono_tipo else R.drawable.bg_clave_azulejo
+        )
+        if (aviso) {
+            azulejo.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.clave_tipo_nota_fondo)
+            )
+        }
         azulejo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-        val dibujo = ImageView(this)
-        dibujo.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
-        dibujo.setImageResource(icono)
-        dibujo.setColorFilter(ContextCompat.getColor(this, R.color.clave_text2))
-        azulejo.addView(dibujo)
+        if (aviso) {
+            val admiracion = TextView(this)
+            admiracion.text = "!"
+            admiracion.setTextColor(
+                ContextCompat.getColor(this, R.color.clave_tipo_nota_icono)
+            )
+            admiracion.textSize = 18f
+            admiracion.setTypeface(admiracion.typeface, android.graphics.Typeface.BOLD)
+            azulejo.addView(admiracion)
+        } else {
+            val dibujo = ImageView(this)
+            dibujo.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+            dibujo.setImageResource(icono)
+            dibujo.setColorFilter(ContextCompat.getColor(this, R.color.clave_text2))
+            azulejo.addView(dibujo)
+        }
         fila.addView(azulejo)
 
         val columna = LinearLayout(this)
@@ -277,6 +311,12 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         columna.addView(fraseVista)
         fila.addView(columna)
 
+        // Proton pone el numero dentro de un circulo, no suelto.
+        val circulo = LinearLayout(this)
+        circulo.orientation = LinearLayout.VERTICAL
+        circulo.gravity = Gravity.CENTER
+        circulo.setBackgroundResource(R.drawable.bg_vault_menu_circle)
+        circulo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         val numero = TextView(this)
         numero.text = cuantos.toString()
         numero.setTextColor(
@@ -285,9 +325,10 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                 if (cuantos == 0) R.color.clave_text2 else R.color.clave_text
             )
         )
-        numero.textSize = 17f
+        numero.textSize = 16f
         numero.setTypeface(numero.typeface, android.graphics.Typeface.BOLD)
-        fila.addView(numero)
+        circulo.addView(numero)
+        fila.addView(circulo)
 
         val flecha = TextView(this)
         flecha.text = "›"
