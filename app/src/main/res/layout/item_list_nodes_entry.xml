@@ -23,37 +23,29 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/selectable_margin_top"
-    android:paddingHorizontal="@dimen/selectable_margin_horizontal">
+    android:background="#191927">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/node_container"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical"
-        android:minHeight="@dimen/selectable_min_height"
-        style="@style/KeepassDXStyle.Selectable.Item"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:background="#191927"
+        app:layout_constraintBottom_toTopOf="@+id/row_divider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_percent="@dimen/content_percent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/node_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center"
-            android:layout_marginStart="@dimen/image_list_margin_vertical"
-            android:layout_marginLeft="@dimen/image_list_margin_vertical"
-            android:layout_marginTop="@dimen/image_list_margin_horizontal"
-            android:layout_marginEnd="@dimen/image_list_margin_vertical"
-            android:layout_marginRight="@dimen/image_list_margin_vertical"
-            android:layout_marginBottom="@dimen/image_list_margin_horizontal"
-            android:scaleType="fitXY"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginLeft="20dp"
+            android:padding="4dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_blank_32dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -61,35 +53,38 @@
             android:id="@+id/node_container_info"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/image_list_margin_vertical"
-            android:layout_marginLeft="@dimen/image_list_margin_vertical"
-            android:layout_marginEnd="12dp"
-            android:layout_marginRight="12dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginLeft="14dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginRight="20dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toTopOf="@+id/node_path"
             app:layout_constraintEnd_toStartOf="@+id/node_options"
-            app:layout_constraintLeft_toRightOf="@+id/node_icon"
-            app:layout_constraintRight_toLeftOf="@+id/node_options"
             app:layout_constraintStart_toEndOf="@+id/node_icon"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed">
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/node_text"
-                style="@style/KeepassDXStyle.Title.Entry"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="#D1D1D4"
+                android:textSize="16sp"
                 tools:text="Node Title" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/node_subtext"
-                style="@style/KeepassDXStyle.SubTitle.Entry"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-4dp"
-                android:lines="1"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:singleLine="true"
+                android:textColor="#8C8C93"
+                android:textSize="14sp"
                 tools:text="Node SubTitle" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -97,16 +92,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                android:orientation="horizontal"/>
+                android:orientation="horizontal"
+                android:visibility="gone"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/node_meta"
-                style="@style/KeepassDXStyle.Meta.Entry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:lines="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:singleLine="true"
+                android:textColor="#8C8C93"
+                android:textSize="12sp"
+                android:visibility="gone"
                 tools:text="7543A7EAB2EA7CFD1394F1615EBEB08C" />
         </LinearLayout>
 
@@ -114,53 +113,55 @@
             android:id="@+id/node_options"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginLeft="12dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginRight="12dp"
-            android:gravity="end"
+            android:layout_marginEnd="20dp"
+            android:layout_marginRight="20dp"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal"
-            app:layout_constraintTop_toTopOf="@+id/node_container_info"
             app:layout_constraintBottom_toTopOf="@+id/node_path"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/node_container_info">
 
             <com.kunzisoft.keepass.view.OtpDisplayView
                 android:id="@+id/node_otp_display"
-                style="@style/KeepassDXStyle.Selectable.Item"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
                 android:paddingLeft="8dp"
                 android:paddingEnd="4dp"
-                android:paddingRight="4dp" />
+                android:paddingRight="4dp"
+                android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/node_attachment_icon"
-                style="@style/KeepassDXStyle.Icon.Entry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_attach_file_white_24dp" />
+                android:src="@drawable/ic_attach_file_white_24dp"
+                android:tint="#8C8C93"
+                android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/node_passkey_icon"
-                style="@style/KeepassDXStyle.Icon.Entry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_passkey_white_24dp" />
+                android:src="@drawable/ic_passkey_white_24dp"
+                android:tint="#8C8C93"
+                android:visibility="gone" />
 
         </LinearLayout>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/node_path"
-            style="@style/KeepassDXStyle.Meta.Entry.Important"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginRight="12dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginRight="20dp"
             android:layout_marginBottom="2dp"
-            android:maxLines="2"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#8C8C93"
+            android:textSize="12sp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -169,4 +170,14 @@
             tools:text="Database / Group A / Group B" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <View
+        android:id="@+id/row_divider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="#343441"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
