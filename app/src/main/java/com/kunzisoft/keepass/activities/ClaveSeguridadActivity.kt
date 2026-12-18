@@ -304,6 +304,13 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         azulejo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         if (aviso) {
             val admiracion = TextView(this)
+            // Mismo caso que el numero: sin parametros se estira y la
+            // exclamacion se pega al borde izquierdo del cuadro.
+            admiracion.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            admiracion.gravity = Gravity.CENTER
             admiracion.text = "!"
             admiracion.setTextColor(
                 ContextCompat.getColor(this, R.color.clave_tipo_nota_icono)
@@ -348,6 +355,14 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         circulo.setBackgroundResource(R.drawable.bg_vault_menu_circle)
         circulo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         val numero = TextView(this)
+        // Dentro de un LinearLayout vertical, un hijo sin parametros se estira a
+        // todo el ancho del circulo y su texto queda a la izquierda. Con ancho de
+        // su contenido y gravity centrado, el 0 y el 18 caen igual de centrados.
+        numero.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        numero.gravity = Gravity.CENTER
         numero.text = cuantos.toString()
         numero.setTextColor(
             ContextCompat.getColor(
