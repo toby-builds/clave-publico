@@ -22,9 +22,12 @@ anota() { echo "$*" | tee -a "$EVIDENCIA/corridas.txt"; }
 flujo() {
   local archivo="$1" nombre
   nombre=$(basename "$archivo" .yaml)
+  adb logcat -c 2>/dev/null || true
   timeout 400 maestro test "$archivo" > "$EVIDENCIA/maestro-$nombre.txt" 2>&1
   local codigo=$?
   if [ "$codigo" = "0" ]; then anota "OK $nombre"; else anota "FALLO $nombre (codigo $codigo)"; fi
+  adb logcat -d -v brief > "$EVIDENCIA/logcat-$nombre.txt" 2>/dev/null || true
+  grep -i -E 'ClaveGuardado|KDBX|Exception|keepass|Database' "$EVIDENCIA/logcat-$nombre.txt" 2>/dev/null | tail -25 > "$EVIDENCIA/traza-$nombre.txt" || true
   return $codigo
 }
 
