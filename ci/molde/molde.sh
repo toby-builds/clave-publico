@@ -217,6 +217,8 @@ correr_flujo() {
   # Maestro deja sus takeScreenshot donde le parece (junto al flujo o en la
   # raiz); se recogen todos para que la rama de capturas los tenga.
   find . -path ./.git -prune -o -name 'v*.png' -print -exec cp {} "$EVIDENCIA/" \; 2>/dev/null || true
+  # Las capturas del flujo se guardan en el telefono, en Pictures: se bajan.
+  adb pull /sdcard/Pictures/. "$EVIDENCIA/" > /dev/null 2>&1 || true
   # La ventana en XML: si un flujo falla, aqui se ve que habia en pantalla y
   # con que texto, sin tener que adivinar ni volver a lanzar la tanda.
   if adb shell uiautomator dump /sdcard/ventana.xml > /dev/null 2>&1; then
