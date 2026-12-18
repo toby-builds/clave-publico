@@ -408,11 +408,9 @@ class VaultListActivity : DatabaseActivity() {
         // Si el telefono ya tenia su identificador de avisos de una sesion
         // anterior, se manda al servidor en cuanto hay permiso de respaldo.
         com.kunzisoft.keepass.app.ClaveAvisos.asegurarSuscripcion(paraElRespaldo)
-        // Viniendo de un aviso de contraseña filtrada, se abre Seguridad.
-        if (com.kunzisoft.keepass.app.ClaveFiltradas.consumirPedidoDeSeguridad()) {
-            com.kunzisoft.keepass.app.ClaveFiltradas.olvidarPendientes(this)
-            abrirSeguridad()
-        }
+        // Viniendo de un aviso de contraseña filtrada, se abre la ficha de esa
+        // entrada; si ya no existe, Seguridad.
+        atenderAvisoPendiente()
         // La revisión de filtradas va poco a poco y por detrás: como mucho 10
         // prefijos nuevos por pasada, sin frenar nada, y avisa solo de lo nuevo.
         if (allRows.isNotEmpty()) {
@@ -667,14 +665,10 @@ class VaultListActivity : DatabaseActivity() {
         // detrás y no frena la lista.
         com.kunzisoft.keepass.app.ClaveFiltradas.revisarSiToca(this, entradasParaFiltradas())
 
-        // Si se llegó tocando un aviso de contraseña filtrada, se abre Seguridad
-        // de una vez. El extra se gasta para que no vuelva a saltar al girar.
-        if (intent.getBooleanExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, false)) {
-            intent.removeExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD)
-            // Ya lo vio: no se vuelve a poner al cerrar la bóveda.
-            com.kunzisoft.keepass.app.ClaveFiltradas.olvidarPendientes(this)
-            abrirSeguridad()
-        }
+        // Si se llegó tocando un aviso de contraseña filtrada, se atiende ahora
+        // que la lista ya tiene filas: abre esa ficha concreta, o Seguridad si
+        // la entrada ya no está.
+        atenderAvisoPendiente()
     }
 
     /**
@@ -686,15 +680,7 @@ class VaultListActivity : DatabaseActivity() {
         super.onNewIntent(intent)
         if (intent == null) return
         setIntent(intent)
-        if (!intent.getBooleanExtra(
-                com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, false
-            )
-        ) {
-            return
-        }
-        intent.removeExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD)
-        com.kunzisoft.keepass.app.ClaveFiltradas.olvidarPendientes(this)
-        abrirSeguridad()
+        atenderAvisoPendiente()
     }
 
     /**
@@ -721,7 +707,14 @@ class VaultListActivity : DatabaseActivity() {
     /** Nombre y contraseña de cada entrada viva, para la revisión de filtradas. */
     private fun entradasParaFiltradas(): List<com.kunzisoft.keepass.app.ClaveFiltradas.Entrada> =
         allRows.filter { !it.enPapelera }
-            .map { com.kunzisoft.keepass.app.ClaveFiltradas.Entrada(it.title, it.password) }
+            .map {
+                com.kunzisoft.keepass.app.ClaveFiltradas.Entrada(
+                    nombre = it.title,
+                    usuario = it.username,
+                    contrasena = it.password,
+                    id = it.nodeId?.toString().orEmpty()
+                )
+            }
 
     /**
      * KeePassDX pregunta "la base de datos cambio fuera de la app" cuando ve el
@@ -1483,6 +1476,66 @@ class VaultListActivity : DatabaseActivity() {
      * que se puede arreglar, para que al tocar una fila se vea su lista sin
      * volver a abrir la boveda.
      */
+    /**
+     * Atiende el encargo de un aviso de contraseña filtrada. Puede llegar de dos
+     * formas: en memoria (la app ya estaba abierta) o en el intent (se abrió
+     * desde el aviso). Se gasta una sola vez y solo cuando la lista tiene filas.
+     */
+    private fun atenderAvisoPendiente() {
+        if (allRows.isEmpty()) return
+        val filtradas = com.kunzisoft.keepass.app.ClaveFiltradas
+        val pedido = filtradas.consumirPedidoDeEntrada()
+        if (pedido != null) {
+            filtradas.olvidarPendientes(this)
+            abrirAvisoDeFiltrada(pedido.id, pedido.titulo, pedido.usuario)
+            return
+        }
+        if (filtradas.consumirPedidoDeSeguridad()) {
+            filtradas.olvidarPendientes(this)
+            abrirSeguridad()
+            return
+        }
+        val id = intent.getStringExtra(filtradas.ABRIR_ENTRADA_ID).orEmpty()
+        val titulo = intent.getStringExtra(filtradas.ABRIR_ENTRADA_TITULO).orEmpty()
+        val usuario = intent.getStringExtra(filtradas.ABRIR_ENTRADA_USUARIO).orEmpty()
+        val seguridad = intent.getBooleanExtra(filtradas.ABRIR_SEGURIDAD, false)
+        if (id.isEmpty() && !seguridad) return
+        // Se gasta el extra para que no vuelva a saltar al girar la pantalla.
+        intent.removeExtra(filtradas.ABRIR_ENTRADA_ID)
+        intent.removeExtra(filtradas.ABRIR_ENTRADA_TITULO)
+        intent.removeExtra(filtradas.ABRIR_ENTRADA_USUARIO)
+        intent.removeExtra(filtradas.ABRIR_SEGURIDAD)
+        filtradas.olvidarPendientes(this)
+        abrirAvisoDeFiltrada(id, titulo, usuario)
+    }
+
+    /**
+     * Abre la ficha de la entrada del aviso, con nombre, usuario y contraseña.
+     * Si esa entrada ya no está, cae en Seguridad.
+     */
+    private fun abrirAvisoDeFiltrada(id: String, titulo: String, usuario: String) {
+        val fila = if (id.isNotEmpty()) {
+            allRows.firstOrNull { it.nodeId?.toString() == id }
+        } else {
+            null
+        }
+        if (fila != null) {
+            // Se abre cuando la lista ya esta pintada, no en mitad de pintarla.
+            listView.post { abrirFicha(fila) }
+            return
+        }
+        // Sin identificador (aviso viejo) se busca por nombre y usuario.
+        val porNombre = allRows.firstOrNull {
+            !it.enPapelera && it.title == titulo &&
+                (usuario.isEmpty() || it.username == usuario)
+        }
+        if (porNombre != null) {
+            listView.post { abrirFicha(porNombre) }
+            return
+        }
+        abrirSeguridad()
+    }
+
     private fun abrirSeguridad() {
         val vivas = allRows.filter { !it.enPapelera }
         val debiles = vivas.filter { esDebil(it.password) }.take(300).map {

@@ -369,6 +369,23 @@ class ClaveUnlockActivity : DatabaseActivity() {
         ) {
             destino.putExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, true)
         }
+        // El aviso de filtradas trae también qué entrada hay que abrir.
+        intent.getStringExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_ID)
+            ?.takeIf { it.isNotEmpty() }?.let { id ->
+                destino.putExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_ID, id)
+                destino.putExtra(
+                    com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_TITULO,
+                    intent.getStringExtra(
+                        com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_TITULO
+                    ).orEmpty()
+                )
+                destino.putExtra(
+                    com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_USUARIO,
+                    intent.getStringExtra(
+                        com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_USUARIO
+                    ).orEmpty()
+                )
+            }
         startActivity(destino)
         finish()
     }
@@ -387,10 +404,22 @@ class ClaveUnlockActivity : DatabaseActivity() {
         fun intent(
             context: android.content.Context,
             create: Boolean,
-            abrirSeguridad: Boolean = false
+            abrirSeguridad: Boolean = false,
+            entradaId: String = "",
+            entradaTitulo: String = "",
+            entradaUsuario: String = ""
         ): Intent =
             Intent(context, ClaveUnlockActivity::class.java)
                 .putExtra(EXTRA_CREATE, create)
                 .putExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, abrirSeguridad)
+                .putExtra(com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_ID, entradaId)
+                .putExtra(
+                    com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_TITULO,
+                    entradaTitulo
+                )
+                .putExtra(
+                    com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_ENTRADA_USUARIO,
+                    entradaUsuario
+                )
     }
 }

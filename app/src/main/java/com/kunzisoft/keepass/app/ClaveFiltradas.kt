@@ -42,8 +42,16 @@ object ClaveFiltradas {
     /** Los avisos que siguen sin verse, para poder reponerlos si se borran. */
     private const val PENDIENTES = "pendientes"
 
-    /** Una entrada de la bóveda, con el nombre que se enseña si sale filtrada. */
-    data class Entrada(val nombre: String, val contrasena: String)
+    /**
+     * Una entrada de la bóveda. Lleva el usuario y el identificador para que el
+     * aviso diga de qué cuenta habla y pueda abrir esa ficha al tocarlo.
+     */
+    data class Entrada(
+        val nombre: String,
+        val usuario: String,
+        val contrasena: String,
+        val id: String = ""
+    )
 
     /**
      * Si ya hay una pasada en marcha. Al abrir la bóveda se llama dos veces
@@ -112,11 +120,11 @@ object ClaveFiltradas {
             try {
                 val vivas = entradas.filter { it.contrasena.isNotEmpty() }
                 if (vivas.isEmpty()) return@Thread
-                val nombresPorHash = HashMap<String, MutableList<String>>()
+                val entradasPorHash = HashMap<String, MutableList<Entrada>>()
                 for (e in vivas) {
-                    nombresPorHash.getOrPut(sha1(e.contrasena)) { mutableListOf() }.add(e.nombre)
+                    entradasPorHash.getOrPut(sha1(e.contrasena)) { mutableListOf() }.add(e)
                 }
-                val hashes = nombresPorHash.keys.toList()
+                val hashes = entradasPorHash.keys.toList()
                 val pendientes = hashes.filter { vecesDeCache(contexto, it) == null }
                 val espera = if (pendientes.isEmpty()) DIAS_CACHE * 24 else 6L
                 if (ultima > 0L && horas < espera) return@Thread
@@ -135,8 +143,16 @@ object ClaveFiltradas {
                     val cuantas = veces(contexto, sha)
                     hechos++
                     if (cuantas > 0 && !prefs.getBoolean(AVISADO + sha, false)) {
-                        val nombre = nombresPorHash[sha]?.firstOrNull().orEmpty()
-                        hallazgos.add(Hallazgo(nombre.ifEmpty { "Una contraseña" }, cuantas))
+                        val primera = entradasPorHash[sha]?.firstOrNull()
+                        hallazgos.add(
+                            Hallazgo(
+                                nombre = primera?.nombre?.takeIf { it.isNotEmpty() }
+                                    ?: "Una contraseña",
+                                usuario = primera?.usuario.orEmpty(),
+                                id = primera?.id.orEmpty(),
+                                veces = cuantas
+                            )
+                        )
                         prefs.edit().putBoolean(AVISADO + sha, true).apply()
                     }
                 }
@@ -159,8 +175,16 @@ object ClaveFiltradas {
     }
 
     /** Lo guardado de un prefijo, si está fresco. Sin red. */
-    /** Lo que hay que avisar: el nombre de la entrada y cuántas veces aparece. */
-    data class Hallazgo(val nombre: String, val veces: Int)
+    /**
+     * Lo que hay que avisar: el nombre, el usuario (para que se sepa de qué
+     * cuenta es), el identificador (para abrir esa ficha) y cuántas veces.
+     */
+    data class Hallazgo(
+        val nombre: String,
+        val usuario: String = "",
+        val id: String = "",
+        val veces: Int = 0
+    )
 
     /**
      * Un aviso por hallazgo NUEVO, con el nombre de la entrada. Si no hay nada
@@ -191,7 +215,7 @@ object ClaveFiltradas {
         val gestor = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         for (h in pendientes) {
             try {
-                gestor?.cancel(idDe(h.nombre))
+                gestor?.cancel(idDe(h))
             } catch (e: Exception) {
                 // nada que hacer
             }
@@ -200,13 +224,16 @@ object ClaveFiltradas {
             .remove(PENDIENTES).apply()
     }
 
-    private fun idDe(nombre: String): Int = ("clave-filtrada-" + nombre).hashCode()
+    private fun idDe(h: Hallazgo): Int =
+        ("clave-filtrada-" + h.nombre + "|" + h.usuario + "|" + h.id).hashCode()
 
     private fun guardarPendientes(context: Context, hallazgos: List<Hallazgo>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val ya = leerPendientes(context).associateBy { it.nombre }.toMutableMap()
-        for (h in hallazgos) ya[h.nombre] = h
-        val texto = ya.values.take(20).joinToString("\n") { it.nombre + "\u0001" + it.veces }
+        val ya = leerPendientes(context).associateBy { it.nombre + "|" + it.usuario }.toMutableMap()
+        for (h in hallazgos) ya[h.nombre + "|" + h.usuario] = h
+        val texto = ya.values.take(20).joinToString("\n") {
+            it.nombre + "\u0001" + it.usuario + "\u0001" + it.id + "\u0001" + it.veces
+        }
         prefs.edit().putString(PENDIENTES, texto).apply()
     }
 
@@ -214,11 +241,21 @@ object ClaveFiltradas {
         val texto = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(PENDIENTES, null) ?: return emptyList()
         return texto.split("\n").mapNotNull { linea ->
-            val corte = linea.indexOf('\u0001')
-            if (corte <= 0) return@mapNotNull null
-            val nombre = linea.substring(0, corte)
-            val veces = linea.substring(corte + 1).toIntOrNull() ?: return@mapNotNull null
-            Hallazgo(nombre, veces)
+            val partes = linea.split('\u0001')
+            when {
+                partes.size >= 4 -> Hallazgo(
+                    nombre = partes[0],
+                    usuario = partes[1],
+                    id = partes[2],
+                    veces = partes[3].toIntOrNull() ?: 0
+                )
+                // Formato viejo (solo nombre y veces): se sigue leyendo.
+                partes.size == 2 -> Hallazgo(
+                    nombre = partes[0],
+                    veces = partes[1].toIntOrNull() ?: 0
+                )
+                else -> null
+            }
         }
     }
 
@@ -235,20 +272,30 @@ object ClaveFiltradas {
                     "Avisa cuando una contraseña de la bóveda aparece en una filtración conocida."
                 gestor.createNotificationChannel(canal)
             }
-            val abre = PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, com.kunzisoft.keepass.activities.StartActivity::class.java)
-                    .putExtra(ABRIR_SEGURIDAD, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
             for (h in hallazgos) {
-                val texto = if (h.veces == 1) {
-                    "Aparece en una filtración conocida"
+                val cuantas = if (h.veces == 1) {
+                    "aparece en una filtración conocida"
                 } else {
-                    "Aparece " + h.veces + " veces en filtraciones conocidas"
+                    "aparece " + h.veces + " veces en filtraciones conocidas"
                 }
+                // El usuario va en el aviso para saber de qué cuenta habla; la
+                // contraseña no, que esto se lee en la pantalla de bloqueo.
+                val texto = if (h.usuario.isNotEmpty()) {
+                    h.usuario + " · " + cuantas
+                } else {
+                    cuantas.replaceFirstChar { it.uppercase() }
+                }
+                val abre = PendingIntent.getActivity(
+                    context,
+                    idDe(h),
+                    Intent(context, com.kunzisoft.keepass.activities.StartActivity::class.java)
+                        .putExtra(ABRIR_SEGURIDAD, true)
+                        .putExtra(ABRIR_ENTRADA_ID, h.id)
+                        .putExtra(ABRIR_ENTRADA_TITULO, h.nombre)
+                        .putExtra(ABRIR_ENTRADA_USUARIO, h.usuario)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
                 val aviso = NotificationCompat.Builder(context, CANAL)
                     .setSmallIcon(com.kunzisoft.keepass.R.drawable.notification_ic_clipboard_key_24dp)
                     .setContentTitle(h.nombre)
@@ -259,7 +306,7 @@ object ClaveFiltradas {
                     .setOnlyAlertOnce(true)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
-                gestor.notify(idDe(h.nombre), aviso)
+                gestor.notify(idDe(h), aviso)
                 android.util.Log.i("ClaveFiltradas", "aviso puesto: " + h.nombre + " x" + h.veces)
             }
         } catch (e: Exception) {
@@ -270,6 +317,10 @@ object ClaveFiltradas {
 
     /** La clave del extra con el que el aviso pide abrir la pantalla Seguridad. */
     const val ABRIR_SEGURIDAD = "abrir_seguridad"
+    /** Los datos de la entrada del aviso, para abrir su ficha concreta. */
+    const val ABRIR_ENTRADA_ID = "abrir_entrada_id"
+    const val ABRIR_ENTRADA_TITULO = "abrir_entrada_titulo"
+    const val ABRIR_ENTRADA_USUARIO = "abrir_entrada_usuario"
 
     /**
      * El aviso pide abrir Seguridad. Se pasa por aquí y no por un extra nuevo
@@ -281,6 +332,22 @@ object ClaveFiltradas {
 
     fun pedirAbrirSeguridad() {
         pedidoSeguridad = true
+    }
+
+    /** Qué ficha hay que abrir cuando llega un aviso con la app ya abierta. */
+    data class Pedido(val id: String, val titulo: String, val usuario: String)
+
+    @Volatile
+    private var pedidoEntrada: Pedido? = null
+
+    fun pedirAbrirEntrada(id: String, titulo: String, usuario: String) {
+        pedidoEntrada = Pedido(id, titulo, usuario)
+    }
+
+    fun consumirPedidoDeEntrada(): Pedido? {
+        val pedido = pedidoEntrada
+        pedidoEntrada = null
+        return pedido
     }
 
     fun consumirPedidoDeSeguridad(): Boolean {
