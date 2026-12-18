@@ -233,12 +233,13 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         fila.orientation = LinearLayout.HORIZONTAL
         fila.gravity = Gravity.CENTER_VERTICAL
         fila.setBackgroundResource(R.drawable.bg_field_clave)
-        fila.setPadding(dp(14), dp(14), dp(14), dp(14))
+        // Proton: 16 dp por los cuatro lados (PassItemDetailFieldRow.kt).
+        fila.setPadding(dp(16), dp(16), dp(16), dp(16))
         val parametros = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        parametros.bottomMargin = dp(10)
+        parametros.bottomMargin = dp(8)
         fila.layoutParams = parametros
         fila.isClickable = true
         fila.setOnClickListener { accion() }
@@ -247,9 +248,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         azulejo.orientation = LinearLayout.VERTICAL
         azulejo.gravity = Gravity.CENTER
         azulejo.setBackgroundResource(R.drawable.bg_clave_azulejo)
-        azulejo.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        azulejo.layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         val dibujo = ImageView(this)
-        dibujo.layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+        dibujo.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
         dibujo.setImageResource(icono)
         dibujo.setColorFilter(ContextCompat.getColor(this, R.color.clave_text2))
         azulejo.addView(dibujo)
@@ -257,20 +258,22 @@ class ClaveSeguridadActivity : AppCompatActivity() {
 
         val columna = LinearLayout(this)
         columna.orientation = LinearLayout.VERTICAL
-        columna.setPadding(dp(12), 0, dp(8), 0)
+        columna.setPadding(dp(16), 0, dp(8), 0)
         columna.layoutParams =
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
         val nombreVista = TextView(this)
         nombreVista.text = nombre
         nombreVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        nombreVista.textSize = 15f
+        // Titulo de la fila: body1 de Proton (16 sp).
+        nombreVista.textSize = 16f
         columna.addView(nombreVista)
 
         val fraseVista = TextView(this)
         fraseVista.text = frase
         fraseVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        fraseVista.textSize = 12f
+        // Frase de apoyo: body2 de Proton (14 sp).
+        fraseVista.textSize = 14f
         columna.addView(fraseVista)
         fila.addView(columna)
 
@@ -308,7 +311,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        parametros.bottomMargin = dp(10)
+        parametros.bottomMargin = dp(8)
         fila.layoutParams = parametros
         fila.isClickable = true
         fila.setOnClickListener { accion() }
@@ -321,13 +324,15 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         val nombreVista = TextView(this)
         nombreVista.text = nombre
         nombreVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-        nombreVista.textSize = 15f
+        // Titulo de la fila: body1 de Proton (16 sp).
+        nombreVista.textSize = 16f
         columna.addView(nombreVista)
 
         val fraseVista = TextView(this)
         fraseVista.text = frase
         fraseVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        fraseVista.textSize = 12f
+        // Frase de apoyo: body2 de Proton (14 sp).
+        fraseVista.textSize = 14f
         columna.addView(fraseVista)
         fila.addView(columna)
 
@@ -384,14 +389,15 @@ class ClaveSeguridadActivity : AppCompatActivity() {
 
             val columna = LinearLayout(this)
             columna.orientation = LinearLayout.VERTICAL
-            columna.setPadding(dp(12), 0, dp(8), 0)
+            columna.setPadding(dp(16), 0, dp(8), 0)
             columna.layoutParams =
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
             val nombreVista = TextView(this)
             nombreVista.text = nombre
             nombreVista.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
-            nombreVista.textSize = 15f
+            // Titulo de la fila: body1 de Proton (16 sp).
+        nombreVista.textSize = 16f
             nombreVista.maxLines = 1
             nombreVista.ellipsize = android.text.TextUtils.TruncateAt.END
             columna.addView(nombreVista)
