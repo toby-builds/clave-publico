@@ -1,0 +1,235 @@
+name: Version final (paquete oficial, firmada)
+
+# La version FINAL de Clave: el sabor "libre", que es el que sale con el paquete
+# oficial com.cesarronier.clave y el nombre de siempre, desde el mismo codigo del
+# clon que Toby aprobo. Firma con la llave permanente del repositorio y deja el
+# APK en la rama apk-final, para pasarselo sin entrar a la pagina de Actions.
+#
+# Dos cosas que NO se copian de la copia de prueba:
+#  - Firebase SI se queda. Con el paquete oficial hay cliente en
+#    google-services.json; si se quita el archivo, se pierden los avisos del
+#    portal (que es lo que hace despertar a la app cuando escribe el portal).
+#  - El paquete y el nombre son los oficiales, asi que monta encima de la app que
+#    Toby ya tiene (misma llave de firma) sin cambiar de "app" en el telefono.
+#
+# NO corre solo: se lanza a mano (Actions > Version final > Run workflow) cuando
+# Toby diga. El sabor de prueba sigue compilandose en su workflow de siempre.
+
+on:
+  workflow_dispatch:
+    inputs:
+      flujos:
+        description: "Flujos de Maestro a correr en el emulador, separados por espacios (vacio = no correr ninguno)"
+        required: false
+        default: "flujos/00-base.yaml flujos/contrasena.yaml flujos/dos-pasos.yaml flujos/codigos.yaml flujos/papelera.yaml flujos/bovedas.yaml flujos/importar-ente.yaml flujos/atras.yaml"
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK 36, build-tools 36, NDK 25.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;25.2.9519653" "cmake;3.22.1" > /dev/null
+
+      # Con el paquete oficial el cliente de Firebase existe: si falta el
+      # archivo, esta compilacion sale sin avisos del portal y no vale.
+      - name: Comprobar que Firebase va dentro
+        run: |
+          set -e
+          test -f app/google-services.json || {
+            echo "Falta app/google-services.json: sin el, la final no recibe los avisos del portal." >&2
+            exit 1
+          }
+          grep -q '"com.cesarronier.clave"' app/google-services.json || {
+            echo "google-services.json no trae el paquete com.cesarronier.clave." >&2
+            exit 1
+          }
+          echo "Firebase va dentro con el paquete oficial."
+
+      - name: Compilar la version final (sabor libre)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleLibreRelease --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee build.log
+
+      - name: Dejar el registro de la compilacion
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f build.log ]; then
+            rm -rf "$RUNNER_TEMP/logs" && mkdir -p "$RUNNER_TEMP/logs"
+            tail -c 400000 build.log > "$RUNNER_TEMP/logs/build.log" || true
+            cd "$RUNNER_TEMP/logs"
+            git init -q -b registro-build-final
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Registro de la compilacion final"
+            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" registro-build-final || true
+          fi
+
+      - name: Firmar con la llave permanente
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          set -e
+          if [ -z "${FIRMA_B64:-}" ]; then
+            echo "Falta el secreto ANDROID_SIGNING_B64 en este repositorio." >&2
+            echo "Sin el no se firma: no se usa otra llave, porque el APK no montaria encima del anterior." >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p apk "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          APK=$(ls app/build/outputs/apk/libre/release/*.apk | head -1)
+          echo "APK compilado: $APK"
+          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/firma/llave.jks" \
+            --ks-pass "file:$RUNNER_TEMP/firma/pass.txt" \
+            --key-pass "file:$RUNNER_TEMP/firma/pass.txt" \
+            --ks-key-alias "$(cat "$RUNNER_TEMP/firma/alias.txt")" \
+            --out apk/clave-final.apk apk/alineado.apk
+          rm -f apk/alineado.apk
+          "$BT/apksigner" verify apk/clave-final.apk
+          "$BT/apksigner" verify --print-certs apk/clave-final.apk | grep -m1 'SHA-256' || true
+          ls -l apk
+
+      - name: Dejar el APK final en una rama
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          rm -rf "$RUNNER_TEMP/apkrama" && mkdir -p "$RUNNER_TEMP/apkrama"
+          cp apk/clave-final.apk "$RUNNER_TEMP/apkrama/clave-final.apk"
+          HUELLA=$("$BT/apksigner" verify --print-certs apk/clave-final.apk | grep -m1 'SHA-256' | sed 's/.*digest: //')
+          SHA=$(sha256sum apk/clave-final.apk | cut -d' ' -f1)
+          BYTES=$(stat -c%s apk/clave-final.apk)
+          VCODE=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
+          VNAME=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
+          printf 'Clave, version final. Paquete com.cesarronier.clave, nombre "Clave".\nversionCode %s, versionName %s, %s bytes.\nsha256 %s\nCertificado de firma SHA-256: %s\nCompilada por GitHub Actions, corrida %s.\n' \
+            "$VCODE" "$VNAME" "$BYTES" "$SHA" "$HUELLA" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/apkrama/LEEME.txt"
+          cat "$RUNNER_TEMP/apkrama/LEEME.txt"
+          cd "$RUNNER_TEMP/apkrama"
+          git init -q -b apk-final
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "APK de la version final"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-final
+
+      - name: Subir el APK final
+        uses: actions/upload-artifact@v4
+        with:
+          name: clave-final
+          path: apk/*.apk
+          retention-days: 7
+          if-no-files-found: error
+
+  # Las pruebas de Maestro de la app oficial, sobre el APK final. Van aparte para
+  # que un flujo viejo no tape un APK bueno: si esta parte falla, el APK queda
+  # igual en su rama y el fallo se lee en capturas-final.
+  capturas:
+    needs: compilar
+    if: ${{ inputs.flujos != '' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Bajar el APK final
+        uses: actions/download-artifact@v4
+        with:
+          name: clave-final
+          path: apk
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y capturas
+        env:
+          APP_ID: com.cesarronier.clave
+          TEXTO_LISTO: "Crea tu contraseña maestra|Buscar en todos los elementos"
+          APK_GLOB: apk/*.apk
+          TOPE_FLUJO: 420
+          TOPE_TANDA: 2400
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb wait-for-device
+            # Sin red a proposito: la final viene con el respaldo automatico
+            # encendido y la boveda del emulador es de mentira. Asi no se sube
+            # nada al cubo de Toby desde una prueba.
+            adb shell cmd connectivity airplane-mode enable || true
+            adb push ci/demo-boveda.xml /sdcard/Download/ || true
+            adb push ci/demo-boveda.xml /sdcard/Documents/ || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
+            bash ci/molde/molde.sh ${{ inputs.flujos }}
+
+      - name: Dejar las capturas en la rama capturas-final
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp flujos/evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            for f in evidencia/logcat-*.txt; do
+              [ -f "$f" ] || continue
+              head -c 120000 "$f" > "$RUNNER_TEMP/rama/$(basename "$f")" || true
+            done
+          fi
+          if [ -z "$(ls -A "$RUNNER_TEMP/rama" 2>/dev/null)" ]; then
+            echo "La corrida no dejo capturas ni registro. Ultimo paso con problema: el emulador o los flujos." \
+              > "$RUNNER_TEMP/rama/SIN-EVIDENCIA.txt"
+          fi
+          cd "$RUNNER_TEMP/rama"
+          git init -q -b capturas-final
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas de la version final"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas-final

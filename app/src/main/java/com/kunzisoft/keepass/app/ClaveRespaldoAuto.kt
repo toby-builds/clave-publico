@@ -50,12 +50,17 @@ object ClaveRespaldoAuto {
     )
 
     /**
-     * Apagado de fábrica: la app no manda nada a ningun sitio por su cuenta
-     * hasta que la subida este probada contra el servidor del usuario.
+     * En la version final viene ENCENDIDO de fabrica: la restauracion en un
+     * telefono nuevo depende de que esa copia exista. En la copia de prueba va
+     * apagado, para que el robot de GitHub no suba bovedas de mentira al cubo
+     * de Toby en cada corrida.
      */
+    private val ENCENDIDO_DE_FABRICA =
+        com.kunzisoft.keepass.BuildConfig.BUILD_VERSION != "prueba"
+
     fun activo(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(ACTIVO, false)
+            .getBoolean(ACTIVO, ENCENDIDO_DE_FABRICA)
 
     fun activar(context: Context, encendido: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
