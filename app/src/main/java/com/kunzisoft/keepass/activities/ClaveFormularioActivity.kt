@@ -74,7 +74,9 @@ class ClaveFormularioActivity : DatabaseActivity() {
         val protegido: Boolean = false,
         val pista: String = "",
         /** La seccion que lo agrupa, si va dentro de una que se abre y se cierra. */
-        val seccion: String = ""
+        val seccion: String = "",
+        /** La tarjeta en la que va: los campos de la misma clave van juntos. */
+        val tarjeta: String = ""
     )
 
     private val vistas = LinkedHashMap<String, EditText>()
@@ -303,18 +305,16 @@ class ClaveFormularioActivity : DatabaseActivity() {
             Campo("extra_valor", "Otro campo (valor)", TEXTO, protegido = true),
             Campo("nota", "Nota", MULTILINEA)
         )
+        // El orden de Proton (CreateLoginScreen.kt): usuario, contraseña y la
+        // clave de dos pasos en la misma tarjeta; después el sitio, la nota y
+        // las etiquetas, cada uno en la suya.
         else -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "GitHub"),
-            Campo("usuario", "Usuario", TEXTO),
-            Campo("contrasena", "Contraseña", CONTRASENA, protegido = true),
-            Campo("sitio", "Sitio web", TEXTO, pista = "github.com"),
-            Campo(
-                "dos_pasos",
-                "Verificación en dos pasos (2FA)",
-                TEXTO,
-                pista = "Secreto Base32 o enlace otpauth://"
-            ),
-            Campo("nota", "Nota", MULTILINEA)
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("usuario", "Nombre de usuario", TEXTO, tarjeta = "credenciales"),
+            Campo("contrasena", "Contraseña", CONTRASENA, protegido = true, tarjeta = "credenciales"),
+            Campo("dos_pasos", "Clave secreta 2FA (TOTP)", TEXTO, tarjeta = "credenciales"),
+            Campo("sitio", "Sitio web", TEXTO, tarjeta = "sitio"),
+            Campo("nota", "Nota", MULTILINEA, tarjeta = "nota")
         )
     }
 
@@ -324,16 +324,8 @@ class ClaveFormularioActivity : DatabaseActivity() {
         if (tipo == TIPO_ALIAS) {
             // Como Proton: el alias se crea en el servicio, no aquí, y el
             // correo de reenvío se dice en la misma tarjeta.
-            val tarjeta = LinearLayout(this)
-            tarjeta.orientation = LinearLayout.VERTICAL
-            tarjeta.setBackgroundResource(R.drawable.bg_field_clave)
+            val tarjeta = nuevaTarjeta(contenedor)
             tarjeta.setPadding(dp(18), dp(14), dp(18), dp(14))
-            val parametros = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            parametros.bottomMargin = dp(8)
-            tarjeta.layoutParams = parametros
 
             val estado = TextView(this)
             estado.text = "Está por crear"
@@ -349,16 +341,25 @@ class ClaveFormularioActivity : DatabaseActivity() {
             reenvio.textSize = 12f
             reenvio.setPadding(0, dp(4), 0, 0)
             tarjeta.addView(reenvio)
-
-            contenedor.addView(tarjeta)
         }
+        // Como Proton: el nombre va en su propia tarjeta arriba, con la
+        // etiqueta pequeña y la letra grande, y los campos van después en
+        // tarjetas de filas, sin repetir el nombre del campo encima.
+        pintarTarjetaTitulo(contenedor)
+
         // Los campos van por secciones: las de identidad se abren y se cierran,
         // como las de Proton; el resto va corrido.
         var seccionActual = ""
         var destino = contenedor
+        var tarjeta: LinearLayout? = null
+        var claveTarjeta: String? = null
         camposConEtiquetas(tipo).forEach { campo ->
+            // El nombre ya está en la tarjeta de arriba.
+            if (campo.clave == "titulo") return@forEach
             if (campo.seccion != seccionActual) {
                 seccionActual = campo.seccion
+                tarjeta = null
+                claveTarjeta = null
                 if (seccionActual.isEmpty()) {
                     destino = contenedor
                 } else {
@@ -368,13 +369,74 @@ class ClaveFormularioActivity : DatabaseActivity() {
                     destino = caja
                 }
             }
-            pintarCampo(destino, campo)
+            // Cada grupo de campos en su tarjeta: las credenciales juntas, y el
+            // sitio, la nota y las etiquetas cada uno en la suya.
+            val aparte = if (campo.clave == "nota" || campo.clave == "etiquetas") {
+                campo.clave
+            } else {
+                ""
+            }
+            val clave = campo.seccion + "|" + campo.tarjeta + "|" + aparte
+            if (tarjeta == null || clave != claveTarjeta) {
+                tarjeta = nuevaTarjeta(destino)
+                claveTarjeta = clave
+            }
+            pintarFila(tarjeta!!, campo)
         }
         pintarAdjuntos(contenedor)
         val hueco = View(this)
         hueco.layoutParams = LinearLayout.LayoutParams(1, 120)
         contenedor.addView(hueco)
         huellaInicial = huella()
+    }
+
+    /** Una tarjeta de la hoja: el fondo de Proton y aire abajo. */
+    private fun nuevaTarjeta(padre: LinearLayout): LinearLayout {
+        val tarjeta = LinearLayout(this)
+        tarjeta.orientation = LinearLayout.VERTICAL
+        tarjeta.setBackgroundResource(R.drawable.bg_field_clave)
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametros.bottomMargin = dp(12)
+        tarjeta.layoutParams = parametros
+        padre.addView(tarjeta)
+        return tarjeta
+    }
+
+    /**
+     * La tarjeta del nombre, como la de Proton: "Título" pequeño y debajo el
+     * nombre en letra grande, con "Sin título" mientras no se escriba nada.
+     */
+    private fun pintarTarjetaTitulo(padre: LinearLayout) {
+        val tarjeta = nuevaTarjeta(padre)
+        tarjeta.setPadding(dp(18), dp(12), dp(18), dp(10))
+
+        val etiqueta = TextView(this)
+        etiqueta.text = "Título"
+        etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        etiqueta.textSize = 13f
+        etiqueta.letterSpacing = 0.01f
+        tarjeta.addView(etiqueta)
+
+        val entrada = EditText(this)
+        entrada.hint = "Sin título"
+        entrada.contentDescription = "Título"
+        entrada.setTextColor(ContextCompat.getColor(this, R.color.clave_text))
+        entrada.setHintTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        entrada.textSize = 24f
+        entrada.setTypeface(entrada.typeface, android.graphics.Typeface.BOLD)
+        entrada.setBackgroundResource(0)
+        entrada.setPadding(0, dp(2), 0, dp(2))
+        entrada.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        entrada.inputType = InputType.TYPE_CLASS_TEXT
+        entrada.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        tarjeta.addView(entrada)
+        vistas["titulo"] = entrada
     }
 
     /**
@@ -385,7 +447,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
         val cabecera = LinearLayout(this)
         cabecera.orientation = LinearLayout.HORIZONTAL
         cabecera.gravity = android.view.Gravity.CENTER_VERTICAL
-        cabecera.setPadding(0, dp(20), 0, dp(6))
+        cabecera.setPadding(dp(4), dp(20), dp(4), dp(6))
         cabecera.isClickable = true
 
         val titulo = TextView(this)
@@ -405,6 +467,13 @@ class ClaveFormularioActivity : DatabaseActivity() {
 
         val caja = LinearLayout(this)
         caja.orientation = LinearLayout.VERTICAL
+        caja.setBackgroundResource(R.drawable.bg_field_clave)
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametros.bottomMargin = dp(12)
+        caja.layoutParams = parametros
         cabecera.setOnClickListener {
             val abierta = caja.visibility == View.VISIBLE
             caja.visibility = if (abierta) View.GONE else View.VISIBLE
@@ -413,7 +482,6 @@ class ClaveFormularioActivity : DatabaseActivity() {
         return Pair(cabecera, caja)
     }
 
-    /** Una etiqueta y su caja con icono, como los campos de Proton. */
     /** Los campos de contraseña, para volver a taparlos al salir de la pantalla. */
     private val camposOcultos = mutableListOf<EditText>()
 
@@ -426,28 +494,54 @@ class ClaveFormularioActivity : DatabaseActivity() {
         }
     }
 
-    private fun pintarCampo(padre: LinearLayout, campo: Campo) {
-        val etiqueta = TextView(this)
-        etiqueta.text = campo.etiqueta.uppercase()
-        etiqueta.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
-        etiqueta.textSize = 11f
-        etiqueta.letterSpacing = 0.06f
-        etiqueta.setPadding(0, 18, 0, 8)
-        padre.addView(etiqueta)
+    /**
+     * Una fila de la tarjeta, como las de Proton: el icono del campo, el texto
+     * que dice qué es mientras está vacío y, si ya tiene algo escrito, el
+     * nombre del campo en pequeño encima para no perder de vista qué es.
+     */
+    private fun pintarFila(padre: LinearLayout, campo: Campo) {
+        // La raya entre filas, que empieza donde empieza el texto.
+        if (padre.childCount > 0) {
+            val cajaRaya = LinearLayout(this)
+            cajaRaya.setPadding(dp(18), 0, 0, 0)
+            val raya = View(this)
+            raya.setBackgroundColor(ContextCompat.getColor(this, R.color.clave_border))
+            raya.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+            )
+            cajaRaya.addView(raya)
+            padre.addView(cajaRaya)
+        }
 
-        val caja = LinearLayout(this)
-        caja.orientation = LinearLayout.HORIZONTAL
-        caja.gravity = android.view.Gravity.CENTER_VERTICAL
-        caja.setBackgroundResource(R.drawable.bg_field_clave)
-        caja.setPadding(28, 0, 12, 0)
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = android.view.Gravity.CENTER_VERTICAL
+        fila.minimumHeight = dp(56)
+        fila.setPadding(dp(18), 0, dp(8), 0)
+
         val glifo = ImageView(this)
-        glifo.layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+        val lado = dp(22)
+        glifo.layoutParams = LinearLayout.LayoutParams(lado, lado)
         glifo.setImageResource(iconoDeCampo(campo.clave))
         glifo.setColorFilter(ContextCompat.getColor(this, R.color.clave_text2))
-        caja.addView(glifo)
+        glifo.contentDescription = null
+        fila.addView(glifo)
+
+        val columna = LinearLayout(this)
+        columna.orientation = LinearLayout.VERTICAL
+        columna.layoutParams =
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        columna.setPadding(dp(16), dp(8), 0, dp(8))
+
+        val nombre = TextView(this)
+        nombre.text = campo.etiqueta
+        nombre.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
+        nombre.textSize = 12f
+        nombre.visibility = View.GONE
+        columna.addView(nombre)
 
         val entrada = EditText(this)
-        entrada.hint = campo.pista
+        entrada.hint = campo.etiqueta
         // Nombre accesible: es lo que leen el lector de pantalla y las pruebas.
         // El de las etiquetas lleva apellido para que no se confunda con la
         // etiqueta de arriba (que dice lo mismo).
@@ -457,11 +551,26 @@ class ClaveFormularioActivity : DatabaseActivity() {
         entrada.setHintTextColor(ContextCompat.getColor(this, R.color.clave_text2))
         entrada.textSize = 16f
         entrada.setBackgroundResource(0)
-        entrada.setPadding(24, 26, 12, 26)
+        entrada.setPadding(0, 0, 0, 0)
         entrada.layoutParams = LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        caja.addView(entrada)
+        columna.addView(entrada)
+        fila.addView(columna)
+
+        // El nombre del campo aparece solo cuando ya hay algo escrito: vacío,
+        // el texto de dentro ya dice qué es.
+        fun refrescarNombre() {
+            nombre.visibility = if (entrada.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+        refrescarNombre()
+        entrada.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = refrescarNombre()
+        })
+
         // La contraseña se puede generar aquí mismo.
         if (campo.clave == "contrasena") {
             val generar = TextView(this)
@@ -472,7 +581,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
             generar.setOnClickListener {
                 ClaveGenerador.mostrar(this) { nueva -> entrada.setText(nueva) }
             }
-            caja.addView(generar)
+            fila.addView(generar)
         }
         // El mismo ojo que ya tiene la pantalla de ver la entrada: se puede mirar
         // lo que se escribe, también al crear. Vuelve a ocultarse al salir de la
@@ -503,7 +612,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
                 ojo.alpha = if (revelado) 1f else 0.5f
                 camposOcultos.add(entrada)
             }
-            caja.addView(ojo)
+            fila.addView(ojo)
         }
         entrada.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         when (campo.tipo) {
@@ -517,11 +626,7 @@ class ClaveFormularioActivity : DatabaseActivity() {
             NUMERO -> entrada.inputType = InputType.TYPE_CLASS_NUMBER
             else -> entrada.inputType = InputType.TYPE_CLASS_TEXT
         }
-        caja.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        padre.addView(caja)
+        padre.addView(fila)
         vistas[campo.clave] = entrada
     }
 
