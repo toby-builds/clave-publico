@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
@@ -314,6 +315,24 @@ class VaultListActivity : DatabaseActivity() {
             startActivity(ClaveAjustesActivity.intent(this))
         }
         findViewById<View>(R.id.nav_add).setOnClickListener { showAddMenu() }
+
+        // Como Proton (PassHomeBottomBar.kt): el puesto de la barra que estas
+        // viendo va en el morado de accion y los demas en el color del texto.
+        // Esta pantalla es la de la lista, asi que el puesto encendido es ese.
+        listOf(
+            R.id.nav_list to true,
+            R.id.nav_shield to false,
+            R.id.nav_add to false,
+            R.id.nav_grid to false,
+            R.id.nav_profile to false
+        ).forEach { (id, activo) ->
+            findViewById<ImageView>(id).setColorFilter(
+                ContextCompat.getColor(
+                    this,
+                    if (activo) R.color.clave_accent else R.color.clave_text
+                )
+            )
+        }
         // El "+" de dentro de una boveda: la entrada nueva entra en esa boveda.
         findViewById<View>(R.id.vault_add).setOnClickListener { showAddMenu() }
 

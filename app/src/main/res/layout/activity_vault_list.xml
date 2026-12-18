@@ -15,8 +15,9 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="4dp">
 
             <ImageView
                 android:id="@+id/vault_menu"
@@ -26,47 +27,55 @@
                 android:padding="8dp"
                 android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
 
-            <!-- Como Proton: el nombre de lo que se esta viendo, con la flecha
-                 que abre la lista de bovedas, y el boton de crear a la derecha. -->
-            <TextView
-                android:id="@+id/vault_list_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:letterSpacing="0.01"
-                android:text="Todos los elementos"
-                android:textColor="@color/clave_text"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/vault_chevron"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:text="⌄"
-                android:textColor="@color/clave_text2"
-                android:textSize="18sp" />
-
-            <View
+            <!-- Como Proton (CollapsibleSearchTopBar.kt): el titulo va
+                 centrado entre el icono de la izquierda y la accion de la
+                 derecha, y la fila mide lo que mide el icono (40 dp), con 16 dp
+                 arriba. La letra es la "headline" de Proton: 20 sp, peso 700,
+                 interletra 0.01 em, alto de linea 24 sp (Typography.kt). -->
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
 
+                <TextView
+                    android:id="@+id/vault_list_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:letterSpacing="0.01"
+                    android:text="Todos los elementos"
+                    android:textColor="@color/clave_text"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/vault_chevron"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="⌄"
+                    android:textColor="@color/clave_text2"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- La accion de la derecha, con la letra de cuerpo de Proton
+                 (body1Medium: 16 sp, peso 500) y su morado de accion. -->
             <TextView
                 android:id="@+id/vault_crear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="8dp"
+                android:letterSpacing="0.03"
+                android:paddingStart="12dp"
                 android:paddingTop="8dp"
-                android:paddingEnd="8dp"
+                android:paddingEnd="12dp"
                 android:paddingBottom="8dp"
                 android:text="Crear"
-                android:textColor="@color/clave_accent_soft"
-                android:textSize="15sp"
+                android:textColor="@color/clave_accent"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <!-- Dentro de una boveda, el "+" para anadir una entrada a esa
@@ -87,7 +96,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
             android:background="@drawable/bg_search_field"
             android:gravity="center_vertical"
@@ -112,9 +121,10 @@
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
+                android:letterSpacing="0.03"
                 android:textColor="@color/clave_text"
                 android:textColorHint="@color/clave_text2"
-                android:textSize="14sp" />
+                android:textSize="16sp" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -132,14 +142,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:background="@color/clave_bg"
+            android:background="@color/clave_bar"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/nav_list"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:contentDescription="Elementos"
                 android:padding="0dp"
@@ -149,7 +159,7 @@
             <ImageView
                 android:id="@+id/nav_shield"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:contentDescription="Seguridad"
                 android:padding="0dp"
@@ -159,7 +169,7 @@
             <ImageView
                 android:id="@+id/nav_add"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:contentDescription="Nuevo elemento"
                 android:padding="0dp"
@@ -169,7 +179,7 @@
             <ImageView
                 android:id="@+id/nav_grid"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:contentDescription="Categorías"
                 android:padding="0dp"
@@ -179,7 +189,7 @@
             <ImageView
                 android:id="@+id/nav_profile"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="24dp"
                 android:layout_weight="1"
                 android:contentDescription="Perfil"
                 android:padding="0dp"

@@ -1,18 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paleta clara de Clave, medida en el codigo de Proton Pass, no a ojo.
+
+  Fuente: protonpass/android-pass, pass/common-ui/api/.../PassPalette.kt y
+  PassColors.kt (tema Light). Cada valor de aqui es el token de Proton que le
+  toca, con su nombre de alla al lado para poder comprobarlo:
+    clave_bg          = backgroundNorm            #FFFFFF
+    clave_surface     = backgroundNorm            #FFFFFF
+    clave_border      = inputBorderNorm           #EBEBEB  (BrightGray)
+    clave_text        = textNorm                  #333333  (DarkCharcoal)
+    clave_text2       = textWeak                  #666666  (GraniteGray)
+    clave_hint        = textHint                  #ADADAD  (SilverChalice)
+    clave_accent      = interactionNormMajor2     #6243E6  (ElectricIndigo)
+    clave_peligro     = signalDanger              #CC2D4F  (DingyDungeon)
+    clave_logo_box    = backgroundMedium          #EDEDED  (IvoryWhite)
+    clave_scrim       = backdrop                  #52000000 (Black32)
+    clave_verde       = signalSuccess             #007B58  (SpanishViridian)
+    clave_verde_suave = aliasInteractionNormMinor1 #D9F4EB (AzureishWhite)
+    clave_search_bg   = searchBarBackground       #F6F5F8  (Whisper)
+    clave_bar         = bottomBarBackground       #FFFFFF
+    clave_icon_weak   = textWeak                  #666666
+-->
 <resources>
-    <!-- Paleta clara: la que se usa cuando el telefono esta en modo claro. -->
-    <color name="clave_bg">#F7F7FB</color>
+    <color name="clave_bg">#FFFFFF</color>
     <color name="clave_surface">#FFFFFF</color>
-    <color name="clave_border">#E4E4EE</color>
-    <color name="clave_text">#1B1B2A</color>
-    <color name="clave_text2">#57576B</color>
-    <color name="clave_accent">#6D4AFF</color>
-    <color name="clave_accent_soft">#5B34E8</color>
+    <color name="clave_border">#EBEBEB</color>
+    <color name="clave_text">#333333</color>
+    <color name="clave_text2">#666666</color>
+    <color name="clave_hint">#ADADAD</color>
+    <color name="clave_accent">#6243E6</color>
+    <color name="clave_accent_soft">#6243E6</color>
     <color name="clave_accent_text">#FFFFFF</color>
-    <color name="clave_peligro">#C0304B</color>
-    <color name="clave_logo_box">#ECEBF5</color>
-    <color name="clave_scrim">#66000000</color>
-    <!-- El verde de la insignia de seguridad y de la boveda, como en Proton. -->
-    <color name="clave_verde">#0A6440</color>
-    <color name="clave_verde_suave">#DFF0E8</color>
+    <color name="clave_peligro">#CC2D4F</color>
+    <color name="clave_logo_box">#EDEDED</color>
+    <color name="clave_scrim">#52000000</color>
+    <color name="clave_verde">#007B58</color>
+    <color name="clave_verde_suave">#D9F4EB</color>
+    <color name="clave_search_bg">#F6F5F8</color>
+    <color name="clave_bar">#FFFFFF</color>
+    <color name="clave_icon_weak">#666666</color>
 </resources>

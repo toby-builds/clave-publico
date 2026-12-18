@@ -27,8 +27,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="Escribe tu contraseña"
+            android:letterSpacing="0.016"
             android:textColor="@color/clave_text"
-            android:textSize="30sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
@@ -37,8 +38,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="Es la única que tienes que recordar."
+            android:letterSpacing="0.03"
             android:textColor="@color/clave_text2"
-            android:textSize="15sp" />
+            android:textSize="16sp" />
 
         <EditText
             android:id="@+id/clave_password"
@@ -104,8 +106,8 @@
             android:gravity="center"
             android:text="Restaurar desde el respaldo cifrado"
             android:textAlignment="center"
-            android:textColor="@color/clave_accent_soft"
-            android:textSize="15sp"
+            android:textColor="@color/clave_accent"
+            android:textSize="16sp"
             android:visibility="gone" />
 
         <TextView
@@ -116,7 +118,7 @@
             android:gravity="center"
             android:textAlignment="center"
             android:text="Usar huella digital"
-            android:textColor="@color/clave_accent_soft"
-            android:textSize="15sp" />
+            android:textColor="@color/clave_accent"
+            android:textSize="16sp" />
     </LinearLayout>
 </ScrollView>
