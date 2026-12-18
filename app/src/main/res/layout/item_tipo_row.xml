@@ -17,6 +17,7 @@
         android:paddingBottom="10dp">
 
         <FrameLayout
+            android:id="@+id/tipo_caja"
             android:layout_width="@dimen/clave_icon_size"
             android:layout_height="@dimen/clave_icon_size"
             android:background="@drawable/bg_icono_tipo">
@@ -39,18 +40,21 @@
 
             <TextView
                 android:id="@+id/tipo_titulo"
-                style="@style/ClaveText.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface" />
+                android:letterSpacing="0.01"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/tipo_descripcion"
-                style="@style/ClaveText.Support"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:letterSpacing="0.02"
+                android:lineSpacingExtra="2sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
 

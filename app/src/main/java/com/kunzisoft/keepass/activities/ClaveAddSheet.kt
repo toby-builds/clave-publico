@@ -35,7 +35,12 @@ object ClaveAddSheet {
         /** Lo que abre el formulario. */
         val clave: String,
         /** El encabezado bajo el que sale; vacio es sin encabezado. */
-        val grupo: String = ""
+        val grupo: String = "",
+        /** Fondo de la caja del icono: cada tipo tiene el suyo en la hoja de
+         *  Proton (CreateItemBottomSheetContents.kt, el color del tipo). */
+        val fondo: Int = R.color.clave_tipo_otro_fondo,
+        /** El color del dibujo dentro de la caja. */
+        val tinte: Int = R.color.clave_tipo_otro_icono
     )
 
     // Textos oficiales en espanol del repo de Proton Pass:
@@ -46,13 +51,19 @@ object ClaveAddSheet {
     // fila cortada por el borde y había que desplazarla para llegar al final.
     // El resto vive dentro de "Más", como en Proton.
     val principales = listOf(
-        Tipo("Inicio de sesión", "Añadir detalles de inicio de sesión para una aplicación o sitio web", R.drawable.ic_tipo_login, ClaveFormularioActivity.TIPO_LOGIN),
-        Tipo("Alias", "Obtener un alias de correo electrónico para utilizarlo en nuevas aplicaciones", R.drawable.ic_tipo_alias, ClaveFormularioActivity.TIPO_ALIAS),
-        Tipo("Nota", "Anota un PIN, un código o una nota para ti mismo", R.drawable.ic_tipo_nota, ClaveFormularioActivity.TIPO_NOTA),
-        Tipo("Contraseña", "Genera una contraseña segura", R.drawable.ic_tipo_password, ClaveFormularioActivity.TIPO_PASSWORD),
-        Tipo("Tarjeta de crédito", "Almacena de forma segura tu información de pago.", R.drawable.ic_tipo_tarjeta, ClaveFormularioActivity.TIPO_TARJETA),
-        Tipo("Identidad", "Rellena tus datos personales.", R.drawable.ic_tipo_identidad, ClaveFormularioActivity.TIPO_IDENTIDAD),
-        Tipo("Más", "Clave SSH, WiFi, banco y el resto", R.drawable.ic_tipo_mas, MAS)
+        Tipo("Inicio de sesión", "Agregue detalles de inicio de sesión para una aplicación o sitio web", R.drawable.ic_tipo_login, ClaveFormularioActivity.TIPO_LOGIN,
+            fondo = R.color.clave_tipo_login_fondo, tinte = R.color.clave_tipo_login_icono),
+        Tipo("Alias", "Obtenga un alias de correo para usar en aplicaciones nuevas", R.drawable.ic_tipo_alias, ClaveFormularioActivity.TIPO_ALIAS,
+            fondo = R.color.clave_tipo_alias_fondo, tinte = R.color.clave_tipo_alias_icono),
+        Tipo("Nota", "Anote un PIN, un código o una nota para usted", R.drawable.ic_tipo_nota, ClaveFormularioActivity.TIPO_NOTA,
+            fondo = R.color.clave_tipo_nota_fondo, tinte = R.color.clave_tipo_nota_icono),
+        Tipo("Contraseña", "Genere una contraseña segura", R.drawable.ic_tipo_password, ClaveFormularioActivity.TIPO_PASSWORD,
+            fondo = R.color.clave_tipo_contrasena_fondo, tinte = R.color.clave_tipo_contrasena_icono),
+        Tipo("Tarjeta de crédito", "Almacene de forma segura su información de pago", R.drawable.ic_tipo_tarjeta, ClaveFormularioActivity.TIPO_TARJETA,
+            fondo = R.color.clave_tipo_tarjeta_fondo, tinte = R.color.clave_tipo_tarjeta_icono),
+        Tipo("Identidad", "Rellene sus datos personales.", R.drawable.ic_tipo_identidad, ClaveFormularioActivity.TIPO_IDENTIDAD,
+            fondo = R.color.clave_tipo_identidad_fondo, tinte = R.color.clave_tipo_identidad_icono),
+        Tipo("Más", "Guarde los datos de Wi-Fi, contraseña, SSH o personalícelo", R.drawable.ic_tipo_mas, MAS)
     )
 
     // Lo que hay dentro de "Más", con sus encabezados, y al final lo libre.
@@ -134,7 +145,18 @@ object ClaveAddSheet {
             }
             val row = LayoutInflater.from(context)
                 .inflate(R.layout.item_tipo_row, lista, false)
-            row.findViewById<ImageView>(R.id.tipo_icono).setImageResource(tipo.icono)
+            // Cada tipo con la caja de su color, como la hoja de Proton. Antes
+            // todas salian del mismo gris y el dibujo se perdia dentro.
+            row.findViewById<View>(R.id.tipo_caja)?.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(context, tipo.fondo)
+                )
+            row.findViewById<ImageView>(R.id.tipo_icono).apply {
+                setImageResource(tipo.icono)
+                imageTintList = android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(context, tipo.tinte)
+                )
+            }
             row.findViewById<TextView>(R.id.tipo_titulo).text = tipo.titulo
             row.findViewById<TextView>(R.id.tipo_descripcion).text = tipo.descripcion
             row.setOnClickListener { alElegir(tipo) }
