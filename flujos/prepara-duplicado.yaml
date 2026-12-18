@@ -1,5 +1,7 @@
 # Deja la boveda de prueba creada y con una entrada, para poder duplicarle el
-# identificador por fuera. La contrasena es la de siempre: ClavePrueba2026.
+# identificador por fuera. La creacion de la boveda se hace con el flujo de
+# siempre (00-base), que es el que ya esta probado; aqui solo se anade la
+# entrada.
 appId: com.cesarronier.clave
 ---
 - launchApp
@@ -10,27 +12,8 @@ appId: com.cesarronier.clave
     commands:
       - tapOn: "Wait"
 
-- extendedWaitUntil:
-    visible: "Crea tu contraseña maestra|Escribe tu contraseña|Buscar en todos los elementos"
-    timeout: 90000
-
-- runFlow:
-    when:
-      visible: "Crea tu contraseña maestra"
-    commands:
-      - tapOn: "Contraseña"
-      - inputText: "ClavePrueba2026"
-      - tapOn: "Repite la contraseña"
-      - inputText: "ClavePrueba2026"
-      - tapOn: "Crear"
-
-- runFlow:
-    when:
-      visible: "Escribe tu contraseña"
-    commands:
-      - tapOn: "Contraseña"
-      - inputText: "ClavePrueba2026"
-      - tapOn: "Entrar"
+# Crear la boveda (o entrar si ya existe).
+- runFlow: 00-base.yaml
 
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"
