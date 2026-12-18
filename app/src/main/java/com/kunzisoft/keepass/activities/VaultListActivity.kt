@@ -388,6 +388,9 @@ class VaultListActivity : DatabaseActivity() {
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
         pedirPermisoDeAvisos()
+        // Si el respaldo puso la copia del portal mientras la app estaba en
+        // segundo plano, se aplica ahora en la boveda abierta.
+        revisarCopiaDelPortal()
         // Si el telefono ya tenia su identificador de avisos de una sesion
         // anterior, se manda al servidor en cuanto hay permiso de respaldo.
         com.kunzisoft.keepass.app.ClaveAvisos.asegurarSuscripcion(paraElRespaldo)
@@ -420,19 +423,54 @@ class VaultListActivity : DatabaseActivity() {
     private val receptorRespaldo = object : android.content.BroadcastReceiver() {
         override fun onReceive(contexto: android.content.Context, intencion: android.content.Intent) {
             if (intencion.action != com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION) return
-            runOnUiThread {
-                try {
-                    if (mDatabase?.loaded == true) {
-                        mDatabaseViewModel.reloadDatabase(
-                            fixDuplicateUuid = false,
-                            forceReload = true
-                        )
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.w("ClaveRespaldoAuto", "no se pudo recargar", e)
-                }
-            }
+            runOnUiThread { revisarCopiaDelPortal() }
         }
+    }
+
+    /**
+     * Si el respaldo dejo la copia del portal en el archivo, se pone en la
+     * boveda abierta sin cerrar sesion. La llave ya esta en memoria, asi que no
+     * se pide la contrasena otra vez.
+     *
+     * Se mira al volver a la lista y tambien cuando el respaldo avisa. Dos
+     * senales: la nota que deja el respaldo al aplicar la copia, y la fecha del
+     * archivo, por si lo escribio otro camino (el trabajo diario, por ejemplo).
+     */
+    private fun revisarCopiaDelPortal() {
+        val respaldo = com.kunzisoft.keepass.app.ClaveRespaldoAuto
+        val ruta = respaldo.rutaDeLaBoveda(this)
+        if (ruta.isEmpty()) return
+        val archivo = java.io.File(ruta)
+        val cuando = if (archivo.exists()) archivo.lastModified() else 0L
+        val pendiente = respaldo.hayPendienteDeRecargar(this)
+        val visto = respaldo.bovedaVista(this)
+
+        val base = mDatabase
+        // Si la boveda abierta es otro archivo, este no es su asunto.
+        val nombreAbierto = base?.fileUri?.lastPathSegment.orEmpty()
+        if (nombreAbierto.isNotEmpty() && nombreAbierto != archivo.name) return
+        // Sin boveda abierta no hay nada que recargar: al abrirla se lee el
+        // archivo, que ya tiene la copia nueva.
+        if (base == null || !base.loaded) {
+            if (pendiente) respaldo.olvidarPendienteDeRecargar(this)
+            respaldo.marcarBovedaVista(this, cuando)
+            return
+        }
+
+        val cambioEnElArchivo = visto > 0L && cuando > 0L && cuando > visto
+        if (!pendiente && !cambioEnElArchivo) {
+            if (visto == 0L) respaldo.marcarBovedaVista(this, cuando)
+            return
+        }
+        // La copia del portal solo se pone cuando el telefono no tenia nada que
+        // perder, asi que esa nota manda. Con la sola fecha, si hay cambios sin
+        // guardar no se pisa nada: se reintenta al volver.
+        if (!pendiente && base.dataModifiedSinceLastLoading) return
+
+        respaldo.olvidarPendienteDeRecargar(this)
+        respaldo.marcarBovedaVista(this, cuando)
+        android.util.Log.i("ClaveRespaldoAuto", "recargando la boveda: copia del portal en el archivo")
+        mDatabaseViewModel.reloadDatabase(fixDuplicateUuid = false, forceReload = true)
     }
 
     override fun onStart() {
@@ -575,6 +613,34 @@ class VaultListActivity : DatabaseActivity() {
     ) {
         // Aqui si llega el aviso de que una accion termino, incluida la carga. Si la boveda
         // ya esta cargada y la lista se quedo sin filas, se rearma en este momento.
+        // La recarga trae entradas nuevas: se rehace la lista aunque ya tenga
+        // filas, que es justo el caso de la copia del portal.
+        val recarga = actionTask ==
+            com.kunzisoft.keepass.services.DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK
+        if (recarga && result.isSuccess && database.loaded && database.rootGroup != null) {
+            hayQueRecargar = true
+            onDatabaseRetrieved(database)
+            val ruta = com.kunzisoft.keepass.app.ClaveRespaldoAuto.rutaDeLaBoveda(this)
+            if (ruta.isNotEmpty()) {
+                com.kunzisoft.keepass.app.ClaveRespaldoAuto.marcarBovedaVista(
+                    this, java.io.File(ruta).lastModified()
+                )
+            }
+            return
+        }
+        // Un guardado cambia la fecha del archivo sin traer nada nuevo: se
+        // apunta para no confundirlo con una copia del portal.
+        if (actionTask ==
+            com.kunzisoft.keepass.services.DatabaseTaskNotificationService.ACTION_DATABASE_SAVE &&
+            result.isSuccess
+        ) {
+            val ruta = com.kunzisoft.keepass.app.ClaveRespaldoAuto.rutaDeLaBoveda(this)
+            if (ruta.isNotEmpty()) {
+                com.kunzisoft.keepass.app.ClaveRespaldoAuto.marcarBovedaVista(
+                    this, java.io.File(ruta).lastModified()
+                )
+            }
+        }
         if (database.loaded && database.rootGroup != null && allRows.isEmpty()) {
             hayQueRecargar = true
             onDatabaseRetrieved(database)

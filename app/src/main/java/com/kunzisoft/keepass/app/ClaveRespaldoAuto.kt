@@ -128,6 +128,40 @@ object ClaveRespaldoAuto {
         encolarSubida(context)
     }
 
+    // ---------------------------------------------------------------- nota del portal
+
+    /**
+     * Cuando el respaldo pone la copia del portal en el archivo, la boveda que
+     * esta abierta en la pantalla se queda con lo viejo. Esta nota dice "hay
+     * copia nueva puesta, falta enseñarla": la lista la mira al volver y
+     * recarga con la llave que ya tiene en memoria.
+     */
+    private fun prefsPortal(context: Context) =
+        context.getSharedPreferences("clave_portal", Context.MODE_PRIVATE)
+
+    fun marcarPendienteDeRecargar(context: Context) {
+        prefsPortal(context).edit().putBoolean("pendiente", true).apply()
+    }
+
+    fun hayPendienteDeRecargar(context: Context): Boolean =
+        prefsPortal(context).getBoolean("pendiente", false)
+
+    fun olvidarPendienteDeRecargar(context: Context) {
+        prefsPortal(context).edit().putBoolean("pendiente", false).apply()
+    }
+
+    /** La fecha del archivo la ultima vez que la app lo miro. */
+    fun marcarBovedaVista(context: Context, cuando: Long) {
+        if (cuando <= 0L) return
+        prefsPortal(context).edit().putLong("visto", cuando).apply()
+    }
+
+    fun bovedaVista(context: Context): Long = prefsPortal(context).getLong("visto", 0L)
+
+    /** El archivo de la boveda en el telefono, o vacio si no se sabe. */
+    fun rutaDeLaBoveda(context: Context): String =
+        ClaveRespaldoLlave.archivoGuardado(context)
+
     /**
      * Pide una subida en cuanto se guarda algo. Se llama desde el guardado de
      * la boveda: antes solo se pedia al entrar o salir de la lista, asi que
@@ -290,6 +324,9 @@ object ClaveRespaldoAuto {
         )
         val mensaje = "Copia del portal aplicada (" + copia.fecha + "): " + claro.size +
             " bytes. La del telefono quedo en " + aparte.name + ". No se subio nada."
+        // Queda anotado para que la pantalla recargue la boveda abierta en
+        // cuanto pueda, sin pedir la contrasena otra vez.
+        marcarPendienteDeRecargar(context)
         android.util.Log.i("ClaveRespaldoAuto", mensaje)
         // Se avisa a la pantalla para que recargue la boveda sin cerrarla, si
         // esta abierta.
@@ -300,11 +337,11 @@ object ClaveRespaldoAuto {
         } catch (e: Exception) {
             android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar a la pantalla", e)
         }
+        // Sin "cierra y vuelve a abrir": la boveda abierta se recarga sola.
         avisar(
             context,
             "Copia del portal aplicada",
-            "Se puso la copia del portal del " + copia.fecha +
-                ". Cierra y vuelve a abrir la boveda para verla."
+            "Se puso la copia del portal del " + copia.fecha + "."
         )
         return mensaje
     }
@@ -428,10 +465,12 @@ object ClaveRespaldoAuto {
             )
             val mensaje = "Copia puesta: " + elegida.name
             android.util.Log.i("ClaveRespaldoAuto", mensaje)
+            // La boveda abierta se recarga sola: no hay que cerrar y abrir.
+            marcarPendienteDeRecargar(context)
             avisar(
                 context,
                 "Copia puesta en la boveda",
-                "Se puso " + elegida.name + ". Cierra y vuelve a abrir la boveda para verla."
+                "Se puso " + elegida.name + "."
             )
             Resultado(true, mensaje, false)
         } catch (e: Exception) {
