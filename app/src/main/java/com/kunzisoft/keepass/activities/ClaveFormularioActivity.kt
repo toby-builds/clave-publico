@@ -251,13 +251,15 @@ class ClaveFormularioActivity : DatabaseActivity() {
             Campo("contrasena", "Contraseña", CONTRASENA, protegido = true),
             Campo("nota", "Nota", MULTILINEA)
         )
+        // Los nombres de Proton (CreateCardScreen.kt): los cinco campos de la
+        // tarjeta en una sola tarjeta, y la nota en la suya.
         TIPO_TARJETA -> listOf(
-            Campo("titulo", "Nombre", TEXTO, pista = "Tarjeta del banco"),
-            Campo("titular", "Titular", TEXTO),
-            Campo("numero", "Número de la tarjeta", NUMERO, protegido = true),
-            Campo("caducidad", "Caducidad (MM/AA)", NUMERO),
-            Campo("cvv", "CVV", NUMERO, protegido = true),
-            Campo("pin", "PIN", NUMERO, protegido = true),
+            Campo("titulo", "Nombre", TEXTO),
+            Campo("titular", "Titular de la tarjeta", TEXTO),
+            Campo("numero", "Número de tarjeta", NUMERO, protegido = true),
+            Campo("caducidad", "Fecha de expiración", NUMERO),
+            Campo("cvv", "Código de seguridad", NUMERO, protegido = true),
+            Campo("pin", "Código PIN", NUMERO, protegido = true),
             Campo("nota", "Nota", MULTILINEA)
         )
         // Como Proton: secciones que se abren y se cierran.
@@ -686,7 +688,10 @@ class ClaveFormularioActivity : DatabaseActivity() {
         "sitio" -> R.drawable.ic_web_white_24dp
         "nota" -> R.drawable.ic_tipo_nota
         "dos_pasos" -> R.drawable.ic_shield_white_24dp
-        "numero", "cvv", "caducidad", "pin" -> R.drawable.ic_tipo_tarjeta
+        "numero", "caducidad" -> R.drawable.ic_tipo_tarjeta
+        "titular" -> R.drawable.ic_person_white_24dp
+        "cvv" -> R.drawable.ic_shield_white_24dp
+        "pin" -> R.drawable.ic_nav_grid
         "nombre", "apellidos", "nacimiento", "documento" -> R.drawable.ic_person_white_24dp
         "direccion", "ciudad", "pais" -> R.drawable.ic_web_white_24dp
         "empresa", "cargo" -> R.drawable.ic_tipo_mas
