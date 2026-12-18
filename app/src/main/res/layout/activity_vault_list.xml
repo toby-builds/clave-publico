@@ -10,6 +10,8 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Barra superior al estilo CollapsibleSearchTopBar de Proton:
+             icono de cajon a la izquierda, titulo centrado y accion a la derecha. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,13 +27,9 @@
                 android:layout_height="40dp"
                 android:contentDescription="Bóvedas"
                 android:padding="8dp"
-                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_list"
+                android:tint="@color/clave_text" />
 
-            <!-- Como Proton (CollapsibleSearchTopBar.kt): el titulo va
-                 centrado entre el icono de la izquierda y la accion de la
-                 derecha, y la fila mide lo que mide el icono (40 dp), con 16 dp
-                 arriba. La letra es la "headline" de Proton: 20 sp, peso 700,
-                 interletra 0.01 em, alto de linea 24 sp (Typography.kt). -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -62,8 +60,6 @@
                     android:textSize="18sp" />
             </LinearLayout>
 
-            <!-- Proton lleva en la esquina una pildora morada con la palabra
-                 "Crear" (recorte 05-boton-crear). Se copia tal cual. -->
             <TextView
                 android:id="@+id/vault_crear"
                 android:layout_width="wrap_content"
@@ -78,8 +74,6 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <!-- Dentro de una boveda, el "+" para anadir una entrada a esa
-                 boveda, que es donde Toby lo buscaba. -->
             <ImageView
                 android:id="@+id/vault_add"
                 android:layout_width="40dp"
@@ -92,6 +86,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Campo de busqueda, con 20 dp de margen lateral. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -108,7 +103,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_search_clave" android:tint="@color/clave_text2" />
+                android:src="@drawable/ic_search_clave"
+                android:tint="@color/clave_text2" />
 
             <EditText
                 android:id="@+id/vault_search_input"
@@ -135,10 +131,7 @@
             android:clipToPadding="false"
             android:paddingTop="8dp" />
 
-        <!-- Barra de 56 dp, la medida de Proton (PassHomeBottomBar.kt), con los
-             iconos centrados. Medido sobre la captura de Proton de su telefono:
-             los centros caen en el mismo sitio (36/108/180/251/323 contra
-             35/107/179/250/322), asi que no hay que bajar nada. -->
+        <!-- Barra inferior de 56 dp con los cinco iconos de navegacion. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
@@ -154,7 +147,8 @@
                 android:contentDescription="Elementos"
                 android:padding="0dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_list" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_list"
+                android:tint="@color/clave_text" />
 
             <ImageView
                 android:id="@+id/nav_shield"
@@ -164,7 +158,8 @@
                 android:contentDescription="Seguridad"
                 android:padding="0dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_shield" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_shield"
+                android:tint="@color/clave_text" />
 
             <ImageView
                 android:id="@+id/nav_add"
@@ -174,7 +169,8 @@
                 android:contentDescription="Nuevo elemento"
                 android:padding="0dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_add_clave" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_add_clave"
+                android:tint="@color/clave_text" />
 
             <ImageView
                 android:id="@+id/nav_grid"
@@ -184,7 +180,8 @@
                 android:contentDescription="Categorías"
                 android:padding="0dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_grid" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_grid"
+                android:tint="@color/clave_text" />
 
             <ImageView
                 android:id="@+id/nav_profile"
@@ -194,7 +191,8 @@
                 android:contentDescription="Perfil"
                 android:padding="0dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_person" android:tint="@color/clave_text" />
+                android:src="@drawable/ic_nav_person"
+                android:tint="@color/clave_text" />
         </LinearLayout>
     </LinearLayout>
 
@@ -224,8 +222,6 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <!-- Las bovedas y las acciones del cajon, en una sola lista que se
-             puede desplazar: con dos lineas por fila no caben todas de una. -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
