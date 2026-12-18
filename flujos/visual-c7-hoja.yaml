@@ -1,0 +1,36 @@
+# La hoja de agregar, abierta y quieta: el molde saca la captura al terminar.
+appId: com.cesarronier.clave.prueba
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "isn't responding"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible: "Crea tu contraseña maestra|Escribe tu contraseña|Buscar en todos los elementos"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión|Nueva bóveda|Nueva nota"
+    timeout: 30000
