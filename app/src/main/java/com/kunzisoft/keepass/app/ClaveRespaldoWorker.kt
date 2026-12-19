@@ -16,17 +16,6 @@ class ClaveRespaldoWorker(
 
     override fun doWork(): Result {
         val contexto = applicationContext
-        // Primero las ordenes de Instinct: se escriben sin abrir la app y sin
-        // pedir huella. Va aparte del respaldo, asi que si esto falla el
-        // respaldo sigue igual, y al reves.
-        try {
-            val escritas = ClaveOrdenes.procesar(contexto)
-            if (escritas > 0) {
-                android.util.Log.i("ClaveOrdenes", "ordenes escritas: " + escritas)
-            }
-        } catch (e: Exception) {
-            android.util.Log.e("ClaveOrdenes", "las ordenes fallaron sin tocar el respaldo", e)
-        }
         if (!ClaveRespaldoAuto.activo(contexto)) {
             android.util.Log.i("ClaveRespaldoAuto", "trabajo: el respaldo automatico esta apagado")
             return Result.success()

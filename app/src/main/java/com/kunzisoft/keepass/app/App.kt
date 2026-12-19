@@ -38,6 +38,15 @@ class App : MultiDexApplication() {
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver)
 
+        // La cola de ordenes de Instinct tiene su propio trabajo de cada 15
+        // minutos, aparte del respaldo: asi se mira aunque el respaldo este
+        // apagado. Programarlo dos veces no lo duplica.
+        try {
+            ClaveOrdenesAuto.programar(this)
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveOrdenes", "no se pudo programar la cola", e)
+        }
+
         Stylish.load(this)
         // Tema de Clave: del sistema por defecto, o claro/oscuro si se eligio.
         ClaveTema.aplicar(this)
