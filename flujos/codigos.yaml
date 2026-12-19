@@ -28,15 +28,15 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Codigo Prueba"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby"
 - scrollUntilVisible:
     element:
-      text: "Verificación en dos pasos (2FA)"
+      text: "Clave secreta 2FA (TOTP)"
     direction: DOWN
     visibilityPercentage: 50
     timeout: 20000
-- tapOn: "Verificación en dos pasos (2FA)"
+- tapOn: "Clave secreta 2FA (TOTP)"
 - inputText: "JBSWY3DPEHPK3PXP"
 - tapOn:
     id: "form_guardar"

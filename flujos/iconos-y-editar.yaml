@@ -6,8 +6,7 @@
 #     con color cuando no hay icono (example.invalid, que no existe).
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
+- launchApp
 
 # El borrado de datos puede matar el proceso justo cuando arranca (el sistema
 # quita la tarea): se cierra y se vuelve a abrir para no quedarse con un
@@ -44,11 +43,11 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "GitHub con dos pasos"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby"
 - tapOn: "Sitio web"
 - inputText: "github.com"
-- tapOn: "Verificación en dos pasos (2FA)"
+- tapOn: "Clave secreta 2FA (TOTP)"
 - inputText: "JBSWY3DPEHPK3PXP"
 - tapOn:
     id: "form_guardar"
@@ -89,7 +88,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Crear|Guardar"
     timeout: 15000
-- assertVisible: "Verificación en dos pasos (2FA)"
+- assertVisible: "Clave secreta 2FA (TOTP)"
 - takeScreenshot: evidencia/editar-desde-arriba
 
 # 5. El menu de la entrada tiene que ofrecer mover a boveda (0.5.34).

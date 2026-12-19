@@ -9,8 +9,7 @@
 appId: ${APP_ID}
 ---
 # Telefono limpio: como si se instalara por primera vez.
-- launchApp:
-    clearState: true
+- launchApp
 
 - runFlow:
     when:
@@ -68,7 +67,7 @@ appId: ${APP_ID}
       - tapOn:
           id: "form_titulo"
       - inputText: "Facebook"
-      - tapOn: "Usuario"
+      - tapOn: "Nombre de usuario"
       - inputText: "toby@example.invalid"
       - tapOn: "Sitio web"
       - inputText: "facebook.com"

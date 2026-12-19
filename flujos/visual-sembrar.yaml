@@ -3,8 +3,15 @@
 # importacion una vez si y otra no.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
 
 - runFlow:
     when:
@@ -33,7 +40,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Netflix"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby@example.invalid"
 - tapOn: "Contraseña"
 - inputText: "Clave-Netflix-2026"
@@ -52,7 +59,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Google"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby.maiz@example.invalid"
 - tapOn: "Contraseña"
 - inputText: "Clave-Google-2026"
@@ -71,7 +78,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Amazon"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby@example.invalid"
 - tapOn: "Contraseña"
 - inputText: "Clave-Amazon-2026"

@@ -1,4 +1,4 @@
-# Cambiar la contraseña de la bóveda, con bóveda de prueba.
+# Cambiar la contraseña, con bóveda de prueba.
 #
 # Lo que comprueba, en orden:
 #   1. la fila de Ajustes y su pantalla, con la línea que aclara que esta
@@ -29,9 +29,9 @@ appId: ${APP_ID}
 - tapOn:
     id: "nav_profile"
 - extendedWaitUntil:
-    visible: "Cambiar la contraseña de la bóveda"
+    visible: "Cambiar la contraseña"
     timeout: 20000
-- tapOn: "Cambiar la contraseña de la bóveda"
+- tapOn: "Cambiar la contraseña"
 - extendedWaitUntil:
     visible: "Esta es la contraseña de tu bóveda de Contraseñas. No es la del ecosistema."
     timeout: 20000
@@ -102,9 +102,9 @@ appId: ${APP_ID}
 - tapOn:
     id: "nav_profile"
 - extendedWaitUntil:
-    visible: "Cambiar la contraseña de la bóveda"
+    visible: "Cambiar la contraseña"
     timeout: 20000
-- tapOn: "Cambiar la contraseña de la bóveda"
+- tapOn: "Cambiar la contraseña"
 - extendedWaitUntil:
     visible: "Contraseña actual"
     timeout: 20000

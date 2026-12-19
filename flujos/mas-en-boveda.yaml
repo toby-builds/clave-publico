@@ -2,8 +2,7 @@
 # boveda, no en "Sin clasificar". Se prueba sola, sin depender de otros flujos.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
+- launchApp
 
 - runFlow:
     when:
@@ -50,7 +49,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Dentro de Trabajo"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby"
 - tapOn:
     id: "form_guardar"

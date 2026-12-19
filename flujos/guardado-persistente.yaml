@@ -9,8 +9,7 @@
 # bóveda se escribió de verdad en el archivo.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
+- launchApp
 
 # 1. Primera vez: crear la contraseña maestra
 - runFlow:
@@ -43,7 +42,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "form_titulo"
 - inputText: "Prueba guardado"
-- tapOn: "Usuario"
+- tapOn: "Nombre de usuario"
 - inputText: "toby@example.invalid"
 - tapOn: "Sitio web"
 - inputText: "example.invalid"

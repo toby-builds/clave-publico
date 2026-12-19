@@ -8,6 +8,14 @@ appId: ${APP_ID}
 # y 150 ms despues "remove task"). El molde ya instala sobre emulador limpio.
 - stopApp
 - launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
 - runFlow:
     when:
       visible: "isn't responding"
