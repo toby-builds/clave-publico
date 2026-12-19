@@ -1,7 +1,7 @@
 # Las categorías nuevas: nombres de verdad, con su número, y al tocar una la
 # lista se queda solo con esas. Antes eran letras sueltas (A, B, C…) con un
 # número al lado.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -21,11 +21,13 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Entrada Login"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Entrada Login"
     timeout: 30000
@@ -39,11 +41,13 @@ appId: com.cesarronier.clave
 - extendedWaitUntil:
     visible: "Nota"
     timeout: 15000
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Nota Categoria"
 - tapOn: "Cuerpo de la nota"
 - inputText: "Una nota para que la categoria de notas no este vacia."
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Nota Categoria"
     timeout: 30000

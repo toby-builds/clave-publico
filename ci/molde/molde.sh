@@ -197,7 +197,12 @@ correr_flujo() {
   # sistema si lo guarda, y asi queda la prueba de que el aviso salio y decia.
   adb shell dumpsys notification --noredact > "$EVIDENCIA/avisos-antes-$nombre.txt" 2>/dev/null || true
   desde=$(date +%s)
-  timeout "$TOPE_FLUJO" maestro test "$archivo" > "$EVIDENCIA/maestro-$nombre.txt" 2>&1
+  # Arranque limpio en cada flujo: si el anterior dejo la app a medias (un
+  # formulario abierto, un dialogo), launchApp la retomaba ahi y el flujo
+  # fallaba en la primera comprobacion de la lista. Con la app parada, cada
+  # flujo empieza en la pantalla de desbloqueo, que es lo que sus pasos esperan.
+  adb shell am force-stop "$APP_ID" > /dev/null 2>&1 || true
+  timeout "$TOPE_FLUJO" maestro test -e APP_ID="$APP_ID" "$archivo" > "$EVIDENCIA/maestro-$nombre.txt" 2>&1
   local codigo=$?
   local tardo=$(( $(date +%s) - desde ))
   corridos=$((corridos+1))

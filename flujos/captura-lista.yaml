@@ -1,6 +1,6 @@
 # Deja la app en la lista de entradas, con una entrada de prueba creada.
 # La captura la saca el molde al terminar el flujo.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -34,13 +34,15 @@ appId: com.cesarronier.clave
       - tapOn:
           id: "nav_add"
       - tapOn: "Inicio de sesión"
-      - tapOn: "Nombre"
+      - tapOn:
+          id: "form_titulo"
       - inputText: "Facebook"
       - tapOn: "Usuario"
       - inputText: "toby@example.invalid"
       - tapOn: "Sitio web"
       - inputText: "facebook.com"
-      - tapOn: "Crear|Guardar"
+      - tapOn:
+          id: "form_guardar"
 
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"

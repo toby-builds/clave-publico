@@ -4,7 +4,7 @@
 # reiniciada, y al reiniciar se borran los avisos. Aquí se crea la entrada,
 # se cierra sesión y se vuelve a entrar (que es lo que dispara la pasada),
 # se mira Seguridad y por último el aviso.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 - runFlow:
@@ -22,13 +22,15 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Filtrada Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
 - tapOn: "Contraseña"
 - inputText: "password"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Filtrada Prueba"
     timeout: 20000

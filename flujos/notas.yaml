@@ -2,7 +2,7 @@
 #  1. se crea una nota con titulo y cuerpo desde el cajon;
 #  2. aparece en "Notas", su sitio propio, con su cuenta;
 #  3. al abrirla se ve el cuerpo que se escribio.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -33,12 +33,14 @@ appId: com.cesarronier.clave
 - extendedWaitUntil:
     visible: "Nota"
     timeout: 30000
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Nota de prueba"
 - tapOn: "Cuerpo de la nota"
 - inputText: "El cuerpo de la nota queda guardado y cifrado dentro de la boveda."
 - takeScreenshot: evidencia/nota-editor
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Nota de prueba"
     timeout: 30000

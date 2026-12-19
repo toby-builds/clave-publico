@@ -2,7 +2,7 @@
 #  1. se adjunta una imagen a una entrada nueva;
 #  2. queda guardada en la entrada (se ve al volver a abrirla);
 #  3. se puede abrir con el visor del telefono.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -21,7 +21,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Con adjunto"
 - tapOn: "Usuario"
 - inputText: "toby"
@@ -41,7 +42,8 @@ appId: com.cesarronier.clave
     visible: ".*se guarda al dar Guardar.*"
     timeout: 30000
 - takeScreenshot: evidencia/adjunto-en-formulario
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Con adjunto"
     timeout: 30000

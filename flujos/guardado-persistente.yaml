@@ -7,7 +7,7 @@
 # Crea un inicio de sesión, lo guarda, comprueba que está, cierra sesión, vuelve
 # a entrar, y al final MATA la app y la abre de cero: ahí es donde se ve si la
 # bóveda se escribió de verdad en el archivo.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
@@ -40,13 +40,15 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Prueba guardado"
 - tapOn: "Usuario"
 - inputText: "toby@example.invalid"
 - tapOn: "Sitio web"
 - inputText: "example.invalid"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Prueba guardado"
     timeout: 30000

@@ -5,7 +5,7 @@
 #     queda en 1, la entrada esta dentro y todo sigue igual al cerrar y abrir.
 #
 # Necesita la imagen de prueba que el workflow deja en /sdcard/Pictures.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -47,7 +47,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Logo DIAN"
 - tapOn: "Sitio web"
 - inputText: "muisca.dian.gov.co"
@@ -71,7 +72,8 @@ appId: com.cesarronier.clave
     visible: "Crear|Guardar"
     timeout: 15000
 - takeScreenshot: evidencia/recorte-en-formulario
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Logo DIAN"
     timeout: 30000

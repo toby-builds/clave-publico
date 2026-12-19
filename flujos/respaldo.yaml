@@ -4,7 +4,7 @@
 #  3. un cambio después de la subida del día (una entrada nueva) y la app al
 #     fondo: la copia vuelve a subir sola, sin esperar al día siguiente;
 #  4. "Detalles del respaldo" tiene lo técnico y la bajada de la última copia.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -62,9 +62,11 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Cambio Respaldo"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Cambio Respaldo"
     timeout: 30000

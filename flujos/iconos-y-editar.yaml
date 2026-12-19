@@ -4,7 +4,7 @@
 #     con los segundos que le quedan;
 #  3. la lista pinta el icono del sitio (aqui github.com, con red) y la inicial
 #     con color cuando no hay icono (example.invalid, que no existe).
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
@@ -41,7 +41,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "GitHub con dos pasos"
 - tapOn: "Usuario"
 - inputText: "toby"
@@ -49,7 +50,8 @@ appId: com.cesarronier.clave
 - inputText: "github.com"
 - tapOn: "Verificación en dos pasos (2FA)"
 - inputText: "JBSWY3DPEHPK3PXP"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "GitHub con dos pasos"
     timeout: 30000
@@ -58,11 +60,13 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Sin icono"
 - tapOn: "Sitio web"
 - inputText: "example.invalid"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Sin icono"
     timeout: 30000

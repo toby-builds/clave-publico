@@ -2,7 +2,7 @@
 #  1. dos entradas repetidas, y el sobrante se manda a la Papelera;
 #  2. la Papelera aparece en el cajon con lo que tiene dentro;
 #  3. desde ahi se borra para siempre y ya no queda.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -22,22 +22,26 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Papelera Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Papelera Prueba"
     timeout: 30000
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Papelera Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Papelera Prueba"
     timeout: 30000

@@ -1,7 +1,7 @@
 # Paso 1 de la tanda: siembra la boveda y termina en la lista. El molde saca la
 # captura con adb al terminar, asi que no se usan las de Maestro (no puede
 # escribir en /sdcard en Android 14).
-appId: com.cesarronier.clave.prueba
+appId: ${APP_ID}
 ---
 # Sin clearState: el borrado de datos deja la tarea vieja a medio quitar y el
 # sistema mata el proceso recien creado (logcat: "Force stopping ... clear data"
@@ -47,7 +47,8 @@ appId: com.cesarronier.clave.prueba
 - inputText: "Clave-Netflix-2026"
 - tapOn: "Sitio web"
 - inputText: "netflix.com"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Netflix"
     timeout: 30000

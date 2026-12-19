@@ -1,5 +1,5 @@
 # Etiquetas: se escriben al crear o editar y salen en la fila de la lista.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 - runFlow:
@@ -15,7 +15,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Con Etiquetas"
 - tapOn: "Contraseña"
 - inputText: "claveEtiquetas2026"
@@ -36,7 +37,8 @@ appId: com.cesarronier.clave
 # poder comprobarlo y para ver el formulario entero antes de guardar.
 - hideKeyboard
 - assertVisible: "casa, trabajo"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Con Etiquetas"
     timeout: 20000

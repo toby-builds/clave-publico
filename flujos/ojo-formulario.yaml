@@ -2,7 +2,7 @@
 #
 # Mismo control que en la pantalla de ver la entrada: se puede mirar lo que se
 # escribe y se vuelve a tapar.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 - runFlow:
@@ -18,7 +18,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Ojo Prueba"
 - tapOn: "Contraseña"
 - inputText: "claveOjo2026"
@@ -30,7 +31,8 @@ appId: com.cesarronier.clave
 # Y se vuelve a tapar.
 - tapOn: "Mostrar u ocultar"
 - assertNotVisible: "claveOjo2026"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Ojo Prueba"
     timeout: 20000

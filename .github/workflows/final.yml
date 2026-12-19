@@ -236,6 +236,10 @@ jobs:
             cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
             cp flujos/evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
             cp evidencia/corridas.txt evidencia/maestro-*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            # La ventana en XML de cada flujo: sin esto, cuando un flujo falla hay
+            # que adivinar con que texto quedo la pantalla. El molde ya la deja en
+            # evidencia/ventana-<flujo>.xml.
+            cp evidencia/ventana-*.xml "$RUNNER_TEMP/rama/" 2>/dev/null || true
             for f in evidencia/logcat-*.txt; do
               [ -f "$f" ] || continue
               head -c 120000 "$f" > "$RUNNER_TEMP/rama/$(basename "$f")" || true

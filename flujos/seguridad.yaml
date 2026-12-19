@@ -1,6 +1,6 @@
 # La pantalla Seguridad, después de quitar "Sin revisar": cuenta lo que la app
 # sabe de verdad y ya no hay marcas por sitio.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -20,13 +20,15 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Corta Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
 - tapOn: "Contraseña"
 - inputText: "abc123"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Corta Prueba"
     timeout: 30000

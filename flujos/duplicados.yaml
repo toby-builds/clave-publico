@@ -2,7 +2,7 @@
 #  1. dos entradas con el mismo nombre y usuario se agrupan;
 #  2. la vista previa dice cual se queda y cual sobra, sin tocar nada;
 #  3. "Borrar sobrantes" manda el sobrante a la Papelera, de donde se recupera.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -22,22 +22,26 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Repetido Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Repetido Prueba"
     timeout: 30000
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Repetido Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Repetido Prueba"
     timeout: 30000

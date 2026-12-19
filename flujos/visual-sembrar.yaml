@@ -1,7 +1,7 @@
 # Siembra la copia de PRUEBA con tres entradas de mentira usando el boton +.
 # No usa el selector de archivos del sistema, que es lo que hacia fallar la
 # importacion una vez si y otra no.
-appId: com.cesarronier.clave.prueba
+appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
@@ -30,7 +30,8 @@ appId: com.cesarronier.clave.prueba
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Netflix"
 - tapOn: "Usuario"
 - inputText: "toby@example.invalid"
@@ -38,7 +39,8 @@ appId: com.cesarronier.clave.prueba
 - inputText: "Clave-Netflix-2026"
 - tapOn: "Sitio web"
 - inputText: "netflix.com"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"
     timeout: 30000
@@ -47,7 +49,8 @@ appId: com.cesarronier.clave.prueba
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Google"
 - tapOn: "Usuario"
 - inputText: "toby.maiz@example.invalid"
@@ -55,7 +58,8 @@ appId: com.cesarronier.clave.prueba
 - inputText: "Clave-Google-2026"
 - tapOn: "Sitio web"
 - inputText: "accounts.google.com"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Buscar en todos los elementos"
     timeout: 30000
@@ -64,7 +68,8 @@ appId: com.cesarronier.clave.prueba
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Amazon"
 - tapOn: "Usuario"
 - inputText: "toby@example.invalid"
@@ -72,7 +77,8 @@ appId: com.cesarronier.clave.prueba
 - inputText: "Clave-Amazon-2026"
 - tapOn: "Sitio web"
 - inputText: "amazon.com"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Amazon"
     timeout: 30000

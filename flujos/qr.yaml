@@ -6,7 +6,7 @@
 #
 # Las dos imágenes las deja el molde en /sdcard/Download al preparar el
 # emulador (ci/prueba-qr.png y ci/prueba-qr-sitio.png).
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - stopApp
 - launchApp
@@ -83,7 +83,8 @@ appId: com.cesarronier.clave
 - takeScreenshot: evidencia/qr-sitio-formulario
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 # Al guardar se vuelve a la lista y la entrada nueva queda la última, por debajo
 # de las que ya había: se baja hasta ella en vez de exigirla en pantalla.
 - scrollUntilVisible:

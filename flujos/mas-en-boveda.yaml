@@ -1,6 +1,6 @@
 # El "+" de dentro de una boveda: la entrada nueva tiene que entrar en ESA
 # boveda, no en "Sin clasificar". Se prueba sola, sin depender de otros flujos.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
@@ -47,11 +47,13 @@ appId: com.cesarronier.clave
     visible: "Inicio de sesión"
     timeout: 15000
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Dentro de Trabajo"
 - tapOn: "Usuario"
 - inputText: "toby"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Dentro de Trabajo"
     timeout: 30000

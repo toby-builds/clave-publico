@@ -5,7 +5,7 @@
 #  3. la cuenta atrás baja sola, segundo a segundo;
 #  4. al llegar a cero empieza otra ventana de 30 segundos, o sea que el código
 #     cambia. Las dos capturas (codigos-5s y codigos-nuevo) lo enseñan.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -25,7 +25,8 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Codigo Prueba"
 - tapOn: "Usuario"
 - inputText: "toby"
@@ -37,7 +38,8 @@ appId: com.cesarronier.clave
     timeout: 20000
 - tapOn: "Verificación en dos pasos (2FA)"
 - inputText: "JBSWY3DPEHPK3PXP"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Codigo Prueba"
     timeout: 30000

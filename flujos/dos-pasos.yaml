@@ -2,7 +2,7 @@
 #  1. el codigo va arriba de la ficha, grande, en monoespaciada y por grupos;
 #  2. el anillo se vacia con los segundos y cambia de color al final;
 #  3. tocarlo o el boton lo copia.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 # Se cierra del todo antes: si el flujo anterior dejo el cajon abierto, la
 # entrada no estaria a la vista.
@@ -26,11 +26,13 @@ appId: com.cesarronier.clave
 - tapOn:
     id: "nav_add"
 - tapOn: "Inicio de sesión"
-- tapOn: "Nombre"
+- tapOn:
+    id: "form_titulo"
 - inputText: "Dos pasos prueba"
 - tapOn: "Verificación en dos pasos (2FA)"
 - inputText: "JBSWY3DPEHPK3PXP"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Dos pasos prueba"
     timeout: 30000

@@ -3,7 +3,7 @@
 # enseñar la B. Antes se quedaba la A para siempre (la cache de lo dibujado).
 #
 # Necesita las dos imagenes de prueba en /sdcard/Pictures.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -40,7 +40,8 @@ appId: com.cesarronier.clave
 - extendedWaitUntil:
     visible: "Crear|Guardar"
     timeout: 30000
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 # Se abrio desde la ficha, asi que al guardar se vuelve a la ficha.
 - extendedWaitUntil:
     visible: "Editar"
@@ -73,7 +74,8 @@ appId: com.cesarronier.clave
 - extendedWaitUntil:
     visible: "Crear|Guardar"
     timeout: 30000
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Editar"
     timeout: 30000

@@ -1,7 +1,7 @@
 # Recarga de la lista (0.5.78): deja la boveda abierta con una entrada nueva,
 # para despues reponer por fuera una copia sin ella y ver si la lista se
 # entera sola, sin cerrar la boveda.
-appId: com.cesarronier.clave.prueba
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -39,7 +39,8 @@ appId: com.cesarronier.clave.prueba
 - tapOn: "Inicio de sesión"
 - tapOn: "^Título$"
 - inputText: "AlfaRecarga"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "AlfaRecarga"
     timeout: 30000

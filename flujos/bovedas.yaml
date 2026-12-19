@@ -5,7 +5,7 @@
 #  4. en la papelera, ademas de restaurar, se puede borrar para siempre.
 #
 # Va la ultima: renombra "Personal" y borra lo que otras pruebas dejan.
-appId: com.cesarronier.clave
+appId: ${APP_ID}
 ---
 - launchApp
 
@@ -39,7 +39,8 @@ appId: com.cesarronier.clave
 - tapOn: "Nombre de la bóveda"
 - eraseText: 40
 - inputText: "Personal 2"
-- tapOn: "Crear|Guardar"
+- tapOn:
+    id: "form_guardar"
 - extendedWaitUntil:
     visible: "Personal 2"
     timeout: 15000
