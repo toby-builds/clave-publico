@@ -224,10 +224,9 @@ object ClaveOrdenes {
         val maestra = ClaveOrdenLlave.cargar(context) ?: return "error: no se pudo abrir la llave"
         val base = ContextualDatabase()
         val directorio = context.getBinaryDir()
-        var credencial: com.kunzisoft.keepass.database.MasterCredential? = null
+        val credencial = MainCredential(password = maestra.copyOf())
+            .toMasterCredential(context.contentResolver)
         try {
-            credencial = MainCredential(password = maestra.copyOf())
-                .toMasterCredential(context.contentResolver)
             base.fileUri = Uri.fromFile(archivo)
             base.loadData(
                 databaseStream = FileInputStream(archivo),
@@ -272,7 +271,7 @@ object ClaveOrdenes {
             } catch (_: Exception) {
             }
             try {
-                credencial?.clear()
+                credencial.clear()
             } catch (_: Exception) {
             }
             java.util.Arrays.fill(maestra, '\u0000')
