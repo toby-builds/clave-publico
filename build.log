@@ -1,0 +1,315 @@
+Downloading https://services.gradle.org/distributions/gradle-8.14.2-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+
+Welcome to Gradle 8.14.2!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: :app:assemblePruebaRelease
+> Task :database:preBuild UP-TO-DATE
+> Task :icon-pack:preBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :crypto:preBuild UP-TO-DATE
+> Task :crypto:preReleaseBuild UP-TO-DATE
+> Task :app:prePruebaReleaseBuild UP-TO-DATE
+> Task :app:mergePruebaReleaseJniLibFolders
+> Task :crypto:configureCMakeRelWithDebInfo[x86_64]
+> Task :crypto:configureCMakeRelWithDebInfo[arm64-v8a]
+> Task :crypto:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :crypto:configureCMakeRelWithDebInfo[x86]
+> Task :crypto:buildCMakeRelWithDebInfo[x86_64]
+> Task :crypto:mergeReleaseJniLibFolders
+> Task :database:preReleaseBuild UP-TO-DATE
+> Task :crypto:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :icon-pack:preReleaseBuild UP-TO-DATE
+> Task :database:mergeReleaseJniLibFolders
+> Task :database:mergeReleaseNativeLibs NO-SOURCE
+> Task :icon-pack:mergeReleaseJniLibFolders
+> Task :crypto:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :icon-pack:classic:preBuild UP-TO-DATE
+> Task :icon-pack:classic:preReleaseBuild UP-TO-DATE
+> Task :crypto:buildCMakeRelWithDebInfo[x86]
+> Task :icon-pack:mergeReleaseNativeLibs NO-SOURCE
+> Task :icon-pack:copyReleaseJniLibsProjectOnly
+> Task :database:copyReleaseJniLibsProjectOnly
+> Task :crypto:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :icon-pack:classic:mergeReleaseJniLibFolders
+> Task :icon-pack:material:preBuild UP-TO-DATE
+> Task :icon-pack:material:preReleaseBuild UP-TO-DATE
+> Task :icon-pack:classic:mergeReleaseNativeLibs NO-SOURCE
+> Task :crypto:generateReleaseResValues
+> Task :icon-pack:classic:copyReleaseJniLibsProjectOnly
+> Task :icon-pack:material:mergeReleaseJniLibFolders
+> Task :crypto:generateReleaseResources
+> Task :icon-pack:material:mergeReleaseNativeLibs NO-SOURCE
+> Task :crypto:processReleaseNavigationResources
+> Task :icon-pack:material:copyReleaseJniLibsProjectOnly
+> Task :database:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :database:generateReleaseResValues
+> Task :crypto:mergeReleaseNativeLibs
+> Task :crypto:javaPreCompileRelease
+> Task :database:generateReleaseResources
+> Task :crypto:copyReleaseJniLibsProjectOnly
+> Task :database:processReleaseNavigationResources
+> Task :database:javaPreCompileRelease
+> Task :database:packageReleaseResources
+> Task :crypto:packageReleaseResources
+> Task :icon-pack:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :icon-pack:generateReleaseResValues
+> Task :icon-pack:generateReleaseResources
+> Task :icon-pack:packageReleaseResources
+> Task :icon-pack:processReleaseNavigationResources
+> Task :icon-pack:parseReleaseLocalResources
+> Task :icon-pack:classic:generateReleaseResValues
+> Task :database:parseReleaseLocalResources
+> Task :icon-pack:classic:generateReleaseResources
+> Task :icon-pack:classic:processReleaseNavigationResources
+> Task :icon-pack:material:generateReleaseResValues
+> Task :icon-pack:material:generateReleaseResources
+> Task :crypto:parseReleaseLocalResources
+> Task :icon-pack:classic:packageReleaseResources
+> Task :icon-pack:classic:parseReleaseLocalResources
+> Task :crypto:generateReleaseRFile
+> Task :icon-pack:classic:generateReleaseRFile
+> Task :database:generateReleaseRFile
+> Task :icon-pack:material:processReleaseNavigationResources
+> Task :icon-pack:classic:javaPreCompileRelease
+> Task :icon-pack:classic:compileReleaseJavaWithJavac NO-SOURCE
+> Task :icon-pack:classic:bundleLibCompileToJarRelease
+> Task :icon-pack:material:javaPreCompileRelease
+> Task :icon-pack:javaPreCompileRelease
+> Task :icon-pack:classic:bundleLibRuntimeToJarRelease
+> Task :app:mergePruebaReleaseNativeLibs
+
+> Task :app:stripPruebaReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libaes.so, libargon2.so. Run with --info option to learn more.
+
+> Task :app:extractPruebaReleaseNativeSymbolTables
+> Task :app:mergePruebaReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generatePruebaReleaseBuildConfig
+> Task :icon-pack:material:packageReleaseResources
+> Task :icon-pack:material:parseReleaseLocalResources
+> Task :icon-pack:material:generateReleaseRFile
+> Task :crypto:writeReleaseAarMetadata
+> Task :icon-pack:material:compileReleaseJavaWithJavac NO-SOURCE
+> Task :icon-pack:generateReleaseRFile
+> Task :icon-pack:material:bundleLibCompileToJarRelease
+> Task :database:writeReleaseAarMetadata
+> Task :app:checkPruebaReleaseDuplicateClasses
+> Task :icon-pack:material:bundleLibRuntimeToJarRelease
+> Task :icon-pack:writeReleaseAarMetadata
+> Task :icon-pack:classic:writeReleaseAarMetadata
+> Task :icon-pack:material:writeReleaseAarMetadata
+> Task :app:checkPruebaReleaseAarMetadata
+> Task :app:generatePruebaReleaseResValues
+> Task :app:processPruebaReleaseNavigationResources
+> Task :app:mapPruebaReleaseSourceSetPaths
+> Task :app:extractPruebaReleaseSupportedLocales
+> Task :crypto:extractReleaseSupportedLocales
+> Task :database:extractReleaseSupportedLocales
+> Task :icon-pack:extractReleaseSupportedLocales
+> Task :icon-pack:classic:extractReleaseSupportedLocales
+> Task :icon-pack:material:extractReleaseSupportedLocales
+> Task :app:compilePruebaReleaseNavigationResources
+> Task :app:generatePruebaReleaseLocaleConfig
+> Task :app:createPruebaReleaseCompatibleScreenManifests
+> Task :app:generatePruebaReleaseResources
+> Task :app:extractDeepLinksPruebaRelease
+> Task :crypto:extractDeepLinksRelease
+> Task :crypto:processReleaseManifest
+> Task :database:extractDeepLinksRelease
+> Task :database:processReleaseManifest
+> Task :icon-pack:extractDeepLinksRelease
+> Task :icon-pack:processReleaseManifest
+> Task :icon-pack:classic:extractDeepLinksRelease
+> Task :icon-pack:classic:processReleaseManifest
+> Task :icon-pack:material:extractDeepLinksRelease
+> Task :icon-pack:material:processReleaseManifest
+> Task :app:processPruebaReleaseMainManifest
+> Task :app:processPruebaReleaseManifest
+> Task :app:processPruebaReleaseManifestForPackage
+> Task :crypto:compileReleaseLibraryResources
+> Task :database:compileReleaseLibraryResources
+> Task :icon-pack:compileReleaseLibraryResources
+> Task :icon-pack:classic:compileReleaseLibraryResources
+> Task :icon-pack:material:compileReleaseLibraryResources
+> Task :app:javaPreCompilePruebaRelease
+> Task :app:mergePruebaReleaseResources
+> Task :app:desugarPruebaReleaseFileDependencies
+> Task :app:mergePruebaReleaseStartupProfile
+> Task :icon-pack:compileReleaseKotlin
+> Task :icon-pack:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:processPruebaReleaseResources
+> Task :crypto:compileReleaseKotlin
+> Task :app:mergeExtDexPruebaRelease
+> Task :icon-pack:bundleLibRuntimeToJarRelease
+> Task :icon-pack:bundleLibCompileToJarRelease
+> Task :crypto:prepareReleaseArtProfile
+> Task :database:prepareReleaseArtProfile
+> Task :icon-pack:prepareReleaseArtProfile
+> Task :icon-pack:classic:prepareReleaseArtProfile
+> Task :icon-pack:material:prepareReleaseArtProfile
+> Task :app:mergePruebaReleaseShaders
+> Task :app:compilePruebaReleaseShaders NO-SOURCE
+> Task :app:generatePruebaReleaseAssets UP-TO-DATE
+> Task :app:mergePruebaReleaseArtProfile
+> Task :database:mergeReleaseShaders
+> Task :database:compileReleaseShaders NO-SOURCE
+> Task :database:generateReleaseAssets UP-TO-DATE
+> Task :crypto:mergeReleaseShaders
+> Task :crypto:compileReleaseShaders NO-SOURCE
+> Task :crypto:generateReleaseAssets UP-TO-DATE
+> Task :crypto:mergeReleaseAssets
+> Task :database:mergeReleaseAssets
+> Task :icon-pack:mergeReleaseShaders
+> Task :icon-pack:compileReleaseShaders NO-SOURCE
+> Task :icon-pack:generateReleaseAssets UP-TO-DATE
+> Task :icon-pack:mergeReleaseAssets
+> Task :icon-pack:classic:mergeReleaseShaders
+> Task :icon-pack:classic:compileReleaseShaders NO-SOURCE
+> Task :icon-pack:classic:generateReleaseAssets UP-TO-DATE
+> Task :icon-pack:material:mergeReleaseShaders
+> Task :icon-pack:material:compileReleaseShaders NO-SOURCE
+> Task :icon-pack:material:generateReleaseAssets UP-TO-DATE
+> Task :icon-pack:classic:mergeReleaseAssets
+> Task :app:extractPruebaReleaseVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :crypto:processReleaseJavaRes
+> Task :crypto:extractProguardFiles
+> Task :icon-pack:material:mergeReleaseAssets
+> Task :crypto:prepareLintJarForPublish
+> Task :database:extractProguardFiles
+> Task :database:prepareLintJarForPublish
+> Task :icon-pack:processReleaseJavaRes
+> Task :icon-pack:createFullJarRelease
+> Task :icon-pack:extractProguardFiles
+> Task :icon-pack:classic:processReleaseJavaRes NO-SOURCE
+> Task :icon-pack:classic:createFullJarRelease
+> Task :icon-pack:classic:extractProguardFiles
+> Task :icon-pack:classic:generateReleaseLintModel
+> Task :icon-pack:classic:prepareLintJarForPublish
+> Task :icon-pack:material:processReleaseJavaRes NO-SOURCE
+> Task :icon-pack:material:createFullJarRelease
+> Task :icon-pack:material:extractProguardFiles
+> Task :icon-pack:material:generateReleaseLintModel
+> Task :app:mergePruebaReleaseAssets
+> Task :icon-pack:material:prepareLintJarForPublish
+> Task :icon-pack:generateReleaseLintModel
+> Task :app:compressPruebaReleaseAssets
+> Task :icon-pack:prepareLintJarForPublish
+> Task :database:stripReleaseDebugSymbols NO-SOURCE
+> Task :database:checkReleaseAarMetadata
+> Task :database:extractDeepLinksForAarRelease
+> Task :database:copyReleaseJniLibsProjectAndLocalJars
+> Task :icon-pack:stripReleaseDebugSymbols NO-SOURCE
+> Task :icon-pack:checkReleaseAarMetadata
+> Task :icon-pack:extractDeepLinksForAarRelease
+> Task :icon-pack:copyReleaseJniLibsProjectAndLocalJars
+> Task :icon-pack:mergeReleaseGeneratedProguardFiles
+> Task :icon-pack:mergeReleaseConsumerProguardFiles
+> Task :icon-pack:mergeReleaseJavaResource
+> Task :crypto:compileReleaseJavaWithJavac
+> Task :crypto:checkReleaseAarMetadata
+> Task :crypto:bundleLibCompileToJarRelease
+> Task :crypto:bundleLibRuntimeToJarRelease
+> Task :crypto:createFullJarRelease
+> Task :crypto:generateReleaseLintModel
+> Task :crypto:stripReleaseDebugSymbols
+> Task :crypto:copyReleaseJniLibsProjectAndLocalJars
+> Task :crypto:extractDeepLinksForAarRelease
+> Task :icon-pack:extractReleaseAnnotations
+> Task :crypto:extractReleaseAnnotations
+> Task :crypto:mergeReleaseGeneratedProguardFiles
+> Task :icon-pack:syncReleaseLibJars
+> Task :crypto:mergeReleaseConsumerProguardFiles
+> Task :icon-pack:bundleReleaseLocalLintAar
+> Task :crypto:mergeReleaseJavaResource
+> Task :icon-pack:classic:checkReleaseAarMetadata
+> Task :crypto:syncReleaseLibJars
+> Task :icon-pack:classic:stripReleaseDebugSymbols NO-SOURCE
+> Task :icon-pack:classic:copyReleaseJniLibsProjectAndLocalJars
+> Task :icon-pack:classic:extractDeepLinksForAarRelease
+> Task :crypto:bundleReleaseLocalLintAar
+> Task :icon-pack:classic:extractReleaseAnnotations
+> Task :icon-pack:classic:mergeReleaseGeneratedProguardFiles
+> Task :icon-pack:classic:mergeReleaseConsumerProguardFiles
+> Task :icon-pack:classic:mergeReleaseJavaResource
+> Task :icon-pack:classic:syncReleaseLibJars
+> Task :icon-pack:material:checkReleaseAarMetadata
+> Task :icon-pack:material:stripReleaseDebugSymbols NO-SOURCE
+> Task :icon-pack:material:copyReleaseJniLibsProjectAndLocalJars
+> Task :icon-pack:material:extractDeepLinksForAarRelease
+> Task :icon-pack:material:extractReleaseAnnotations
+> Task :icon-pack:material:mergeReleaseGeneratedProguardFiles
+> Task :icon-pack:material:mergeReleaseConsumerProguardFiles
+> Task :icon-pack:classic:bundleReleaseLocalLintAar
+> Task :icon-pack:material:mergeReleaseJavaResource
+> Task :icon-pack:material:syncReleaseLibJars
+> Task :icon-pack:material:bundleReleaseLocalLintAar
+> Task :crypto:writeReleaseLintModelMetadata
+> Task :database:writeReleaseLintModelMetadata
+> Task :icon-pack:classic:writeReleaseLintModelMetadata
+> Task :icon-pack:material:writeReleaseLintModelMetadata
+> Task :icon-pack:lintVitalAnalyzeRelease
+> Task :icon-pack:writeReleaseLintModelMetadata
+> Task :crypto:lintVitalAnalyzeRelease
+> Task :icon-pack:material:lintVitalAnalyzeRelease
+> Task :icon-pack:classic:lintVitalAnalyzeRelease
+> Task :crypto:generateReleaseLintVitalModel
+> Task :icon-pack:generateReleaseLintVitalModel
+> Task :icon-pack:classic:generateReleaseLintVitalModel
+> Task :icon-pack:material:generateReleaseLintVitalModel
+> Task :app:writePruebaReleaseAppMetadata
+> Task :app:writePruebaReleaseSigningConfigVersions
+> Task :app:optimizePruebaReleaseResources
+> Task :database:compileReleaseKotlin
+> Task :database:compileReleaseJavaWithJavac NO-SOURCE
+> Task :database:processReleaseJavaRes
+> Task :database:bundleLibCompileToJarRelease
+> Task :database:bundleLibRuntimeToJarRelease
+> Task :database:generateReleaseLintModel
+> Task :database:createFullJarRelease
+> Task :database:mergeReleaseGeneratedProguardFiles
+> Task :database:mergeReleaseConsumerProguardFiles
+> Task :database:mergeReleaseJavaResource
+> Task :database:extractReleaseAnnotations
+> Task :database:syncReleaseLibJars
+> Task :database:bundleReleaseLocalLintAar
+> Task :database:generateReleaseLintVitalModel
+> Task :app:kspPruebaReleaseKotlin
+> Task :database:lintVitalAnalyzeRelease
+> Task :app:compilePruebaReleaseKotlin
+w: file:///home/runner/work/clave-publico/clave-publico/app/src/main/java/com/kunzisoft/keepass/activities/StartActivity.kt:53:9 Condition is always 'true'.
+w: file:///home/runner/work/clave-publico/clave-publico/app/src/main/java/com/kunzisoft/keepass/activities/VaultEntryActivity.kt:472:59 '@Deprecated(...) constructor(@RecentlyNonNull() p0: String!, @RecentlyNonNull() p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/clave-publico/clave-publico/app/src/main/java/com/kunzisoft/keepass/app/ClaveBarras.kt:56:21 'var isStatusBarContrastEnforced: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/clave-publico/clave-publico/app/src/main/java/com/kunzisoft/keepass/credentialprovider/activity/AutofillLauncherActivity.kt:194:13 Condition is always 'true'.
+w: file:///home/runner/work/clave-publico/clave-publico/app/src/main/java/com/kunzisoft/keepass/credentialprovider/activity/EntrySelectionLauncherActivity.kt:187:13 Condition is always 'true'.
+
+> Task :app:processPruebaReleaseJavaRes
+> Task :app:mergePruebaReleaseJavaResource
+> Task :app:compilePruebaReleaseJavaWithJavac
+> Task :app:generatePruebaReleaseLintVitalReportModel
+> Task :app:dexBuilderPruebaRelease
+> Task :app:mergePruebaReleaseGlobalSynthetics
+> Task :app:mergeDexPruebaRelease
+> Task :app:compilePruebaReleaseArtProfile
+> Task :app:lintVitalAnalyzePruebaRelease
+> Task :app:lintVitalReportPruebaRelease
+> Task :app:lintVitalPruebaRelease
+> Task :app:packagePruebaRelease
+> Task :app:assemblePruebaRelease
+> Task :app:createPruebaReleaseApkListingFileRedirect
+
+BUILD SUCCESSFUL in 4m 54s
+242 actionable tasks: 242 executed
+Configuration cache entry stored.
