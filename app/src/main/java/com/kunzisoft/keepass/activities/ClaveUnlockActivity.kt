@@ -319,6 +319,15 @@ class ClaveUnlockActivity : DatabaseActivity() {
         // como un tirón justo al entrar).
         Thread {
             try {
+                // La contrasena maestra se guarda envuelta por el chip en el
+                // mismo momento en que se conoce: es lo que deja escribir una
+                // entrada que manda Instinct sin volver a pedirla. No pide
+                // huella ni cambia nada del desbloqueo.
+                try {
+                    ClaveOrdenLlave.guardar(contexto, contrasena)
+                } catch (e: Exception) {
+                    android.util.Log.w("ClaveOrdenLlave", "no se pudo guardar la maestra", e)
+                }
                 android.util.Log.i(
                     "ClaveRespaldoAuto",
                     "preparar: hayLlave=" + ClaveRespaldoLlave.hayLlave(contexto)
