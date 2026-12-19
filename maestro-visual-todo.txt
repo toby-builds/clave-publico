@@ -1,0 +1,23 @@
+Running on test
+ > Flow visual-todo
+Launch app "${APP_ID}"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible...
+Run flow when "Escribe tu contraseña" is visible... SKIPPED
+Run flow when "isn't responding" is visible...
+Run flow when "isn't responding" is visible... SKIPPED
+Run flow when "Crea tu contraseña maestra" is visible...
+Run flow when "Crea tu contraseña maestra" is visible... SKIPPED
+Assert that "Buscar en todos los elementos" is visible... FAILED
+
+Assertion is false: "Buscar en todos los elementos" is visible
+
+Assertion '"Buscar en todos los elementos" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-19_152008

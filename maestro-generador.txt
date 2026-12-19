@@ -1,0 +1,31 @@
+Running on test
+ > Flow generador
+Launch app "${APP_ID}"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible...
+  Tap on "Contraseña"... COMPLETED
+  Input text ClavePrueba2026... COMPLETED
+  Tap on "Entrar"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible... COMPLETED
+Assert that "Buscar en todos los elementos" is visible... COMPLETED
+Tap on id: nav_grid... COMPLETED
+Scrolling DOWN until "Generador de contraseñas" is visible with speed 40, visibility percentage 50%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Generador de contraseñas"... COMPLETED
+Assert that "Generar contraseña" is visible... COMPLETED
+Assert that "[a-zA-Z0-9!@#$%&*+=?-]{20}" is visible... COMPLETED
+Assert that "Segura" is visible... COMPLETED
+Assert that "20 caracteres" is visible... COMPLETED
+Take screenshot evidencia/generador-aleatoria... COMPLETED
+Tap on "Memorable"... FAILED
+
+Element not found: Text matching regex: Memorable
+
+Element with Text matching regex: Memorable not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-19_144633

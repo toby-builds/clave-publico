@@ -1,0 +1,34 @@
+Running on test
+ > Flow respaldo
+Launch app "${APP_ID}"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible...
+  Tap on "Contraseña"... COMPLETED
+  Input text ClavePrueba2026... COMPLETED
+  Tap on "Entrar"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible... COMPLETED
+Assert that "Buscar en todos los elementos" is visible... COMPLETED
+Tap on id: nav_profile... COMPLETED
+Assert that "Ajustes" is visible... COMPLETED
+Scrolling DOWN until "Respaldo" is visible with speed 40, visibility percentage 50%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Respaldo"... COMPLETED
+Assert that "Guardar una copia en el teléfono" is visible... COMPLETED
+Tap on "Respaldo automático"... COMPLETED
+Assert that "Detalles del respaldo" is visible... COMPLETED
+Take screenshot evidencia/respaldo-ventana... COMPLETED
+Tap on "Encender el respaldo automático"... COMPLETED
+Take screenshot evidencia/respaldo-encendido... COMPLETED
+Tap on "Subir ahora"... COMPLETED
+Assert that "Subida la copia del .*" is visible... FAILED
+
+Assertion is false: "Subida la copia del .*" is visible
+
+Assertion '"Subida la copia del .*" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-19_150320

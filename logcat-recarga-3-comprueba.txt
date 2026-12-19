@@ -1,0 +1,681 @@
+--------- beginning of main
+12-19 15:00:07.828  1768  5569 D EGL_emulation: app_time_stats: avg=502.57ms min=499.78ms max=505.35ms count=2
+12-19 15:00:08.844  1768  5569 D EGL_emulation: app_time_stats: avg=507.34ms min=502.15ms max=512.53ms count=2
+--------- beginning of system
+12-19 15:00:09.114   509  1402 I ActivityManager: Force stopping com.cesarronier.clave appid=10141 user=0: from pid 15446
+12-19 15:00:09.115   509  1402 W ProcessStats: Tracking association SourceState{21b2083 system/1000 BFgs #5036} whose proc state 4 is better than process ProcessState{8eb4988 com.android.inputmethod.latin/10109 pkg=com.android.inputmethod.latin} proc state 6 (2 skipped)
+12-19 15:00:09.116  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.cesarronier.clave]
+12-19 15:00:09.117  1000  1000 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 15:00:09.146   509  1402 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-19 15:00:09.147   509  1402 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 10200; state: ENABLED
+12-19 15:00:09.150   509  1402 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-19 15:00:09.157   796   861 D SplashScreenView: Build android.window.SplashScreenView{3ee28ca V.E...... ......ID 0,0-0,0}
+12-19 15:00:09.157   796   861 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-19 15:00:09.157   796   861 D SplashScreenView: Branding: view: android.view.View{3111a3b G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-19 15:00:09.158   509  1402 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} with LAUNCH_SINGLE_TOP from uid 10200 (BAL_ALLOW_PERMISSION) result code=0
+12-19 15:00:09.160   509   529 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-19 15:00:09.162   796   830 V WindowManagerShell: Transition requested: android.os.BinderProxy@8e85558 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=1 lastActiveTime=1705470 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@efd56b1} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{2e0796 com.kunzisoft.keepass.activities.StartActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:09.163   509   537 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-19 15:00:09.173   327   327 D Zygote  : Forked child process 15454
+12-19 15:00:09.174   509   537 I ActivityManager: Start proc 15454:com.cesarronier.clave/u0a141 for next-top-activity {com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity}
+12-19 15:00:09.187   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 15:00:09.281   509   583 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-19 15:00:09.286   509   527 W Looper  : Slow dispatch took 109ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@69ba0a5 m=0
+12-19 15:00:09.302   509  1402 D CoreBackPreview: Window{8fcc3ed u0 Splash Screen com.cesarronier.clave}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1eeb1e9, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:09.309 15454 15454 I sarronier.clave: Using CollectorTypeCC GC.
+12-19 15:00:09.309 15454 15454 W sarronier.clave: Unexpected CPU variant for x86: x86_64.
+12-19 15:00:09.309 15454 15454 W sarronier.clave: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-19 15:00:09.355 15454 15454 E sarronier.clave: Not starting debugger since process cannot load the jdwp agent.
+12-19 15:00:09.368   509   948 W ActivityTaskManager: takeTaskSnapshot: taskId=38 not found or not visible
+12-19 15:00:09.651  1768  1768 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.android.quicksearchbox>
+12-19 15:00:09.680 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-19 15:00:09.680 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-19 15:00:09.683   509  5490 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-19 15:00:09.684 15454 15454 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 15:00:09.684 15454 15454 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-19 15:00:09.691 15454 15454 D nativeloader: Configuring clns-6 for other apk /data/app/~~m4GFRtCozmhos3DvQbA9Xw==/com.cesarronier.clave-PMgxnHgx50sWUu6Ndh8ZWg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~m4GFRtCozmhos3DvQbA9Xw==/com.cesarronier.clave-PMgxnHgx50sWUu6Ndh8ZWg==/lib/x86_64:/data/app/~~m4GFRtCozmhos3DvQbA9Xw==/com.cesarronier.clave-PMgxnHgx50sWUu6Ndh8ZWg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.cesarronier.clave
+12-19 15:00:09.695 15454 15454 V GraphicsEnvironment: Currently set values for:
+12-19 15:00:09.698 15454 15454 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-19 15:00:09.698 15454 15454 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-19 15:00:09.698 15454 15454 V GraphicsEnvironment: ANGLE GameManagerService for com.cesarronier.clave: false
+12-19 15:00:09.698 15454 15454 V GraphicsEnvironment: com.cesarronier.clave is not listed in per-application setting
+12-19 15:00:09.698 15454 15454 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-19 15:00:09.701 15454 15454 I MultiDex: VM with version 2.1.0 has multidex support
+12-19 15:00:09.701 15454 15454 I MultiDex: Installing application
+12-19 15:00:09.701 15454 15454 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+12-19 15:00:09.706 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10141; state: ENABLED
+12-19 15:00:09.707 15454 15454 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-19 15:00:09.708 15454 15454 I FirebaseInitProvider: FirebaseApp initialization successful
+12-19 15:00:09.711 15454 15454 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-19 15:00:09.712 15454 15454 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-19 15:00:09.712 15454 15454 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-19 15:00:09.727 15454 15471 I FirebaseMessaging: App restored, clearing state
+12-19 15:00:09.731 15454 15454 D com.kunzisoft.keepass.activities.stylish.Stylish: Attaching to com.cesarronier.clave
+12-19 15:00:09.736   509  5490 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 15454
+12-19 15:00:09.743 15454 15481 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 15:00:09.744 15454 15481 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 15:00:09.749 15454 15481 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 15:00:09.797 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:09.800 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:09.800 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:09.803   796   830 V WindowManagerShell: onTransitionReady android.os.BinderProxy@8e85558: {id=171 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@77dfc07} m=OPEN f=NONE leash=Surface(name=Task=38)/@0x379082b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7d8a134} m=TO_BACK f=TRANSLUCENT leash=Surface(name=Task=15)/@0x747c488 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a92ab5d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa04e21 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:09.803   796   830 V WindowManagerShell: Playing animation for (#171)android.os.BinderProxy@8e85558@0
+12-19 15:00:09.803   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@149df09
+12-19 15:00:09.803   796   830 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@85ee50e
+12-19 15:00:09.804   796   830 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@105fb2f
+12-19 15:00:09.804   796   830 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@76e753c
+12-19 15:00:09.804   796   830 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 15:00:09.805   796   830 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@a2862c5
+12-19 15:00:09.805   796   830 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@aa8441a
+12-19 15:00:09.805   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4811b4b
+12-19 15:00:09.805   796   830 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=171 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@77dfc07} m=OPEN f=NONE leash=Surface(name=Task=38)/@0x379082b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7d8a134} m=TO_BACK f=TRANSLUCENT leash=Surface(name=Task=15)/@0x747c488 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a92ab5d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa04e21 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:09.805   796   830 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@dc34aff, appThread = android.app.IApplicationThread$Stub$Proxy@d3ad0cc, debugName = QuickstepLaunchHome }}
+12-19 15:00:09.805   796   830 V WindowManagerShell:  Delegate animation for #171 to null
+12-19 15:00:09.805   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@9f687e6
+12-19 15:00:09.806   796   830 V WindowManagerShell: start default transition animation, info = {id=171 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@77dfc07} m=OPEN f=NONE leash=Surface(name=Task=38)/@0x379082b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@7d8a134} m=TO_BACK f=TRANSLUCENT leash=Surface(name=Task=15)/@0x747c488 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a92ab5d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa04e21 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:09.806   796   830 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@ff451a3 animAttr=0x13 type=OPEN isEntrance=false
+12-19 15:00:09.806   509   526 V WindowManager: Sent Transition #171 createdAt=12-19 15:00:09.148 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=1 lastActiveTime=1705470 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{701b521 Task{1a43858 #38 type=standard A=10141:com.cesarronier.clave}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9705d46 com.kunzisoft.keepass.activities.StartActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:09.806   509   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 15:00:09.806   509   526 V WindowManager:     info={id=171 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{701b521 Task{1a43858 #38 type=standard A=10141:com.cesarronier.clave}}} m=OPEN f=NONE leash=Surface(name=Task=38)/@0xfc572b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{5594423 Task{4b6f8fd #15 type=standard A=10106:com.android.quicksearchbox}}} m=TO_BACK f=TRANSLUCENT leash=Surface(name=Task=15)/@0xf40c687 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8d13940 Task{8e78198 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x100fee2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:09.806 15454 15471 W Metadata: Failed to find package android.content.pm.PackageManager$NameNotFoundException: com.google.android.gms
+12-19 15:00:09.807   509  1402 W system_server: Long monitor contention with owner android.anim (530) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=0 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 156ms
+12-19 15:00:09.812 15330 15357 W UiDevice: Active window root not found.
+12-19 15:00:09.819   796   830 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@2f89ca0 animAttr=0x13 type=OPEN isEntrance=false
+12-19 15:00:09.819   796   830 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@a5ae2cc animAttr=0x12 type=OPEN isEntrance=true
+12-19 15:00:09.820   796   830 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@9f687e6
+12-19 15:00:09.828 15454 15482 E FirebaseMessaging: Google Play services missing or without correct permission.
+12-19 15:00:09.828   509   509 W AccessibilityManagerService:  wait for adding window timeout: 822
+12-19 15:00:09.829 15454 15472 E FirebaseMessaging: Google Play services missing or without correct permission.
+12-19 15:00:09.851   796   830 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#171)android.os.BinderProxy@8e85558@0
+12-19 15:00:09.857   796   830 V WindowManagerShell: Track 0 became idle
+12-19 15:00:09.857   796   830 V WindowManagerShell: All active transition animations finished
+12-19 15:00:09.864 15454 15474 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10141; state: ENABLED
+12-19 15:00:09.871 15454 15454 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-19 15:00:09.896   509   526 V WindowManager: Finish Transition #171: created at 12-19 15:00:09.148 collect-started=0.034ms request-sent=10.398ms started=27.755ms ready=283.604ms sent=654.07ms finished=707.087ms
+12-19 15:00:09.953   796   866 D EGL_emulation: app_time_stats: avg=9926.86ms min=9926.86ms max=9926.86ms count=1
+12-19 15:00:09.955   796   830 V WindowManagerShell: Transition requested: android.os.BinderProxy@c80bf64 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=2 lastActiveTime=1706196 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@87a25cd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d14be82 com.kunzisoft.keepass.activities.ClaveUnlockActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:09.955   509  4782 I ActivityTaskManager: START u0 {cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity (has extras)} with LAUNCH_MULTIPLE from uid 10141 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-19 15:00:09.993 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10141; state: ENABLED
+12-19 15:00:09.998 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10141; state: ENABLED
+12-19 15:00:10.085   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 15:00:10.096   509   526 V WindowManager: Sent Transition #172 createdAt=12-19 15:00:09.882 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=2 lastActiveTime=1706196 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{701b521 Task{1a43858 #38 type=standard A=10141:com.cesarronier.clave}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{e6ebccd com.kunzisoft.keepass.activities.ClaveUnlockActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:10.098 15454 15454 I ClaveGuardado: Arranque: creating=false archivo=existe=true bytes=3694 fecha=1797692388718 sha=9e9ce2ead5b5692e5de288435ce26cd024d1f0e6333b4403f014ee5bf6613b7a
+12-19 15:00:10.099   509   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 15:00:10.099   509   526 V WindowManager:     info={id=172 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0x7b0a3f6 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{992a93b u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity)/@0xc712891 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:10.101   796   830 V WindowManagerShell: onTransitionReady android.os.BinderProxy@c80bf64: {id=172 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0x25440ce sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{992a93b u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity)/@0x6f28bef sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:10.101   796   830 V WindowManagerShell: Non-visible anim so abort: (#172)android.os.BinderProxy@c80bf64@0
+12-19 15:00:10.132   796   830 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#172)android.os.BinderProxy@c80bf64@0
+12-19 15:00:10.134   509  3031 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-19 15:00:10.136   509  3031 D BiometricService/PreAuthInfo: Package: com.cesarronier.clave Sensor ID: 4 Modality: 8 Status: 7
+12-19 15:00:10.137   509  3031 D BiometricService/PreAuthInfo: Package: com.cesarronier.clave Sensor ID: 0 Modality: 2 Status: 7
+12-19 15:00:10.137   509  3031 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 8 AuthenticatorStatus: 7
+12-19 15:00:10.137   509  3031 D AuthService: canAuthenticate, userId: 0, callingUserId: 0, authenticators: 15, result: 11
+12-19 15:00:10.141   509   716 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10141; state: ENABLED
+12-19 15:00:10.142   509   526 V WindowManager: Finish Transition #172: created at 12-19 15:00:09.882 collect-started=0.023ms request-sent=71.601ms started=73.263ms ready=80.13ms sent=209.026ms finished=258.833ms
+12-19 15:00:10.148   509  4782 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10141; state: ENABLED
+12-19 15:00:10.155 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-19 15:00:10.155 15454 15454 W OpenGLRenderer: Unknown dataspace 0
+12-19 15:00:10.174   509   716 D CoreBackPreview: Window{51c5801 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@750c83, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:10.185   796   830 V WindowManagerShell: Track 0 became idle
+12-19 15:00:10.185   796   830 V WindowManagerShell: All active transition animations finished
+12-19 15:00:10.185   796   830 W Looper  : Slow dispatch took 84ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@c34185 m=0
+12-19 15:00:10.185   796   830 W Looper  : Slow delivery took 49ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@2f79bda m=0
+12-19 15:00:10.186   796   830 W Looper  : Drained
+12-19 15:00:10.202 15454 15454 D AutofillManager: notifyViewEnteredForFillDialog:1073741824
+12-19 15:00:10.206 15454 15480 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+--------- beginning of kernel
+12-19 15:00:10.420     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-19 15:00:10.246   132   132 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 15:00:10.246 15454 15480 I Gralloc4: mapper 4.x is not supported
+12-19 15:00:10.295 15330 15357 I Maestro : Null child 0/2, parent: android.view.accessibility.AccessibilityNodeInfo@80006fe7; boundsInParent: Rect(0, 0 - 1080, 2272); boundsInScreen: Rect(0, 128 - 1080, 2400); boundsInWindow: Rect(0, 128 - 1080, 2400); packageName: com.android.inputmethod.latin; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:10.296 15330 15357 I Maestro : Null child 1/2, parent: android.view.accessibility.AccessibilityNodeInfo@80006fe7; boundsInParent: Rect(0, 0 - 1080, 2272); boundsInScreen: Rect(0, 128 - 1080, 2400); boundsInWindow: Rect(0, 128 - 1080, 2400); packageName: com.android.inputmethod.latin; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:10.296 15330 15357 D Maestro : View hierarchy received in 499 ms
+12-19 15:00:10.596   509   526 I ActivityTaskManager: Displayed com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity for user 0: +1s420ms
+12-19 15:00:10.603   509   948 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-19 15:00:10.603   509   948 I ImeTracker: com.cesarronier.clave:7adaea3e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-19 15:00:10.664  1768  1768 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@201315553 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@b39a7b8
+12-19 15:00:10.692  1047  1091 I ImeTracker: com.android.launcher3:dba0d194: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-19 15:00:10.692  1047  1091 I ImeTracker: com.android.launcher3:dba0d194: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-19 15:00:10.693   796   859 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@95faced
+12-19 15:00:10.693   509  1633 D CoreBackPreview: Window{8fcc3ed u0 Splash Screen com.cesarronier.clave EXITING}: Setting back callback null
+12-19 15:00:10.694   509  1706 D CoreBackPreview: Window{6ecd48f u0 com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c8ea5ad, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:10.696   509  5490 W InputManager-JNI: Input channel object '8fcc3ed Splash Screen com.cesarronier.clave (client)' was disposed without first being removed with the input manager!
+12-19 15:00:10.756   796   830 W Looper  : Slow delivery took 52ms wmshell.main h=android.os.Handler c=com.android.wm.shell.pip.phone.PipController$PipImpl$$ExternalSyntheticLambda0@2439ba6 m=0
+12-19 15:00:10.757   509   509 W AccessibilityManagerService:  wait for adding window timeout: 823
+12-19 15:00:10.778  1768  1768 I ImeTracker: com.android.quicksearchbox:2baaae5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-19 15:00:10.778  1768  1768 I ImeTracker: com.android.quicksearchbox:2baaae5: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-19 15:00:10.778  1768  1768 I ImeTracker: com.cesarronier.clave:7adaea3e: onHidden
+12-19 15:00:10.820   796   830 W Looper  : Drained
+12-19 15:00:10.844   796   866 D EGL_emulation: app_time_stats: avg=3642.92ms min=3642.92ms max=3642.92ms count=1
+12-19 15:00:10.845  1363  1405 D EGL_emulation: app_time_stats: avg=6038.42ms min=245.03ms max=11831.82ms count=2
+12-19 15:00:10.902   509   535 W UsageStatsService: Unexpected activity event reported! (com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher event : 23 instanceId : 62425786)
+12-19 15:00:11.365 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.366 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:11.367 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.367 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.393 15330 15357 D Maestro : View hierarchy received in 27 ms
+12-19 15:00:11.484 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:11.485 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.485 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.505 15330 15357 D Maestro : View hierarchy received in 21 ms
+12-19 15:00:11.535 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:11.536 15330 15357 D UiDevice: Waiting 500ms for window update of package com.cesarronier.clave.
+12-19 15:00:11.796 15454 15480 D EGL_emulation: app_time_stats: avg=308.04ms min=27.10ms max=1022.25ms count=4
+12-19 15:00:11.856   389   409 W TransactionTracing: Could not find layer id 2051
+12-19 15:00:11.856   389   409 W TransactionTracing: Could not find layer id 2053
+12-19 15:00:11.856   389   409 W TransactionTracing: Could not find layer id 2053
+12-19 15:00:11.856   389   409 W TransactionTracing: Could not find layer id 2051
+12-19 15:00:12.037 15330 15357 W UiDevice: Timed out waiting 500ms on window update.
+12-19 15:00:12.037 15330 15357 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:12.037 15330 15357 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:12.139 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:12.142 15330 15357 D UiDevice: Waiting 500ms for window update of package com.cesarronier.clave.
+12-19 15:00:12.643 15330 15357 W UiDevice: Timed out waiting 500ms on window update.
+12-19 15:00:12.643 15330 15357 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:12.643 15330 15357 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:12.660   509  1849 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 15:00:12.706 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:12.707 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:12.707 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:12.726 15330 15496 D Maestro : View hierarchy received in 20 ms
+12-19 15:00:12.807   796   866 D EGL_emulation: app_time_stats: avg=1962.25ms min=1962.25ms max=1962.25ms count=1
+12-19 15:00:12.811 15454 15480 D EGL_emulation: app_time_stats: avg=98.71ms min=22.77ms max=672.01ms count=10
+12-19 15:00:12.904 15454 15454 D CompatibilityChangeReporter: Compat change id reported: 163400105; UID 10141; state: ENABLED
+12-19 15:00:12.904 15454 15454 I ImeTracker: com.cesarronier.clave:ea614494: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-19 15:00:12.905 15454 15454 D InputMethodManager: showSoftInput() view=androidx.appcompat.widget.AppCompatEditText{f27a5ee VFED..CL. .F.P..ID 63,730-1017,877 #7f0900cf app:id/clave_password aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-19 15:00:12.907  1363  1363 I LatinIME: Starting input. Cursor position = 0,0
+12-19 15:00:12.941   509  1402 D CoreBackPreview: Window{51c5801 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@670c9de, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:13.088 15454 15454 D InsetsController: show(ime(), fromIme=true)
+12-19 15:00:13.118 15454 15454 I ImeTracker: com.cesarronier.clave:ea614494: onShown
+12-19 15:00:13.733 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:13.734 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:13.735 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:13.735 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:13.790 15330 15496 D Maestro : View hierarchy received in 56 ms
+12-19 15:00:13.855 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:13.856 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:13.856 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:13.902 15330 15357 D Maestro : View hierarchy received in 47 ms
+12-19 15:00:13.930 15330 15357 D Maestro : Inputting text
+12-19 15:00:13.930 15330 15357 D Maestro : 67
+12-19 15:00:13.931 15454 15480 D EGL_emulation: app_time_stats: avg=280.07ms min=96.75ms max=508.50ms count=4
+12-19 15:00:13.963   796   866 D EGL_emulation: app_time_stats: avg=577.18ms min=337.55ms max=816.82ms count=2
+12-19 15:00:14.054 15330 15357 D Maestro : 108
+12-19 15:00:14.196 15330 15357 D Maestro : 97
+12-19 15:00:14.316 15330 15357 D Maestro : 118
+12-19 15:00:14.436 15330 15357 D Maestro : 101
+12-19 15:00:14.570 15330 15357 D Maestro : 80
+12-19 15:00:14.707 15330 15357 D Maestro : 114
+12-19 15:00:14.841 15330 15357 D Maestro : 117
+12-19 15:00:14.963 15330 15357 D Maestro : 101
+12-19 15:00:14.999 15454 15480 D EGL_emulation: app_time_stats: avg=118.67ms min=46.29ms max=138.46ms count=9
+12-19 15:00:15.089 15330 15357 D Maestro : 98
+12-19 15:00:15.218 15330 15357 D Maestro : 97
+12-19 15:00:15.351 15330 15357 D Maestro : 50
+12-19 15:00:15.484 15330 15357 D Maestro : 48
+12-19 15:00:15.597 15330 15357 D Maestro : 50
+12-19 15:00:15.612 15454 15501 D ProfileInstaller: Installing profile for com.cesarronier.clave
+12-19 15:00:15.733 15330 15357 D Maestro : 54
+12-19 15:00:16.238 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:16.238 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.239 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.256 15454 15480 D EGL_emulation: app_time_stats: avg=179.49ms min=113.03ms max=485.42ms count=7
+12-19 15:00:16.334 15330 15357 D Maestro : View hierarchy received in 96 ms
+12-19 15:00:16.361 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:16.361 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.362 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.415 15330 15357 D Maestro : View hierarchy received in 54 ms
+12-19 15:00:16.444 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:16.445 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.445 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.520 15330 15357 D Maestro : View hierarchy received in 76 ms
+12-19 15:00:16.546 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:16.547 15330 15357 D UiDevice: Waiting 500ms for window update of package com.cesarronier.clave.
+12-19 15:00:17.049 15330 15357 W UiDevice: Timed out waiting 500ms on window update.
+12-19 15:00:17.049 15330 15357 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:17.049 15330 15357 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:17.092   155 15296 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-19 15:00:17.108 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:17.109 15330 15496 D UiDevice: Waiting 500ms for window update of package com.cesarronier.clave.
+12-19 15:00:17.286 15454 15480 D EGL_emulation: app_time_stats: avg=343.18ms min=29.88ms max=500.50ms count=3
+12-19 15:00:17.610 15330 15496 W UiDevice: Timed out waiting 500ms on window update.
+12-19 15:00:17.610 15330 15496 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:17.610 15330 15496 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:17.673 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:17.674 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:17.674 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:17.721 15330 15496 D Maestro : View hierarchy received in 47 ms
+12-19 15:00:17.939 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:17.939 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:17.939 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:17.980 15330 15496 D Maestro : View hierarchy received in 41 ms
+12-19 15:00:18.028   796   866 D EGL_emulation: app_time_stats: avg=4064.79ms min=4064.79ms max=4064.79ms count=1
+12-19 15:00:18.112   386   399 D audioserver: FGS Logger Transaction failed
+12-19 15:00:18.112   386   399 D audioserver: -129
+12-19 15:00:18.114   509  2832 D CompatibilityChangeReporter: Compat change id reported: 170668199; UID 10141; state: ENABLED
+12-19 15:00:18.115   509  2832 I ActivityManager: Background started FGS: Allowed [callingPackage: com.cesarronier.clave; callingUid: 10141; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.cesarronier.clave/com.kunzisoft.keepass.services.DatabaseTaskNotificationService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+12-19 15:00:18.115   509  2832 D CompatibilityChangeReporter: Compat change id reported: 255659651; UID 10141; state: DISABLED
+12-19 15:00:18.115   509  2832 D CompatibilityChangeReporter: Compat change id reported: 255039210; UID 10141; state: DISABLED
+12-19 15:00:18.117 15454 15454 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-19 15:00:18.117 15454 15454 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-19 15:00:18.138 15454 15488 D com.kunzisoft.keepass.database.file.input.DatabaseInput: Start retrieving database key...
+12-19 15:00:18.151   509  5490 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10141; state: DISABLED
+12-19 15:00:18.154   509  5490 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10141; state: DISABLED
+12-19 15:00:18.182   509   948 D CoreBackPreview: Window{fab34a7 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dcc7443, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:18.273   386   491 D audioserver: FGS Logger Transaction failed
+12-19 15:00:18.274   386   491 D audioserver: -129
+12-19 15:00:18.735 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:18.736 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:18.737 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:18.737 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:18.753 15454 15480 D EGL_emulation: app_time_stats: avg=730.25ms min=479.99ms max=980.51ms count=2
+12-19 15:00:18.842 15330 15496 D Maestro : View hierarchy received in 106 ms
+12-19 15:00:19.002 15454 15488 D com.kunzisoft.keepass.database.file.input.DatabaseInput: Stop retrieving database key... 863 ms
+12-19 15:00:19.003 15454 15488 D com.kunzisoft.keepass.database.file.input.DatabaseInput: Start decrypting database content...
+12-19 15:00:19.018 15454 15488 D com.kunzisoft.encrypt.aes.NativeAESCipherSpi: queued cipher context: 138019186380112
+12-19 15:00:19.051 15454 15488 D com.kunzisoft.keepass.database.file.input.DatabaseInput: Stop retrieving database content... 48 ms
+12-19 15:00:19.054 15454 15454 I ClaveGuardado: Abierta: loaded=true uri=file:///data/user/0/com.cesarronier.clave/files/vault.kdbx raizNula=false entradas=20 archivo=existe=true bytes=3694 fecha=1797692388718 sha=9e9ce2ead5b5692e5de288435ce26cd024d1f0e6333b4403f014ee5bf6613b7a arbol=grupo[Database]=(AlfaRecarga,ZetaRecarga) grupo[Templates]=(Email,Wi-Fi,Notes,ID Card,Debit / Credit Card,Bank,Cryptocurrency wallet) grupo[Personal]=(Gmail,Netflix,Banco de prueba,Spotify,Ideas para el viaje) grupo[Trabajo]=(GitHub,Slack,Notion) grupo[Compras]=(Mercado Libre,Tarjeta de prueba,Rappi) 
+12-19 15:00:19.061   509   948 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-19 15:00:19.062   509  1402 W UriGrantsManagerService: No permission grants found for com.cesarronier.clave
+12-19 15:00:19.062 15454 15488 D UriUtil : Take read permission file:///data/user/0/com.cesarronier.clave/files/vault.kdbx
+12-19 15:00:19.063 15454 15488 E UriUtil : Unable to take persistable URI permission
+12-19 15:00:19.063 15454 15488 E UriUtil : java.lang.SecurityException: No persistable permission grants found for UID 10141 and Uri file:///...
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.os.Parcel.createException(Parcel.java:3041)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:3024)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:2966)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.app.IUriGrantsManager$Stub$Proxy.takePersistableUriPermission(IUriGrantsManager.java:249)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at android.content.ContentResolver.takePersistableUriPermission(ContentResolver.java:2952)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.persistUriPermission(UriUtil.kt:101)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission(UriUtil.kt:127)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission$default(UriUtil.kt:125)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.init(FileDatabaseInfo.kt:54)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.<init>(FileDatabaseInfo.kt:49)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction$addOrUpdateDatabaseFile$1$result$1.invokeSuspend(FileDatabaseHistoryAction.kt:187)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+12-19 15:00:19.063 15454 15488 E UriUtil : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+12-19 15:00:19.063   509   948 D BiometricService/PreAuthInfo: Package: com.cesarronier.clave Sensor ID: 4 Modality: 8 Status: 7
+12-19 15:00:19.066   509   948 D BiometricService/PreAuthInfo: Package: com.cesarronier.clave Sensor ID: 0 Modality: 2 Status: 7
+12-19 15:00:19.066   509   948 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 8 AuthenticatorStatus: 7
+12-19 15:00:19.066   509   948 D AuthService: canAuthenticate, userId: 0, callingUserId: 0, authenticators: 15, result: 11
+12-19 15:00:19.066 15454 15454 I ClaveBiometric: canEnroll: 11
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-19 15:00:19.067   509   948 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-19 15:00:19.068   509   948 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-19 15:00:19.069   509   948 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-19 15:00:19.069   509   948 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-19 15:00:19.069 15454 15512 I ClaveRespaldoAuto: preparar: hayLlave=true
+12-19 15:00:19.071   509   948 E Transition: Trying to add a ready-group twice: Display{#0 state=ON size=1080x2400 ROTATION_0}
+12-19 15:00:19.071   509   948 D CompatibilityChangeReporter: Compat change id reported: 194833441; UID 10141; state: ENABLED
+12-19 15:00:19.071   509   948 I ActivityTaskManager: START u0 {cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity} with LAUNCH_MULTIPLE from uid 10141 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-19 15:00:19.071   796   830 V WindowManagerShell: Transition requested: android.os.BinderProxy@f35d83 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=2 lastActiveTime=1715382 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@46eeb00} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d43f39 com.kunzisoft.keepass.activities.VaultListActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:19.074   509  1402 W UriGrantsManagerService: No permission grants found for com.cesarronier.clave
+12-19 15:00:19.074 15454 15454 D UriUtil : Take read permission file:///data/user/0/com.cesarronier.clave/files/vault.kdbx
+12-19 15:00:19.074 15454 15454 E UriUtil : Unable to take persistable URI permission
+12-19 15:00:19.074 15454 15454 E UriUtil : java.lang.SecurityException: No persistable permission grants found for UID 10141 and Uri file:///...
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Parcel.createException(Parcel.java:3041)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:3024)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:2966)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.app.IUriGrantsManager$Stub$Proxy.takePersistableUriPermission(IUriGrantsManager.java:249)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.content.ContentResolver.takePersistableUriPermission(ContentResolver.java:2952)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.persistUriPermission(UriUtil.kt:101)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission(UriUtil.kt:127)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission$default(UriUtil.kt:125)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.init(FileDatabaseInfo.kt:54)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.<init>(FileDatabaseInfo.kt:43)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.database.ContextualDatabase.saveDatabaseInfo(ContextualDatabase.kt:72)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService.saveDatabaseInfo(DatabaseTaskNotificationService.kt:253)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService$onStartCommand$2.invokeSuspend$lambda$6(DatabaseTaskNotificationService.kt:457)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService$onStartCommand$2.$r8$lambda$aGbxR5R35XtfG1oOnrqVguCZ9zo(Unknown Source:0)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService$onStartCommand$2$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService$executeAction$2$1$1.invokeSuspend(DatabaseTaskNotificationService.kt:672)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:00:19.074 15454 15454 E UriUtil : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:00:19.074 15454 15454 I com.kunzisoft.keepass.database.ContextualDatabase: Database file saved SnapFileDatabaseInfo(fileUri=file:///data/user/0/com.cesarronier.clave/files/vault.kdbx, exists=true, lastModification=1797692388718, size=3694)
+12-19 15:00:19.078 15454 15454 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b39a7b8
+12-19 15:00:19.079   509   948 D CoreBackPreview: Window{fab34a7 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback null
+12-19 15:00:19.081   509   948 W InputManager-JNI: Input channel object 'fab34a7 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity (client)' was disposed without first being removed with the input manager!
+12-19 15:00:19.081 15454 15512 I ClaveRespaldoAuto: copia diaria y red de 15 minutos programadas
+12-19 15:00:19.081 15454 15512 I ClaveRespaldoAuto: subida pedida (clave-respaldo-ahora)
+12-19 15:00:19.082 15454 15474 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10141; state: ENABLED
+12-19 15:00:19.082 15454 15474 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10141; state: ENABLED
+12-19 15:00:19.082   509  1402 D CompatibilityChangeReporter: Compat change id reported: 271850009; UID 10141; state: ENABLED
+12-19 15:00:19.082   509  1402 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10141; state: ENABLED
+12-19 15:00:19.082   509  1402 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10141; state: ENABLED
+12-19 15:00:19.084 15454 15454 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-19 15:00:19.084 15454 15454 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-19 15:00:19.085   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 15:00:19.090   509   529 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 15:00:19.102   509  1402 D ConnectivityService: requestNetwork for uid/pid:10141/15454 activeRequest: null callbackRequest: 107 [NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.cesarronier.clave UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-19 15:00:19.108   509   728 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-19 15:00:19.108   509   721 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.cesarronier.clave UnderlyingNetworks: Null] ]
+12-19 15:00:19.108   509   721 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.cesarronier.clave UnderlyingNetworks: Null] ]
+12-19 15:00:19.108   509   721 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.cesarronier.clave UnderlyingNetworks: Null] ]
+12-19 15:00:19.108   509   721 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.cesarronier.clave UnderlyingNetworks: Null] ]
+12-19 15:00:19.157 15454 15454 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-19 15:00:19.165 15454 15454 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-19 15:00:19.165 15454 15454 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-19 15:00:19.171   509   948 D CoreBackPreview: Window{d9ea09b u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1cc8976, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:19.177 15454 15518 I ClaveRespaldoAuto: subida pedida (clave-respaldo-ahora)
+12-19 15:00:19.178 15454 15471 W FirebaseMessaging: Failed to find package android.content.pm.PackageManager$NameNotFoundException: com.google.android.gms
+12-19 15:00:19.264 15454 15454 D AutofillManager: notifyViewEnteredForFillDialog:1073741824
+12-19 15:00:19.298   509   509 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-19 15:00:19.325   326 15527 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: Failed to get FIS auth token
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: java.util.concurrent.ExecutionException: com.google.firebase.installations.FirebaseInstallationsException: Firebase Installations Service is unavailable. Please try again later.
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.android.gms.tasks.Tasks.zza(com.google.android.gms:play-services-tasks@@18.1.0:5)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.android.gms.tasks.Tasks.await(com.google.android.gms:play-services-tasks@@18.1.0:9)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.GmsRpc.setDefaultAttributesToBundle(GmsRpc.java:283)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.GmsRpc.startRpc(GmsRpc.java:245)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.GmsRpc.getToken(GmsRpc.java:195)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.FirebaseMessaging.lambda$blockingGetToken$14$com-google-firebase-messaging-FirebaseMessaging(FirebaseMessaging.java:650)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.FirebaseMessaging$$ExternalSyntheticLambda14.start(D8$$SyntheticClass:0)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.RequestDeduplicator.getOrStartGetTokenRequest(RequestDeduplicator.java:67)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.FirebaseMessaging.blockingGetToken(FirebaseMessaging.java:646)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.FirebaseMessaging.lambda$getToken$7$com-google-firebase-messaging-FirebaseMessaging(FirebaseMessaging.java:420)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.messaging.FirebaseMessaging$$ExternalSyntheticLambda11.run(D8$$SyntheticClass:0)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.android.gms.common.util.concurrent.zza.run(com.google.android.gms:play-services-basement@@18.3.0:2)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: Caused by: com.google.firebase.installations.FirebaseInstallationsException: Firebase Installations Service is unavailable. Please try again later.
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.installations.remote.FirebaseInstallationServiceClient.createFirebaseInstallation(FirebaseInstallationServiceClient.java:208)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.installations.FirebaseInstallations.registerFidWithServer(FirebaseInstallations.java:533)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.installations.FirebaseInstallations.doNetworkCallIfNecessary(FirebaseInstallations.java:387)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.installations.FirebaseInstallations.lambda$doRegistrationOrRefresh$3$com-google-firebase-installations-FirebaseInstallations(FirebaseInstallations.java:372)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.installations.FirebaseInstallations$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.concurrent.SequentialExecutor$1.run(SequentialExecutor.java:117)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.concurrent.SequentialExecutor$QueueWorker.workOnQueue(SequentialExecutor.java:229)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.concurrent.SequentialExecutor$QueueWorker.run(SequentialExecutor.java:174)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-19 15:00:19.450 15454 15471 E FirebaseMessaging: 	... 1 more
+12-19 15:00:19.479 15454 15471 W Metadata: Failed to find package android.content.pm.PackageManager$NameNotFoundException: com.google.android.gms
+12-19 15:00:19.479   796   830 V WindowManagerShell: onTransitionReady android.os.BinderProxy@f35d83: {id=173 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{b81e384 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity)/@0x32ca1f4 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0xa117d1d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:19.479   796   830 V WindowManagerShell: Playing animation for (#173)android.os.BinderProxy@f35d83@0
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@149df09
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@85ee50e
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@105fb2f
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@76e753c
+12-19 15:00:19.480   796   830 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@a2862c5
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@aa8441a
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4811b4b
+12-19 15:00:19.480   796   830 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=173 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{b81e384 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity)/@0x32ca1f4 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0xa117d1d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:19.480   796   830 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@dc34aff, appThread = android.app.IApplicationThread$Stub$Proxy@d3ad0cc, debugName = QuickstepLaunchHome }}
+12-19 15:00:19.480   796   830 V WindowManagerShell:  Delegate animation for #173 to null
+12-19 15:00:19.480   796   830 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@9f687e6
+12-19 15:00:19.480   796   830 V WindowManagerShell: start default transition animation, info = {id=173 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{b81e384 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity)/@0x32ca1f4 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0xa117d1d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:19.480   796   830 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d428ede animAttr=0x5 type=OPEN isEntrance=false
+12-19 15:00:19.481 15454 15471 E Metadata: Google Play services missing or without correct permission.
+12-19 15:00:19.483   509   948 W UriGrantsManagerService: No permission grants found for com.cesarronier.clave
+12-19 15:00:19.491   796   866 D EGL_emulation: app_time_stats: avg=4768.39ms min=990.14ms max=8546.65ms count=2
+12-19 15:00:19.491 15454 15454 D UriUtil : Take read permission file:///data/user/0/com.cesarronier.clave/files/vault.kdbx
+12-19 15:00:19.493   509   526 I ActivityTaskManager: Displayed com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity for user 0: +411ms
+12-19 15:00:19.493   509   526 V WindowManager: Sent Transition #173 createdAt=12-19 15:00:19.068 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=38 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.cesarronier.clave cmp=com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity } baseActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity} topActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity} origActivity=null realActivity=ComponentInfo{com.cesarronier.clave/com.kunzisoft.keepass.activities.StartActivity} numActivities=2 lastActiveTime=1715382 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{701b521 Task{1a43858 #38 type=standard A=10141:com.cesarronier.clave}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a3b2eca com.kunzisoft.keepass.activities.VaultListActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 15:00:19.493   509   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 15:00:19.493   509   526 V WindowManager:     info={id=173 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{b81e384 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.VaultListActivity)/@0xfcfd46c sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1},{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{547cf1e u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity)/@0x7b0a3f6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-19 15:00:19.493 15454 15454 E UriUtil : Unable to take persistable URI permission
+12-19 15:00:19.493 15454 15454 E UriUtil : java.lang.SecurityException: No persistable permission grants found for UID 10141 and Uri file:///...
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Parcel.createException(Parcel.java:3041)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:3024)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Parcel.readException(Parcel.java:2966)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.app.IUriGrantsManager$Stub$Proxy.takePersistableUriPermission(IUriGrantsManager.java:249)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.content.ContentResolver.takePersistableUriPermission(ContentResolver.java:2952)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.persistUriPermission(UriUtil.kt:101)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission(UriUtil.kt:127)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.utils.UriUtil.takeUriPermission$default(UriUtil.kt:125)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.init(FileDatabaseInfo.kt:54)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.viewmodels.FileDatabaseInfo.<init>(FileDatabaseInfo.kt:43)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.database.ContextualDatabase.saveDatabaseInfo(ContextualDatabase.kt:72)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService.checkDatabaseInfo(DatabaseTaskNotificationService.kt:210)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.kunzisoft.keepass.database.DatabaseTaskProvider$initServiceConnection$1.onServiceConnected(DatabaseTaskProvider.kt:153)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.app.LoadedApk$ServiceDispatcher.doConnected(LoadedApk.java:2198)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:2231)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.os.Looper.loop(Looper.java:294)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-19 15:00:19.493 15454 15454 E UriUtil : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-19 15:00:19.494 15454 15454 I com.kunzisoft.keepass.database.ContextualDatabase: Database file saved SnapFileDatabaseInfo(fileUri=file:///data/user/0/com.cesarronier.clave/files/vault.kdbx, exists=true, lastModification=1797692388718, size=3694)
+12-19 15:00:19.498 15454 15472 E FirebaseMessaging: Google Play services missing or without correct permission.
+12-19 15:00:19.500 15454 15454 I ClaveTiempos: Recorrer la boveda: 2 ms, 13 entradas
+12-19 15:00:19.505   796   866 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: sin identificador de avisos
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging.blockingGetToken(FirebaseMessaging.java:665)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging.lambda$getToken$7$com-google-firebase-messaging-FirebaseMessaging(FirebaseMessaging.java:420)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging$$ExternalSyntheticLambda11.run(D8$$SyntheticClass:0)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.android.gms.common.util.concurrent.zza.run(com.google.android.gms:play-services-basement@@18.3.0:2)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: Caused by: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.android.gms.tasks.Tasks.zza(com.google.android.gms:play-services-tasks@@18.1.0:5)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.android.gms.tasks.Tasks.await(com.google.android.gms:play-services-tasks@@18.1.0:9)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging.blockingGetToken(FirebaseMessaging.java:663)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	... 9 more
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: Caused by: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.android.gms.cloudmessaging.Rpc.send(com.google.android.gms:play-services-cloud-messaging@@17.2.0:3)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.GmsRpc.startRpc(GmsRpc.java:250)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.GmsRpc.getToken(GmsRpc.java:195)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging.lambda$blockingGetToken$14$com-google-firebase-messaging-FirebaseMessaging(FirebaseMessaging.java:650)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging$$ExternalSyntheticLambda14.start(D8$$SyntheticClass:0)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.RequestDeduplicator.getOrStartGetTokenRequest(RequestDeduplicator.java:67)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	at com.google.firebase.messaging.FirebaseMessaging.blockingGetToken(FirebaseMessaging.java:646)
+12-19 15:00:19.538 15454 15454 W ClaveAvisos: 	... 9 more
+12-19 15:00:19.555   326 15538 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:19.557   326 15537 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:19.568   796   830 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8a86c1 animAttr=0x4 type=OPEN isEntrance=true
+12-19 15:00:19.570   326 15536 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:19.577   326 15539 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:19.578 15454 15532 I ClaveFiltradas: pasada sin red: Unable to resolve host "api.pwnedpasswords.com": No address associated with hostname
+12-19 15:00:19.648   796   866 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-19 15:00:19.751 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:19.766 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:19.766 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:19.772 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:19.773   796   830 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@9f687e6
+12-19 15:00:19.773   796   830 W Looper  : Slow dispatch took 295ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@205eefe m=0
+12-19 15:00:19.778   509   509 W AccessibilityManagerService:  wait for adding window timeout: 825
+12-19 15:00:19.821   796   844 W Looper  : Slow delivery took 35ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@e29e7ca m=0
+12-19 15:00:19.821   796   830 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#173)android.os.BinderProxy@f35d83@0
+12-19 15:00:19.823   796   830 V WindowManagerShell: Track 0 became idle
+12-19 15:00:19.823   796   830 V WindowManagerShell: All active transition animations finished
+12-19 15:00:19.828   509   526 V WindowManager: Finish Transition #173: created at 12-19 15:00:19.068 collect-started=0.021ms request-sent=2.87ms started=3.379ms ready=24.427ms sent=410.628ms finished=753.783ms
+12-19 15:00:19.951 15454 15461 W sarronier.clave: Cleared Reference was only reachable from finalizer (only reported once)
+12-19 15:00:19.954 15454 15461 I sarronier.clave: Background concurrent copying GC freed 219415(9858KB) AllocSpace objects, 49(2960KB) LOS objects, 49% free, 7492KB/14MB, paused 10.178ms,16us total 628.849ms
+12-19 15:00:19.971 15454 15510 D com.kunzisoft.encrypt.aes.NativeAESCipherSpi: Cleaned up cipher context: 138019186380112
+12-19 15:00:19.972 15454 15463 W System  : A resource failed to call end. 
+12-19 15:00:19.978 15454 15454 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@201315553 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@51d1e8e
+12-19 15:00:19.979 15454 15454 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2d611a2
+12-19 15:00:19.979   509  2832 D CoreBackPreview: Window{51c5801 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1bcb58, mPriority=0, mIsAnimationCallback=false}
+12-19 15:00:19.979   509  2832 D CoreBackPreview: Window{51c5801 u0 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity}: Setting back callback null
+12-19 15:00:19.981   509  1402 W InputManager-JNI: Input channel object '51c5801 com.cesarronier.clave/com.kunzisoft.keepass.activities.ClaveUnlockActivity (client)' was disposed without first being removed with the input manager!
+12-19 15:00:20.023   509   568 I ImeTracker: com.cesarronier.clave:795d2c83: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-19 15:00:20.026   509  1706 I ImeTracker: com.cesarronier.clave:795d2c83: onFailed at PHASE_WM_HAS_IME_INSETS_CONTROL_TARGET
+12-19 15:00:20.034   509   948 W WindowManager: Failed looking up window session=Session{b3c46da 15454:u0a10141} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.updateRequestedVisibleTypes:690 android.view.IWindowSession$Stub.onTransact:1034 
+12-19 15:00:20.083 15454 15454 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 201315553
+12-19 15:00:20.084   796   866 D EGL_emulation: app_time_stats: avg=2055.43ms min=2055.43ms max=2055.43ms count=1
+12-19 15:00:20.110   326 15543 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:20.116   326 15541 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:20.157   326 15542 I resolv  : GetAddrInfoHandler::run: {0 0 0 983040 10141 0}
+12-19 15:00:20.317 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:20.322 15330 15496 D Maestro : View hierarchy received in 556 ms
+12-19 15:00:20.528   509   509 W AccessibilityManagerService:  wait for adding window timeout: 809
+12-19 15:00:20.672 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:20.672 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:20.673 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:20.718 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:20.722 15330 15496 D Maestro : View hierarchy received in 50 ms
+12-19 15:00:20.983 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:20.983 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:20.983 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.028 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.034 15330 15357 D Maestro : View hierarchy received in 51 ms
+12-19 15:00:21.089 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.089 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.089 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.128 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.131 15330 15357 D Maestro : View hierarchy received in 42 ms
+12-19 15:00:21.163   332  2540 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 19866880
+12-19 15:00:21.200 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.201 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.201 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.252 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.257 15330 15357 D Maestro : View hierarchy received in 57 ms
+12-19 15:00:21.312 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.312 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.312 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.352 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.356 15330 15357 D Maestro : View hierarchy received in 45 ms
+12-19 15:00:21.377 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.378 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.378 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.423 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.428 15330 15357 D Maestro : View hierarchy received in 51 ms
+12-19 15:00:21.487 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.487 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.488 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.581 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.587 15330 15357 D Maestro : View hierarchy received in 100 ms
+12-19 15:00:21.618 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.618 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.619 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.678 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.683 15330 15357 D Maestro : View hierarchy received in 65 ms
+12-19 15:00:21.742 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.743 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.743 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.792 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.796 15330 15357 D Maestro : View hierarchy received in 54 ms
+12-19 15:00:21.825 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.830 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.831 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.878 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:21.883 15330 15357 D Maestro : View hierarchy received in 58 ms
+12-19 15:00:21.943 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:21.944 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:21.944 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:22.008 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.014 15330 15357 D Maestro : View hierarchy received in 71 ms
+12-19 15:00:22.036 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:22.037 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:22.037 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:22.080 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.084 15330 15357 D Maestro : View hierarchy received in 47 ms
+12-19 15:00:22.138 15330 15357 D Maestro : Requesting view hierarchy
+12-19 15:00:22.138 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:22.138 15330 15357 W QueryController: Could not detect idle state.
+12-19 15:00:22.174 15330 15357 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.178 15330 15357 D Maestro : View hierarchy received in 40 ms
+12-19 15:00:22.196 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:22.196 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.196 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.231 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.235 15330 15496 D Maestro : View hierarchy received in 39 ms
+12-19 15:00:22.288 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:22.289 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.289 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.324 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.328 15330 15496 D Maestro : View hierarchy received in 40 ms
+12-19 15:00:22.350 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:22.350 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.351 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.395 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.400 15330 15496 D Maestro : View hierarchy received in 50 ms
+12-19 15:00:22.454 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:22.455 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.455 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.497 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 15:00:22.502 15330 15496 D Maestro : View hierarchy received in 48 ms
+12-19 15:00:22.519 15330 15496 D Maestro : Requesting view hierarchy
+12-19 15:00:22.519 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.519 15330 15496 W QueryController: Could not detect idle state.
+12-19 15:00:22.555 15330 15496 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@38449; boundsInParent: Rect(0, 0 - 843, 51); boundsInScreen: Rect(184, 2150 - 1027, 2127); boundsInWindow: Rect(184, 2150 - 1027, 2127); packageName: com.cesarronier.clave; className: android.widget.TextView; text: toby@empresa.ejemplo; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.cesarronier.clave:id/row_subtitle; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, Acce
