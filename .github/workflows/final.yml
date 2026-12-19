@@ -222,7 +222,7 @@ jobs:
             adb push ci/demo-boveda.xml /sdcard/Documents/ || true
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-boveda.xml > /dev/null 2>&1 || true
             FLUJOS="${{ inputs.flujos }}"
-            if [ -z "$FLUJOS" ]; then FLUJOS="flujos/00-base.yaml flujos/contrasena.yaml flujos/dos-pasos.yaml flujos/codigos.yaml flujos/papelera.yaml flujos/bovedas.yaml flujos/importar-ente.yaml flujos/atras.yaml"; fi
+            if [ -z "$FLUJOS" ]; then FLUJOS="$(ls flujos/*.yaml | sort | tr '\n' ' ')"; fi
             bash ci/molde/molde.sh $FLUJOS
 
       - name: Dejar las capturas en la rama capturas-final
