@@ -39,4 +39,33 @@ object ClaveOrdenesAuto {
     fun cancelar(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO)
     }
+
+    /**
+     * Revisa la cola ya, sin esperar al ciclo de 15 minutos: al abrir la app y
+     * cuando se toca "Revisar ahora" en Ajustes. Devuelve cuantas entradas
+     * escribio. Nunca lanza: si algo falla, la app sigue como estaba.
+     *
+     * Cuando escribe algo avisa con el mismo recado que usa el respaldo al
+     * dejar la copia del portal, para que la lista abierta se relea sola y la
+     * entrada aparezca sin cerrar sesion.
+     */
+    fun revisarAhora(contexto: Context): Int {
+        val escritas = try {
+            ClaveOrdenes.procesar(contexto)
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveOrdenes", "la revision a mano fallo", e)
+            0
+        }
+        if (escritas > 0) {
+            try {
+                contexto.sendBroadcast(
+                    android.content.Intent(com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION)
+                        .setPackage(contexto.packageName)
+                )
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveOrdenes", "no se pudo avisar de la entrada nueva", e)
+            }
+        }
+        return escritas
+    }
 }

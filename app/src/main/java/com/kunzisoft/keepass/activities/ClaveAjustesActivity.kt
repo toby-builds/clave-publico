@@ -144,6 +144,23 @@ class ClaveAjustesActivity : AppCompatActivity() {
         selector(contenedor, "Respaldo", "Abrir") {
             startActivity(ClaveRespaldoActivity.intent(this))
         }
+        // La cola de ordenes se mira sola al abrir la app y cada 15 minutos.
+        // Esta fila es para no tener que esperar: se toca y se revisa en el
+        // momento, con el resultado dicho en un aviso.
+        selector(contenedor, "Órdenes de Instinct", "Revisar ahora") {
+            Thread {
+                val escritas = com.kunzisoft.keepass.app.ClaveOrdenesAuto
+                    .revisarAhora(applicationContext)
+                runOnUiThread {
+                    android.widget.Toast.makeText(
+                        this,
+                        if (escritas > 0) "Listo: $escritas entrada(s) escrita(s)"
+                        else "Nada nuevo",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }.start()
+        }
         // Los alias viven en la cuenta de SimpleLogin, no en la bóveda: aquí se
         // ven todos y se crea uno nuevo, para saber cuál está ocupado.
         selector(contenedor, "Alias de SimpleLogin", "Abrir") {

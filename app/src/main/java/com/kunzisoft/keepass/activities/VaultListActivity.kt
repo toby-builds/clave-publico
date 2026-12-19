@@ -490,6 +490,12 @@ class VaultListActivity : DatabaseActivity() {
             // cambiado: si lo ultimo se edito en el navegador, la copia del
             // portal es mas nueva y se pone aqui sin tocar nada.
             com.kunzisoft.keepass.app.ClaveRespaldoAuto.preguntarAlServidor(paraElRespaldo)
+            // Y la cola de ordenes, ya: antes solo la miraba el trabajo de cada
+            // 15 minutos, asi que una entrada que mandaba Instinct se quedaba
+            // esperando un ciclo entero (o mas, si Android tenia la app
+            // dormida). Primero la copia del portal y despues la orden, para
+            // que la orden no se pierda si el portal trae algo mas nuevo.
+            com.kunzisoft.keepass.app.ClaveOrdenesAuto.revisarAhora(paraElRespaldo)
         }.start()
         // Android 13 y siguientes no enseñan ni un aviso si la app no pide el
         // permiso. Se pide una vez, la primera vez que se abre la bóveda.
