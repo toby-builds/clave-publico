@@ -15,9 +15,21 @@ on:
   workflow_dispatch:
     inputs:
       solo_capturas:
-        description: "Solo capturas, con el APK que ya esta en la rama apk-autocompletado (si/no)"
+        description: "Solo capturas, con el APK que ya esta en la rama (si/no)"
         required: false
         default: "no"
+      rama_apk:
+        description: "Rama donde esta el APK a probar"
+        required: false
+        default: "apk-autocompletado"
+      archivo_apk:
+        description: "Nombre del APK dentro de esa rama"
+        required: false
+        default: "clave-prueba-autocompletado.apk"
+      paquete:
+        description: "Paquete de la app a probar"
+        required: false
+        default: "com.cesarronier.clave.prueba"
 
 jobs:
   compilar:
@@ -173,10 +185,12 @@ jobs:
         run: |
           set -e
           mkdir -p apk
-          curl -sL -o apk/clave-prueba-autocompletado.apk \
-            "https://github.com/${GITHUB_REPOSITORY}/raw/apk-autocompletado/clave-prueba-autocompletado.apk"
-          stat -c '%s bytes' apk/clave-prueba-autocompletado.apk
-          sha256sum apk/clave-prueba-autocompletado.apk
+          RAMA="${{ inputs.rama_apk }}"
+          ARCHIVO="${{ inputs.archivo_apk }}"
+          curl -sL -o "apk/$ARCHIVO" \
+            "https://github.com/${GITHUB_REPOSITORY}/raw/$RAMA/$ARCHIVO"
+          stat -c '%s bytes' "apk/$ARCHIVO"
+          sha256sum "apk/$ARCHIVO"
 
       - name: JDK 17
         uses: actions/setup-java@v5
@@ -199,7 +213,7 @@ jobs:
 
       - name: Emulador, autorrelleno y capturas
         env:
-          APP_ID: com.cesarronier.clave.prueba
+          APP_ID: ${{ inputs.paquete }}
           TEXTO_LISTO: "Crea tu contraseña maestra|Buscar en todos los elementos"
           APK_GLOB: apk/*.apk
           TOPE_FLUJO: 420
