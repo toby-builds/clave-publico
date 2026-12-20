@@ -114,15 +114,10 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - tapOn:
     id: "user-name"
+# La lista de sugerencias se cierra sola al segundo o dos: la captura va justo
+# despues del toque, sin nada en medio, y las comprobaciones van detras.
+- takeScreenshot: evidencia/sitios-sin-www
 - extendedWaitUntil:
     visible: ".*Saucedemo.*"
     timeout: 30000
 - assertNotVisible: ".*Parece el mismo sitio.*"
-# La lista de sugerencias se cierra sola a los segundos: se vuelve a abrir justo
-# antes de la captura para que la foto la tenga en pantalla.
-- tapOn:
-    id: "user-name"
-- extendedWaitUntil:
-    visible: ".*Saucedemo.*"
-    timeout: 30000
-- takeScreenshot: evidencia/sitios-sin-www
