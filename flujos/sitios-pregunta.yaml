@@ -30,18 +30,31 @@ appId: ${APP_ID}
     timeout: 60000
 
 # La entrada que solo se parece: mismo nombre de sitio, otra terminacion.
+# El formulario se abre con una animacion: se espera a que este de verdad antes
+# de escribir, si no el texto se va a otro campo y la app pide el titulo.
 - tapOn:
     id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
 - tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "form_titulo"
 - inputText: "Saucedemo Colombia"
+- extendedWaitUntil:
+    visible: "Saucedemo Colombia"
+    timeout: 10000
 - tapOn: "Nombre de usuario"
 - inputText: "toby"
 - tapOn: "Contraseña"
 - inputText: "ClavePrueba2026"
 - tapOn: "Sitio web"
 - inputText: "https://saucedemo.co"
+- waitForAnimationToEnd
 - tapOn:
     id: "form_guardar"
 - extendedWaitUntil:
@@ -55,6 +68,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Username"
     timeout: 90000
+- waitForAnimationToEnd
 - tapOn: "Username"
 - extendedWaitUntil:
     visible: ".*Parece el mismo sitio.*"
