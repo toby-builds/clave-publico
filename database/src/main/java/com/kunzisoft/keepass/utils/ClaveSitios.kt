@@ -72,7 +72,7 @@ object ClaveSitios {
     fun hostDe(direccion: String?): String? {
         val limpia = direccion?.trim().orEmpty()
         if (limpia.isEmpty()) return null
-        val host = buildURLFromDomain(limpia)?.host ?: return null
+        val host = limpia.buildURLFromDomain()?.host ?: return null
         return normalizarHost(host)
     }
 
