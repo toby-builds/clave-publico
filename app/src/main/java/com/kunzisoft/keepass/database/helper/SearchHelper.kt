@@ -98,8 +98,9 @@ object SearchHelper {
         // el mismo sitio (otro subdominio o con/sin www) y cuando no (dominios
         // compartidos como pages.dev, donde cada subdominio es un sitio aparte).
         // Asi la respuesta no depende de que una tarea en segundo plano conteste.
-        if (isDomainSearch && !webDomain.isNullOrEmpty()) {
-            callback.invoke(searchParametersForSite(webDomain))
+        val host = webDomain
+        if (isDomainSearch && !host.isNullOrEmpty()) {
+            callback.invoke(searchParametersForSite(host))
             return
         }
         getConcreteWebDomain(

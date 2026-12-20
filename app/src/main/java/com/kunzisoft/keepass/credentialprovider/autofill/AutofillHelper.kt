@@ -521,8 +521,8 @@ object AutofillHelper {
                 // Pregunta: el nombre del sitio coincide pero la direccion no es la
                 // misma. Se dice en el encabezado, junto al sitio donde esta.
                 preguntaEn != null -> "parece el mismo sitio, confirma"
-                0 -> "sin coincidencias, busca en Clave"
-                1 -> "1 entrada"
+                cuantas == 0 -> "sin coincidencias, busca en Clave"
+                cuantas == 1 -> "1 entrada"
                 else -> cuantas.toString() + " entradas"
             }
             parseResult.webDomain?.let { webDomain ->
