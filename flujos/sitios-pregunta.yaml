@@ -1,0 +1,62 @@
+# La pregunta del autorrelleno: una entrada del mismo sitio con otra
+# terminacion. No hay ninguna entrada que coincida con la direccion, asi que
+# antes se quedaba sin nada que tocar; ahora sale la pregunta.
+#
+# Datos ficticios. El sitio es una pagina publica de prueba (saucedemo.com).
+appId: ${APP_ID}
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# La entrada que solo se parece: mismo nombre de sitio, otra terminacion.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn:
+    id: "form_titulo"
+- inputText: "Saucedemo Colombia"
+- tapOn: "Nombre de usuario"
+- inputText: "toby"
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Sitio web"
+- inputText: "https://saucedemo.co"
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Saucedemo Colombia"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-entrada-guardada
+
+# El navegador, con el campo de usuario a la vista: al tocarlo, Clave tiene que
+# preguntar en vez de callarse.
+- openLink: https://www.saucedemo.com/
+- extendedWaitUntil:
+    visible: "Username"
+    timeout: 90000
+- tapOn: "Username"
+- extendedWaitUntil:
+    visible: ".*Parece el mismo sitio.*"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-pregunta

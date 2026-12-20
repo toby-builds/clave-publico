@@ -1,0 +1,211 @@
+name: Autocompletado por sitio (compila, prueba y captura)
+
+# Compila la copia de prueba (paquete com.cesarronier.clave.prueba, se instala al
+# lado de la app de Toby), corre las pruebas del criterio de "mismo sitio",
+# instala la copia en el emulador con datos ficticios y prueba el autorrelleno en
+# un navegador con una pagina publica de prueba.
+#
+# No toca la app oficial, no publica nada fuera del repositorio y no usa ningun
+# dato de Toby: las entradas son inventadas y el sitio es saucedemo.com.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK 36, build-tools 36, NDK 25.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;25.2.9519653" "cmake;3.22.1" > /dev/null
+
+      # Firebase no tiene cliente para el paquete de prueba; sin el archivo la
+      # app compila igual (el codigo ya contempla que no haya configuracion).
+      - name: Sin Firebase en la copia de prueba
+        run: mv app/google-services.json app/google-services.json.off || true
+
+      - name: Pruebas del criterio de mismo sitio
+        run: |
+          set -o pipefail
+          ./gradlew :database:testDebugUnitTest --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tail -40
+
+      - name: Resumen de las pruebas
+        if: always()
+        run: |
+          set -e
+          for f in $(find database/build/test-results -name '*.xml' 2>/dev/null | sort); do
+            grep -h -o '<testsuite name="[^"]*" tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" || true
+          done | tee resumen-pruebas.txt
+          if [ ! -s resumen-pruebas.txt ]; then
+            echo "No quedaron resultados de pruebas en database/build/test-results" | tee -a resumen-pruebas.txt
+          fi
+
+      - name: Compilar la copia de prueba
+        run: |
+          set -o pipefail
+          ./gradlew :app:assemblePruebaRelease --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" 2>&1 | tee build.log | tail -30
+
+      - name: Dejar el registro de la compilacion
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f build.log ]; then
+            rm -rf "$RUNNER_TEMP/logs" && mkdir -p "$RUNNER_TEMP/logs"
+            tail -c 400000 build.log > "$RUNNER_TEMP/logs/build.log" || true
+            cp resumen-pruebas.txt "$RUNNER_TEMP/logs/" 2>/dev/null || true
+            cd "$RUNNER_TEMP/logs"
+            git init -q -b registro-autocompletado
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Registro de la compilacion del autocompletado"
+            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" registro-autocompletado || true
+          fi
+
+      - name: Firmar con la llave permanente
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          set -e
+          if [ -z "${FIRMA_B64:-}" ]; then
+            echo "Falta el secreto ANDROID_SIGNING_B64 en este repositorio." >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p apk "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          APK=$(ls app/build/outputs/apk/prueba/release/*.apk | head -1)
+          echo "APK compilado: $APK"
+          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+          export KS_PASS="$(cat "$RUNNER_TEMP/firma/pass.txt")"
+          export KEY_PASS="$KS_PASS"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/firma/llave.jks" \
+            --ks-pass env:KS_PASS \
+            --key-pass env:KEY_PASS \
+            --ks-key-alias "$(cat "$RUNNER_TEMP/firma/alias.txt")" \
+            --out apk/clave-prueba-autocompletado.apk apk/alineado.apk
+          rm -f apk/alineado.apk
+          "$BT/apksigner" verify apk/clave-prueba-autocompletado.apk
+          "$BT/apksigner" verify --print-certs apk/clave-prueba-autocompletado.apk | grep -m1 'SHA-256' || true
+          ls -l apk
+
+      - name: Dejar el APK en una rama
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/apkrama" && mkdir -p "$RUNNER_TEMP/apkrama"
+          cp apk/clave-prueba-autocompletado.apk "$RUNNER_TEMP/apkrama/clave-prueba-autocompletado.apk"
+          HUELLA=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs apk/clave-prueba-autocompletado.apk | grep -m1 'SHA-256' | sed 's/.*digest: //')
+          TAMANO=$(stat -c%s apk/clave-prueba-autocompletado.apk)
+          VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
+          CODIGO=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
+          printf 'Copia de prueba de Clave con el autocompletado por sitio. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nversionCode %s, versionName %s, %s bytes.\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\nCertificado de firma SHA-256: %s\n' "$CODIGO" "$VERSION" "$TAMANO" "$GITHUB_RUN_ID" "$HUELLA" > "$RUNNER_TEMP/apkrama/LEEME.txt"
+          cp resumen-pruebas.txt "$RUNNER_TEMP/apkrama/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/apkrama"
+          git init -q -b apk-autocompletado
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "APK de la copia de prueba con el autocompletado por sitio"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-autocompletado
+
+      - name: Subir el APK de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: clave-prueba-autocompletado
+          path: apk/*.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  capturas:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Bajar el APK de prueba
+        uses: actions/download-artifact@v4
+        with:
+          name: clave-prueba-autocompletado
+          path: apk
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador, autorrelleno y capturas
+        env:
+          APP_ID: com.cesarronier.clave.prueba
+          TEXTO_LISTO: "Crea tu contraseña maestra|Buscar en todos los elementos"
+          APK_GLOB: apk/*.apk
+          TOPE_FLUJO: 420
+          TOPE_TANDA: 1800
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            adb install -r apk/*.apk
+            bash ci/autorrelleno.sh
+            bash ci/molde/molde.sh flujos/00-base.yaml flujos/sitios-pregunta.yaml flujos/sitios-sin-www.yaml
+
+      - name: Dejar las capturas en una rama
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/*.txt evidencia/*.xml "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          fi
+          cd "$RUNNER_TEMP/rama"
+          ls -l
+          git init -q -b capturas-autocompletado
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas del autocompletado por sitio" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas-autocompletado
