@@ -9,14 +9,20 @@ name: Autocompletado por sitio (compila, prueba y captura)
 # dato de Toby: las entradas son inventadas y el sitio es saucedemo.com.
 
 on:
-  # Se lanza a mano (Actions > este trabajo > Run workflow). El push a la rama de
-  # trabajo solo compila y corre las pruebas; las capturas se piden a mano.
+  # Solo a mano (Actions > este trabajo > Run workflow). No corre al empujar: el
+  # APK de la rama apk-autocompletado se sobrescribe con cada compilacion, y hay
+  # que poder congelarlo mientras el enlace que se entrega es el que sirve.
   workflow_dispatch:
-  push:
-    branches: [autocompletado-dominio]
+    inputs:
+      solo_capturas:
+        description: "Solo capturas, con el APK que ya esta en la rama apk-autocompletado (si/no)"
+        required: false
+        default: "no"
 
 jobs:
   compilar:
+    # Con "solo capturas" no se compila nada: se usa el APK que ya esta en la rama.
+    if: github.event_name != 'workflow_dispatch' || inputs.solo_capturas != 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -143,7 +149,10 @@ jobs:
 
   capturas:
     needs: compilar
-    if: github.event_name == 'workflow_dispatch'
+    if: |
+      always() && github.event_name == 'workflow_dispatch' &&
+      (needs.compilar.result == 'success' ||
+       (inputs.solo_capturas == 'si' && needs.compilar.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -153,10 +162,21 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Bajar el APK de prueba
+        if: inputs.solo_capturas != 'si'
         uses: actions/download-artifact@v4
         with:
           name: clave-prueba-autocompletado
           path: apk
+
+      - name: Bajar el APK que ya esta en la rama (sin recompilar)
+        if: inputs.solo_capturas == 'si'
+        run: |
+          set -e
+          mkdir -p apk
+          curl -sL -o apk/clave-prueba-autocompletado.apk \
+            "https://github.com/${GITHUB_REPOSITORY}/raw/apk-autocompletado/clave-prueba-autocompletado.apk"
+          stat -c '%s bytes' apk/clave-prueba-autocompletado.apk
+          sha256sum apk/clave-prueba-autocompletado.apk
 
       - name: JDK 17
         uses: actions/setup-java@v5
