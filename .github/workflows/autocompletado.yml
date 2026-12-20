@@ -9,7 +9,11 @@ name: Autocompletado por sitio (compila, prueba y captura)
 # dato de Toby: las entradas son inventadas y el sitio es saucedemo.com.
 
 on:
+  # Se lanza a mano (Actions > este trabajo > Run workflow). El push a la rama de
+  # trabajo solo compila y corre las pruebas; las capturas se piden a mano.
   workflow_dispatch:
+  push:
+    branches: [autocompletado-dominio]
 
 jobs:
   compilar:
@@ -136,6 +140,7 @@ jobs:
 
   capturas:
     needs: compilar
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
