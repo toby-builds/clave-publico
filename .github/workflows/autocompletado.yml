@@ -108,7 +108,9 @@ jobs:
             --out apk/clave-prueba-autocompletado.apk apk/alineado.apk
           rm -f apk/alineado.apk
           "$BT/apksigner" verify apk/clave-prueba-autocompletado.apk
-          "$BT/apksigner" verify --print-certs apk/clave-prueba-autocompletado.apk | grep -m1 'SHA-256' || true
+          "$BT/apksigner" verify --print-certs apk/clave-prueba-autocompletado.apk | grep -m1 'SHA-256'
+          stat -c '%s bytes' apk/clave-prueba-autocompletado.apk
+          sha256sum apk/clave-prueba-autocompletado.apk
           ls -l apk
 
       - name: Dejar el APK en una rama
@@ -122,7 +124,8 @@ jobs:
           TAMANO=$(stat -c%s apk/clave-prueba-autocompletado.apk)
           VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
           CODIGO=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
-          printf 'Copia de prueba de Clave con el autocompletado por sitio. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nversionCode %s, versionName %s, %s bytes.\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\nCertificado de firma SHA-256: %s\n' "$CODIGO" "$VERSION" "$TAMANO" "$GITHUB_RUN_ID" "$HUELLA" > "$RUNNER_TEMP/apkrama/LEEME.txt"
+          SHA=$(sha256sum apk/clave-prueba-autocompletado.apk | cut -d' ' -f1)
+          printf 'Copia de prueba de Clave con el autocompletado por sitio. Paquete com.cesarronier.clave.prueba, nombre "Clave prueba".\nversionCode %s, versionName %s, %s bytes.\nsha256 %s\nDatos ficticios. Compilada por GitHub Actions, corrida %s.\nCertificado de firma SHA-256: %s\n' "$CODIGO" "$VERSION" "$TAMANO" "$SHA" "$GITHUB_RUN_ID" "$HUELLA" > "$RUNNER_TEMP/apkrama/LEEME.txt"
           cp resumen-pruebas.txt "$RUNNER_TEMP/apkrama/" 2>/dev/null || true
           cd "$RUNNER_TEMP/apkrama"
           git init -q -b apk-autocompletado

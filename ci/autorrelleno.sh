@@ -19,13 +19,20 @@ anota() { echo "$*" | tee -a "$EVIDENCIA/autorrelleno.txt"; }
 
 adb wait-for-device
 
-# 1. Clave como servicio de autorrelleno.
+# 1. Clave como servicio de autorrelleno. Si no queda puesto, se para: sin el,
+# la prueba del navegador no estaria probando nada.
 adb shell settings put secure autofill_service "$SERVICIO" > /dev/null 2>&1
-anota "servicio de autorrelleno: $(adb shell settings get secure autofill_service | tr -d '\r')"
+PUESTO=$(adb shell settings get secure autofill_service | tr -d '\r')
+anota "servicio de autorrelleno: $PUESTO"
+if [ "$PUESTO" != "$SERVICIO" ]; then
+  anota "PARADA: el servicio de autorrelleno quedo en '$PUESTO' y se pidio '$SERVICIO'"
+  exit 2
+fi
 
 # 2. Navegador.
 anota "paquetes de navegador en la imagen:"
-adb shell pm list packages 2>/dev/null | grep -iE 'chrome|browser|webview|fennec|firefox' | tee -a "$EVIDENCIA/autorrelleno.txt" || true
+PAQUETES=$(adb shell pm list packages 2>/dev/null | grep -iE 'chrome|browser|webview|fennec|firefox' || echo "(ninguno)")
+echo "$PAQUETES" | tee -a "$EVIDENCIA/autorrelleno.txt"
 
 SALIDA=$(adb shell am start -a android.intent.action.VIEW -d "https://example.com" 2>&1)
 if echo "$SALIDA" | grep -qi 'Error'; then
@@ -43,6 +50,6 @@ if echo "$SALIDA" | grep -qi 'Error'; then
 else
   anota "la imagen ya abre enlaces: $SALIDA"
 fi
-adb shell input keyevent KEYCODE_BACK > /dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_BACK > /dev/null 2>&1
 
 anota "listo"
