@@ -22,10 +22,20 @@ appId: ${APP_ID}
 # Guardada sin www: la pagina es https://www.saucedemo.com
 - tapOn:
     id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
 - tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "form_titulo"
 - inputText: "Saucedemo"
+- extendedWaitUntil:
+    visible: "Saucedemo"
+    timeout: 10000
 - tapOn: "Nombre de usuario"
 - inputText: "standard_user"
 - tapOn: "Contraseña"
@@ -41,12 +51,23 @@ appId: ${APP_ID}
 # Dos apps distintas bajo el mismo techo.
 - tapOn:
     id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
 - tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "form_titulo"
 - inputText: "Notas Toby"
+- extendedWaitUntil:
+    visible: "Notas Toby"
+    timeout: 10000
 - tapOn: "Sitio web"
 - inputText: "https://notas-toby.pages.dev"
+- waitForAnimationToEnd
 - tapOn:
     id: "form_guardar"
 - extendedWaitUntil:
@@ -55,12 +76,23 @@ appId: ${APP_ID}
 
 - tapOn:
     id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
 - tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "form_titulo"
 - inputText: "Otra App"
+- extendedWaitUntil:
+    visible: "Otra App"
+    timeout: 10000
 - tapOn: "Sitio web"
 - inputText: "https://otra-app.pages.dev"
+- waitForAnimationToEnd
 - tapOn:
     id: "form_guardar"
 - extendedWaitUntil:
@@ -73,6 +105,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Username"
     timeout: 90000
+- waitForAnimationToEnd
 - tapOn: "Username"
 - extendedWaitUntil:
     visible: ".*Saucedemo.*"
