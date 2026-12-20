@@ -186,5 +186,5 @@ object ClaveSitios {
      * el resto del mismo dominio. El orden de dentro de cada grupo no cambia.
      */
     fun <T> ordenar(entradas: List<T>, pagina: String?, urlDe: (T) -> String?): List<T> =
-        entradas.sortedWith(compareBy { puesto(urlDe(it), pagina) })
+        entradas.sortedBy { puesto(urlDe(it), pagina) }
 }
