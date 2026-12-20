@@ -105,11 +105,15 @@ appId: ${APP_ID}
 
 # El navegador: la entrada de saucedemo.com sale sola en www.saucedemo.com.
 - openLink: https://www.saucedemo.com/
+# La pagina de prueba carga en el navegador de la imagen (WebView Shell). El
+# campo de usuario se toca por su id del formulario, no por el texto de dentro.
 - extendedWaitUntil:
-    visible: "Username"
+    visible:
+      id: "user-name"
     timeout: 90000
 - waitForAnimationToEnd
-- tapOn: "Username"
+- tapOn:
+    id: "user-name"
 - extendedWaitUntil:
     visible: ".*Saucedemo.*"
     timeout: 30000
