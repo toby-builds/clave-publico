@@ -117,5 +117,12 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: ".*Saucedemo.*"
     timeout: 30000
-- takeScreenshot: evidencia/sitios-sin-www
 - assertNotVisible: ".*Parece el mismo sitio.*"
+# La lista de sugerencias se cierra sola a los segundos: se vuelve a abrir justo
+# antes de la captura para que la foto la tenga en pantalla.
+- tapOn:
+    id: "user-name"
+- extendedWaitUntil:
+    visible: ".*Saucedemo.*"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-sin-www
