@@ -1,0 +1,81 @@
+# La entrada sin www y la pagina con www: tiene que salir sola, sin pregunta.
+# Ademas deja dos apps distintas en pages.dev, que no se tienen que ofrecer la
+# una en la otra (eso se comprueba en las pruebas del criterio).
+#
+# Datos ficticios. El sitio es una pagina publica de prueba (saucedemo.com).
+appId: ${APP_ID}
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# Guardada sin www: la pagina es https://www.saucedemo.com
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn:
+    id: "form_titulo"
+- inputText: "Saucedemo"
+- tapOn: "Nombre de usuario"
+- inputText: "standard_user"
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Sitio web"
+- inputText: "https://saucedemo.com"
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Saucedemo"
+    timeout: 30000
+
+# Dos apps distintas bajo el mismo techo.
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn:
+    id: "form_titulo"
+- inputText: "Notas Toby"
+- tapOn: "Sitio web"
+- inputText: "https://notas-toby.pages.dev"
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Notas Toby"
+    timeout: 30000
+
+- tapOn:
+    id: "nav_add"
+- tapOn: "Inicio de sesión"
+- tapOn:
+    id: "form_titulo"
+- inputText: "Otra App"
+- tapOn: "Sitio web"
+- inputText: "https://otra-app.pages.dev"
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Otra App"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-lista
+
+# El navegador: la entrada de saucedemo.com sale sola en www.saucedemo.com.
+- openLink: https://www.saucedemo.com/
+- extendedWaitUntil:
+    visible: "Username"
+    timeout: 90000
+- tapOn: "Username"
+- extendedWaitUntil:
+    visible: ".*Saucedemo.*"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-sin-www
+- assertNotVisible: ".*Parece el mismo sitio.*"

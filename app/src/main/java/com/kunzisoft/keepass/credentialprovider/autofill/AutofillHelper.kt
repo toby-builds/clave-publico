@@ -127,7 +127,12 @@ object AutofillHelper {
      * entrada lo tiene, el codigo va ahi mismo: se ve antes de tocar nada, sin
      * abrir la app ni la notificacion.
      */
-    private fun tituloConCodigo(entryInfo: EntryInfo, struct: StructureParser.Result): String {
+    private fun tituloConCodigo(
+        entryInfo: EntryInfo,
+        struct: StructureParser.Result,
+        preguntaEn: String? = null
+    ): String {
+        if (preguntaEn != null) return tituloPregunta(entryInfo, preguntaEn)
         val base = makeEntryTitle(entryInfo)
         if (struct.otpTokenId == null) return base
         val codigo = try {
@@ -137,6 +142,24 @@ object AutofillHelper {
             ""
         }
         return if (codigo.isEmpty()) base else base + " · " + codigo
+    }
+
+    /**
+     * El texto de la pregunta: que entrada es y en que sitio esta. Se pregunta en
+     * vez de callarse cuando el nombre del sitio coincide pero la direccion no es
+     * la misma; la entrada solo se usa si el usuario la toca.
+     */
+    private fun tituloPregunta(entryInfo: EntryInfo, sitio: String): String {
+        val nombre = if (entryInfo.title.isNotEmpty() && entryInfo.username.isNotEmpty()) {
+            "«" + entryInfo.title + "» (" + entryInfo.username + ")"
+        } else if (entryInfo.title.isNotEmpty()) {
+            "«" + entryInfo.title + "»"
+        } else if (entryInfo.url.isNotEmpty()) {
+            "«" + entryInfo.url + "»"
+        } else {
+            "esta entrada"
+        }
+        return "¿Usar " + nombre + " en " + sitio + "? Parece el mismo sitio"
     }
 
     private fun makeEntryTitle(entryInfo: EntryInfo): String {
@@ -208,12 +231,13 @@ object AutofillHelper {
         struct: StructureParser.Result,
         inlinePresentation: InlinePresentation?,
         autofillComponent: AutofillComponent? = null,
-        searchInfo: SearchInfo? = null
+        searchInfo: SearchInfo? = null,
+        preguntaEn: String? = null
     ): Dataset {
         val remoteViews: RemoteViews = newRemoteViews(
             context,
             database,
-            remoteViewsText = tituloConCodigo(entryInfo, struct),
+            remoteViewsText = tituloConCodigo(entryInfo, struct, preguntaEn),
             remoteViewsIcon = entryInfo.icon,
             safeOrigin = entryInfo.isSafetySigned(webSafe)
         )
@@ -475,7 +499,8 @@ object AutofillHelper {
         database: ContextualDatabase,
         entriesInfo: List<EntryInfo>,
         parseResult: StructureParser.Result,
-        autofillComponent: AutofillComponent
+        autofillComponent: AutofillComponent,
+        preguntaEn: String? = null
     ): FillResponse? {
         val responseBuilder = FillResponse.Builder()
         val searchInfo = context.buildSearchInfo(
@@ -492,7 +517,10 @@ object AutofillHelper {
             // Lo primero que ve Toby: cuantas entradas hay para este sitio, o que
             // no hay ninguna. Antes solo salia el dominio y no decia nada mas.
             val cuantas = entriesInfo.size
-            val aviso = when (cuantas) {
+            val aviso = when {
+                // Pregunta: el nombre del sitio coincide pero la direccion no es la
+                // misma. Se dice en el encabezado, junto al sitio donde esta.
+                preguntaEn != null -> "parece el mismo sitio, confirma"
                 0 -> "sin coincidencias, busca en Clave"
                 1 -> "1 entrada"
                 else -> cuantas.toString() + " entradas"
@@ -514,7 +542,7 @@ object AutofillHelper {
 
         // Add inline suggestion for new IME and dataset
         var numberInlineSuggestions = 0
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (preguntaEn == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             autofillComponent.compatInlineSuggestionsRequest
                 ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
                 numberInlineSuggestions = minOf(inlineSuggestionsRequest.maxSuggestionCount, entriesInfo.size)
@@ -553,7 +581,8 @@ object AutofillHelper {
                         struct = parseResult,
                         inlinePresentation = inlinePresentation,
                         autofillComponent = autofillComponent,
-                        searchInfo = searchInfo
+                        searchInfo = searchInfo,
+                        preguntaEn = preguntaEn
                     )
                 )
             } catch (e: Exception) {

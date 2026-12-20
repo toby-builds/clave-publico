@@ -25,6 +25,7 @@ import com.kunzisoft.keepass.database.search.SearchParameters
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil.searchSubDomains
+import com.kunzisoft.keepass.utils.ClaveSitios
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -91,6 +92,16 @@ object SearchHelper {
         context: Context,
         callback: (SearchParameters) -> Unit
     ) {
+        // La busqueda por sitio no pasa por la lista de sufijos ni por
+        // corrutinas: se compara el host entero de la pagina contra la direccion
+        // de cada entrada con ClaveSitios, que ya sabe cuando dos direcciones son
+        // el mismo sitio (otro subdominio o con/sin www) y cuando no (dominios
+        // compartidos como pages.dev, donde cada subdominio es un sitio aparte).
+        // Asi la respuesta no depende de que una tarea en segundo plano conteste.
+        if (isDomainSearch && !webDomain.isNullOrEmpty()) {
+            callback.invoke(searchParametersForSite(webDomain))
+            return
+        }
         getConcreteWebDomain(
             context,
             webDomain
@@ -127,6 +138,36 @@ object SearchHelper {
             )
         }
     }
+
+    /** Los parametros de una busqueda por sitio, con el host tal cual. */
+    private fun SearchInfo.searchParametersForSite(host: String): SearchParameters =
+        SearchParameters().apply {
+            searchQuery = host
+            allowEmptyQuery = false
+            searchInTags = isTagSearch
+            tagsToSearch = tags
+            searchInTitles = false
+            searchInUsernames = false
+            searchInPasswords = false
+            searchInAppIds = isAppIdSearch
+            searchByAppId = isAppIdSearch
+            searchAppOrigin = appOrigin
+            searchInUrls = true
+            searchByDomain = true
+            // El criterio de mismo sitio lo pone ClaveSitios dentro de la
+            // comparacion; aqui se le pasa el host completo de la pagina.
+            searchBySubDomain = false
+            searchInRelyingParty = isPasskeySearch
+            credentialIds = optionsString()
+            searchInNotes = false
+            searchInOTP = isOTPSearch
+            searchInOther = false
+            searchInUUIDs = false
+            searchInCurrentGroup = false
+            searchInSearchableGroup = true
+            searchInRecycleBin = false
+            searchInTemplates = false
+        }
 
     /**
      * Performs an automatic search based on [SearchInfo] and triggers callbacks based on results.
@@ -166,9 +207,15 @@ object SearchHelper {
                         max = MAX_SEARCH_ENTRY
                     ).let { searchGroup ->
                         if (searchGroup.numberOfSearchResults() > 0) {
+                            // Primero la direccion exacta, despues el resto del
+                            // mismo dominio: lo que se ve arriba es lo que encaja
+                            // letra por letra.
                             onItemsFound.invoke(
                                 database,
-                                searchGroup.getSearchResults()
+                                ClaveSitios.ordenar(
+                                    searchGroup.getSearchResults(),
+                                    searchInfo.webDomain
+                                ) { entry -> entry.url }
                             )
                         } else
                             onItemNotFound.invoke(database)

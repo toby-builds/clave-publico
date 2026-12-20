@@ -80,12 +80,10 @@ fun URL.inTheSameDomainAs(url: URL?, sameSubDomain: Boolean = false): Boolean {
     // If we need exactly the same subdomain, it's not a match
     if (sameSubDomain)
         return false
-    // If contains subdomains (ie: subdomain.domain.org)
-    if (hostB.endsWith(".$hostA", ignoreCase = true))
-        return true
-    if (hostA.endsWith(".$hostB", ignoreCase = true))
-        return true
-    return false
+    // El mismo dominio propio con otro subdominio o con/sin www (ClaveSitios).
+    // Los dominios compartidos (pages.dev, github.io...) no cuentan aqui: cada
+    // subdominio suyo es un sitio aparte y se pregunta antes de usarlo.
+    return ClaveSitios.nivel(hostA, hostB) == ClaveSitios.Nivel.DOMINIO
 }
 
 fun String.inTheSameDomainAs(value: String?, sameSubDomain: Boolean = false): Boolean {
