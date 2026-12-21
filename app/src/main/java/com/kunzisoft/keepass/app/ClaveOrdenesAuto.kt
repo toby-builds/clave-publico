@@ -19,6 +19,9 @@ import java.util.concurrent.TimeUnit
 object ClaveOrdenesAuto {
 
     private const val TRABAJO = "clave-ordenes-cada-15"
+    // Este candidato no debe recibir ni aplicar ordenes remotas mientras las
+    // dos copias de la bóveda sigan sin comparar.
+    private const val PAUSADA = true
 
     private fun restricciones(): Constraints =
         Constraints.Builder()
@@ -27,6 +30,10 @@ object ClaveOrdenesAuto {
 
     /** Deja programada la revision de la cola. Llamarlo dos veces no duplica nada. */
     fun programar(context: Context) {
+        if (PAUSADA) {
+            cancelar(context)
+            return
+        }
         val peticion = PeriodicWorkRequestBuilder<ClaveOrdenesWorker>(15, TimeUnit.MINUTES)
             .setConstraints(restricciones())
             .build()
@@ -35,6 +42,8 @@ object ClaveOrdenesAuto {
         )
         android.util.Log.i("ClaveOrdenes", "revision de la cola programada cada 15 minutos")
     }
+
+    fun pausada(): Boolean = PAUSADA
 
     fun cancelar(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO)
@@ -50,6 +59,7 @@ object ClaveOrdenesAuto {
      * entrada aparezca sin cerrar sesion.
      */
     fun revisarAhora(contexto: Context): Int {
+        if (PAUSADA) return 0
         val escritas = try {
             ClaveOrdenes.procesar(contexto)
         } catch (e: Exception) {

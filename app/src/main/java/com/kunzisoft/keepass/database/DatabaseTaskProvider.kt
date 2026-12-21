@@ -301,12 +301,14 @@ class DatabaseTaskProvider(
     fun startDatabaseMerge(
         save: Boolean,
         fromDatabaseUri: Uri? = null,
-        mainCredential: MainCredential? = null
+        mainCredential: MainCredential? = null,
+        operationId: String? = null
     ) {
         start(Bundle().apply {
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
             putParcelable(DatabaseTaskNotificationService.DATABASE_URI_KEY, fromDatabaseUri)
             putParcelable(DatabaseTaskNotificationService.MAIN_CREDENTIAL_KEY, mainCredential)
+            putString(com.kunzisoft.keepass.database.action.MergeDatabaseRunnable.MERGE_OPERATION_ID_KEY, operationId)
         }, ACTION_DATABASE_MERGE_TASK)
     }
 

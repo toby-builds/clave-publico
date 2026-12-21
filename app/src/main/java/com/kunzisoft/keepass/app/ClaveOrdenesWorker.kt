@@ -14,6 +14,10 @@ class ClaveOrdenesWorker(
 ) : Worker(appContext, parametros) {
 
     override fun doWork(): Result {
+        if (ClaveOrdenesAuto.pausada()) {
+            android.util.Log.i("ClaveOrdenes", "trabajo pausado hasta comparar las bóvedas")
+            return Result.success()
+        }
         val contexto = applicationContext
         return try {
             val escritas = ClaveOrdenes.procesar(contexto)

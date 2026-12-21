@@ -211,9 +211,10 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     fun mergeDatabase(
         save: Boolean,
         fromDatabaseUri: Uri? = null,
-        mainCredential: MainCredential? = null
+        mainCredential: MainCredential? = null,
+        operationId: String? = null
     ) {
-        mDatabaseTaskProvider.startDatabaseMerge(save, fromDatabaseUri, mainCredential)
+        mDatabaseTaskProvider.startDatabaseMerge(save, fromDatabaseUri, mainCredential, operationId)
     }
 
     fun reloadDatabase(fixDuplicateUuid: Boolean, forceReload: Boolean = false) {

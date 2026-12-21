@@ -22,6 +22,7 @@ package com.kunzisoft.keepass.database.action
 import android.content.Context
 import android.net.Uri
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.app.ClaveGuardado
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.UnknownDatabaseLocationException
@@ -35,6 +36,7 @@ class MergeDatabaseRunnable(
     private val mDatabaseToMergeUri: Uri?,
     private val mDatabaseToMergeMainCredential: MainCredential?,
     private val mDatabaseToMergeChallengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
+    private val mergeOperationId: String? = null,
     database: ContextualDatabase,
     save: Boolean,
     challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
@@ -50,7 +52,7 @@ class MergeDatabaseRunnable(
 
     private var mergeMasterCredential: MasterCredential? = null
 
-    override fun onActionRun() {
+    override fun onActionRun() = ClaveGuardado.conEscrituraBloqueada {
         try {
             val contentResolver = context.contentResolver
             val mergeStream = contentResolver.getUriInputStream(
@@ -77,5 +79,16 @@ class MergeDatabaseRunnable(
     override fun onFinishRun() {
         mergeMasterCredential?.clear()
         super.onFinishRun()
+        // The service's afterSave callback resets result.data, so attach this
+        // correlation id after the superclass callback has finished.
+        mergeOperationId?.let { operation ->
+            val data = result.data ?: android.os.Bundle()
+            data.putString(MERGE_OPERATION_ID_KEY, operation)
+            result.data = data
+        }
+    }
+
+    companion object {
+        const val MERGE_OPERATION_ID_KEY = "clave_respaldo_merge_operation_id"
     }
 }

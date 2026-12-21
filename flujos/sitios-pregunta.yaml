@@ -1,0 +1,81 @@
+# La pregunta del autorrelleno: una entrada del mismo sitio con otra
+# terminacion. No hay ninguna entrada que coincida con la direccion, asi que
+# antes se quedaba sin nada que tocar; ahora sale la pregunta.
+#
+# Datos ficticios. El sitio es una pagina publica de prueba (saucedemo.com).
+appId: ${APP_ID}
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- runFlow:
+    when:
+      visible: "Crea tu contraseña maestra"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Repite la contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Crear"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# La entrada que solo se parece: mismo nombre de sitio, otra terminacion.
+# El formulario se abre con una animacion: se espera a que este de verdad antes
+# de escribir, si no el texto se va a otro campo y la app pide el titulo.
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
+# form_titulo es la etiqueta pequena del tipo ("Inicio de sesion"), no el
+# campo del nombre: el nombre se toca por su texto de dentro, "Sin titulo".
+- tapOn: "Sin título"
+- inputText: "Saucedemo Colombia"
+- extendedWaitUntil:
+    visible: "Saucedemo Colombia"
+    timeout: 10000
+- tapOn: "Nombre de usuario"
+- inputText: "toby"
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Sitio web"
+- inputText: "https://saucedemo.co"
+- waitForAnimationToEnd
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Saucedemo Colombia"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-entrada-guardada
+
+# El navegador, con el campo de usuario a la vista: al tocarlo, Clave tiene que
+# preguntar en vez de callarse.
+- openLink: https://www.saucedemo.com/
+# La pagina de prueba carga en el navegador de la imagen (WebView Shell). El
+# campo de usuario se toca por su id del formulario, no por el texto de dentro.
+- extendedWaitUntil:
+    visible:
+      id: "user-name"
+    timeout: 90000
+- waitForAnimationToEnd
+- tapOn:
+    id: "user-name"
+- extendedWaitUntil:
+    visible: ".*Parece el mismo sitio.*"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-pregunta

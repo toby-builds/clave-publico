@@ -23,6 +23,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.app.ClaveGuardado
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.DatabaseException
@@ -64,16 +65,34 @@ open class SaveDatabaseRunnable(
             try {
                 val contentResolver = context.contentResolver
                 mMasterCredential = mainCredential?.toMasterCredential(contentResolver)
-                // Build temp database file to avoid file corruption if error
-                database.saveData(
-                    cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
-                    databaseOutputStream = {
-                        contentResolver.getUriOutputStream(databaseCopyUri ?: database.fileUri)
-                    },
-                    masterCredential = mMasterCredential,
-                    challengeResponseRetriever = cachingRetriever,
-                    limits = context.getLimits()
-                )
+                val destino = databaseCopyUri ?: database.fileUri
+                val rutaLocal = if (databaseCopyUri == null) {
+                    database.fileUri?.takeIf { it.scheme == "file" }?.path
+                } else null
+                if (!rutaLocal.isNullOrEmpty()) {
+                    // Los guardados del servicio y los de ClaveGuardado comparten
+                    // mutex y reemplazo atómico para no cruzarse sobre el mismo archivo.
+                    ClaveGuardado.conEscrituraBloqueada {
+                        ClaveGuardado.serializarAbrirYReemplazar(
+                            context = context,
+                            database = database,
+                            archivo = File(rutaLocal!!),
+                            masterCredential = mMasterCredential,
+                            challengeResponseRetriever = cachingRetriever
+                        )
+                    }
+                } else {
+                    // A otras URI se les conserva el flujo estándar del proveedor.
+                    database.saveData(
+                        cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
+                        databaseOutputStream = {
+                            contentResolver.getUriOutputStream(destino)
+                        },
+                        masterCredential = mMasterCredential,
+                        challengeResponseRetriever = cachingRetriever,
+                        limits = context.getLimits()
+                    )
+                }
                 // Indicate data was saved only if it's not a new location
                 if (databaseCopyUri == null) {
                     database.indicateUpToDateData()

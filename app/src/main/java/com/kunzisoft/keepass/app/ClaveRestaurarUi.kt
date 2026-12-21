@@ -82,8 +82,13 @@ object ClaveRestaurarUi {
                     if (copia == null) {
                         mensaje = "No hay ninguna copia guardada para esa contraseña."
                     } else {
-                        val cifrado = ClaveRespaldo.bajar(copia.url)
+                        val cifrado = ClaveRespaldo.bajar(copia.url, copia.etag)
                         val claro = ClaveRespaldo.descifrar(cifrado, derivadas.llave)
+                        if (copia.sha256.isNotEmpty() &&
+                            copia.sha256 != ClaveRespaldo.sha256Hex(claro)
+                        ) {
+                            throw IllegalStateException("la huella del servidor no coincide con el archivo descargado")
+                        }
                         // El archivo se escribe entero o no se escribe.
                         val temporal = File(archivoDestino.parentFile, archivoDestino.name + ".tmp")
                         temporal.writeBytes(claro)

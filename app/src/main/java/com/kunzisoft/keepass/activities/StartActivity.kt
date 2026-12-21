@@ -22,6 +22,13 @@ class StartActivity : AppCompatActivity() {
         // Se llega aquí tocando un aviso de contraseña filtrada: hay que acabar en
         // la pantalla Seguridad. Si la bóveda sigue abierta en este mismo proceso
         // no se vuelve a pedir la contraseña.
+        val abrirUuid = intent.getStringExtra(
+            com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_UUID
+        ).orEmpty()
+        if (abrirUuid.isNotEmpty()) {
+            com.kunzisoft.keepass.app.ClaveFiltradas.pedirAbrirEntrada(abrirUuid)
+            com.kunzisoft.keepass.app.ClaveFiltradas.olvidarPendiente(this, abrirUuid)
+        }
         val abrirSeguridad = intent.getBooleanExtra(
             com.kunzisoft.keepass.app.ClaveFiltradas.ABRIR_SEGURIDAD, false
         )

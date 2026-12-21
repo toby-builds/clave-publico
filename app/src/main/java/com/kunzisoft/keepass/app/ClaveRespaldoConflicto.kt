@@ -4,66 +4,82 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-/**
- * La regla de conflicto del respaldo, aparte y sin Android de por medio.
- *
- * El problema que resuelve: la copia del portal y la bóveda del teléfono pueden
- * cambiar por su lado. Antes de subir hay que mirar quién cambió, para no
- * pisar en silencio lo que hizo el otro.
- *
- * La comparación es entre dos relojes absolutos: la hora en que se escribió la
- * copia del servidor y la fecha del archivo de la bóveda en el teléfono. No se
- * usa "cuándo subí yo", porque ese apunte se borra cuando cambia la llave del
- * respaldo y entonces no hay con qué comparar (fue el fallo de la 0.5.66).
- *
- * Las tres salidas:
- *
- *  - [Decision.SUBIR]: el archivo del teléfono es más nuevo. Se sube, y si la
- *    copia del servidor no es la que subimos nosotros, se guarda antes aparte.
- *  - [Decision.APLICAR_DEL_PORTAL]: la copia del servidor es más nueva que el
- *    archivo del teléfono. Se baja, se pone en su sitio (guardando antes la del
- *    teléfono aparte), se avisa y NO se sube nada.
- *  - [Decision.SUBIR_Y_GUARDAR_PORTAL]: no se puede decidir (las dos a menos de
- *    dos minutos, o una hora que no se entiende). No se elige: se guarda aparte
- *    la del portal y se sube la del teléfono, avisando.
- */
+/** Decide qué snapshot conservar antes de bajar o sustituir una bóveda. */
 object ClaveRespaldoConflicto {
 
-    /**
-     * Margen de dos minutos: por debajo de eso no se decide nada, porque puede
-     * ser cosa de relojes y elegir mal cuesta una entrada.
-     */
+    /** Margen para que un pequeño desfase de relojes no cambie el ganador. */
     const val MARGEN_MS: Long = 2L * 60L * 1000L
 
     enum class Decision {
+        SIN_CAMBIOS,
         SUBIR,
         APLICAR_DEL_PORTAL,
-        SUBIR_Y_GUARDAR_PORTAL
+        SUBIR_Y_GUARDAR_PORTAL_ANTIGUA,
+        SUBIR_Y_GUARDAR_PORTAL_INCIERTA
     }
 
     /**
-     * @param horaServidor cuándo se escribió la copia del servidor, ISO UTC ("2026-12-17T23:22:53.123Z"). Vacío si no hay copia.
-     * @param mtimeArchivo cuándo cambió por última vez el archivo de la bóveda en el teléfono, en milisegundos.
+     * El SHA-256 compara el contenido de la bóveda local con el metadata R2; el
+     * ETag identifica la revisión remota. Las horas solo ordenan copias que ya
+     * sabemos que difieren.
      */
     fun decidir(
+        huellaLocal: String,
+        huellaLocalSubida: String,
+        huellaServidor: String,
+        etagServidor: String,
+        etagSubida: String,
         horaServidor: String,
-        mtimeArchivo: Long,
+        horaServidorSubida: String,
         margenMs: Long = MARGEN_MS
     ): Decision {
-        // Sin copia en el servidor no hay nada que comparar.
-        if (horaServidor.isEmpty()) return Decision.SUBIR
-        val servidor = enMilisegundos(horaServidor)
-            ?: return Decision.SUBIR_Y_GUARDAR_PORTAL
-        if (mtimeArchivo <= 0L) return Decision.SUBIR_Y_GUARDAR_PORTAL
-        val diferencia = servidor - mtimeArchivo
+        if (huellaServidor.isNotEmpty() && huellaServidor == huellaLocal) {
+            return Decision.SIN_CAMBIOS
+        }
+        if (huellaLocalSubida.isEmpty() || etagSubida.isEmpty() || etagServidor.isEmpty()) {
+            return Decision.SUBIR_Y_GUARDAR_PORTAL_INCIERTA
+        }
+        if (etagServidor == etagSubida && huellaLocal == huellaLocalSubida) {
+            // Ya se verificó esa misma versión del servidor contra ese archivo.
+            return Decision.SIN_CAMBIOS
+        }
+
+        val localCambio = huellaLocal != huellaLocalSubida
+        val servidorCambio = if (huellaServidor.isNotEmpty()) {
+            huellaServidor != huellaLocalSubida
+        } else {
+            etagServidor != etagSubida
+        }
+        if (localCambio && !servidorCambio) {
+            return Decision.SUBIR_Y_GUARDAR_PORTAL_ANTIGUA
+        }
+        if (!localCambio && !servidorCambio) {
+            return Decision.SUBIR_Y_GUARDAR_PORTAL_INCIERTA
+        }
+
+        val servidorMs = enMilisegundos(horaServidor)
+        if (localCambio && servidorCambio) {
+            // Los dos lados divergen del último estado aceptado. El reloj no
+            // decide quién pierde: conserva el archivo local y fusiona la
+            // revisión remota; el PUT seguirá protegido por If-Match.
+            return Decision.APLICAR_DEL_PORTAL
+        }
+
+        // Solo cambió el servidor. La hora se compara con la última versión
+        // aceptada, no se usa por sí sola para afirmar igualdad de contenido.
+        val horaAnterior = enMilisegundos(horaServidorSubida)
+        if (servidorMs == null || horaAnterior == null) {
+            return Decision.SUBIR_Y_GUARDAR_PORTAL_INCIERTA
+        }
         return when {
-            diferencia > margenMs -> Decision.APLICAR_DEL_PORTAL
-            diferencia < -margenMs -> Decision.SUBIR
-            else -> Decision.SUBIR_Y_GUARDAR_PORTAL
+            servidorMs > horaAnterior + margenMs -> Decision.APLICAR_DEL_PORTAL
+            servidorMs < horaAnterior - margenMs ->
+                Decision.SUBIR_Y_GUARDAR_PORTAL_ANTIGUA
+            else -> Decision.SUBIR_Y_GUARDAR_PORTAL_INCIERTA
         }
     }
 
-    /** La hora del servidor en milisegundos. Null si no se entiende. */
+    /** La hora ISO UTC en milisegundos. Null si no se entiende. */
     fun enMilisegundos(iso: String): Long? {
         val limpio = iso.trim()
         if (limpio.isEmpty()) return null

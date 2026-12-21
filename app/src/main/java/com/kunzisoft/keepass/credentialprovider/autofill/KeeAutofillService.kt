@@ -47,6 +47,7 @@ import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.app.ClaveParecidas
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity
 import com.kunzisoft.keepass.credentialprovider.autofill.StructureParser.Companion.APPLICATION_ID_POPUP_WINDOW
@@ -208,11 +209,31 @@ class KeeAutofillService : AutofillService() {
                 callback.onSuccess(response)
             },
             onItemNotFound = { openedDatabase ->
-                // Show UI if no search result
-                showUIForEntrySelection(
-                    parseResult, openedDatabase,
-                    searchInfo, autofillComponent, callback
-                )
+                // Antes, si la direccion no coincidia con ninguna entrada, aqui no
+                // se ofrecia nada: la lista se quedaba vacia aunque hubiera una
+                // entrada del mismo sitio guardada con otra terminacion. Ahora se
+                // pregunta: se ofrece esa entrada con la pregunta escrita, y solo
+                // se usa si el usuario la toca. Nada se rellena ni se guarda solo.
+                val parecidas = ClaveParecidas.buscar(openedDatabase, parseResult.webDomain)
+                val respuesta = if (parecidas.isNotEmpty())
+                    AutofillHelper.buildResponse(
+                        context = this,
+                        database = openedDatabase,
+                        entriesInfo = parecidas,
+                        parseResult = parseResult,
+                        autofillComponent = autofillComponent,
+                        preguntaEn = parseResult.webDomain
+                    )
+                else null
+                if (respuesta != null) {
+                    callback.onSuccess(respuesta)
+                } else {
+                    // Show UI if no search result
+                    showUIForEntrySelection(
+                        parseResult, openedDatabase,
+                        searchInfo, autofillComponent, callback
+                    )
+                }
             },
             onDatabaseClosed = {
                 // Show UI if database not open

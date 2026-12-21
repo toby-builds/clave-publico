@@ -69,6 +69,7 @@ export default {
         fecha: ultima.fecha,
         bytes: cabeza.bytes,
         etag: cabeza.etag,
+        sha256: cabeza.sha256,
         actualizado: enIso(cabeza.actualizado),
         copias: copias.length,
       });
@@ -77,18 +78,23 @@ export default {
     if (url.pathname === '/subir' && request.method === 'POST') {
       const fecha = new Date().toISOString().slice(0, 10);
       const clave = `${carpeta}clave-${fecha}.kdbx`;
+      const sha256 = (url.searchParams.get('sha256') || '').trim().toLowerCase();
+      if (sha256 && !/^[0-9a-f]{64}$/.test(sha256)) {
+        return json({ error: 'huella no válida' }, 400);
+      }
       const version = (url.searchParams.get('version') || '').trim();
       const nueva = url.searchParams.get('nueva') === '1';
-      let cabeceras = {};
+      const cabeceras = {};
+      if (sha256) cabeceras['x-amz-meta-clave-sha256'] = sha256;
       if (version) {
         // Solo si el objeto sigue teniendo esa versión.
-        cabeceras = { 'if-match': version };
+        cabeceras['if-match'] = version;
       } else if (nueva) {
         // Solo si no hay nada todavía.
-        cabeceras = { 'if-none-match': '*' };
+        cabeceras['if-none-match'] = '*';
       }
       const firmada = await presign(env, 'PUT', clave, 900, {}, cabeceras);
-      await limpiar(env, carpeta);
+      // La limpieza se hará después, cuando el cliente confirme que el PUT quedó.
       // Si el que sube es el telefono, no hace falta avisarle a si mismo.
       const origen = (request.headers.get('X-Clave-Origen') || '').trim().toLowerCase();
       if (origen !== 'telefono') {
@@ -99,6 +105,7 @@ export default {
         clave,
         fecha,
         version: version || (nueva ? 'nueva' : ''),
+        sha256,
         cabeceras,
       });
     }
@@ -109,13 +116,32 @@ export default {
       const ultima = copias[copias.length - 1];
       // La hora exacta de la copia: la fecha del nombre solo dice el dia.
       const cabeza = await cabezaDe(env, ultima.clave);
-      const firmada = await presign(env, 'GET', ultima.clave, 300);
+      const cabeceras = cabeza.etag ? { 'if-match': cabeza.etag } : {};
+      const firmada = await presign(env, 'GET', ultima.clave, 300, {}, cabeceras);
       return json({
         url: firmada,
         clave: ultima.clave,
         fecha: ultima.fecha,
         actualizado: enIso(cabeza.actualizado),
+        etag: cabeza.etag,
+        sha256: cabeza.sha256,
       });
+    }
+
+    if (url.pathname === '/confirmar' && request.method === 'POST') {
+      const clave = (url.searchParams.get('clave') || '').trim();
+      const version = (url.searchParams.get('version') || '').trim();
+      const sha256 = (url.searchParams.get('sha256') || '').trim().toLowerCase();
+      if (!clave.startsWith(carpeta) || !clave.endsWith('.kdbx') ||
+          !version || !/^[0-9a-f]{64}$/.test(sha256)) {
+        return json({ error: 'confirmación no válida' }, 400);
+      }
+      const cabeza = await cabezaDe(env, clave);
+      if (!cabeza.existe || cabeza.etag !== version || cabeza.sha256 !== sha256) {
+        return json({ error: 'la copia cambió antes de confirmar' }, 412);
+      }
+      await limpiar(env, carpeta);
+      return json({ ok: true, etag: cabeza.etag, sha256: cabeza.sha256 });
     }
 
     if (url.pathname === '/token' && request.method === 'POST') {
@@ -196,6 +222,7 @@ async function cabezaDe(env, clave) {
     etag: respuesta.headers.get('etag') || '',
     bytes: Number(respuesta.headers.get('content-length') || '0'),
     actualizado: respuesta.headers.get('last-modified') || '',
+    sha256: respuesta.headers.get('x-amz-meta-clave-sha256') || '',
   };
 }
 

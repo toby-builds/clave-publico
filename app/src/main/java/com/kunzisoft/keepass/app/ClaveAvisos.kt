@@ -41,6 +41,7 @@ object ClaveAvisos {
      * el identificador ya existia de antes y Firebase no vuelve a avisar.
      */
     fun asegurarSuscripcion(context: Context) {
+        if (ClaveRespaldoAuto.sincronizacionPausada()) return
         try {
             val fb = com.google.firebase.messaging.FirebaseMessaging.getInstance()
             fb.subscribeToTopic(TEMA)
@@ -58,6 +59,7 @@ object ClaveAvisos {
 
     /** Manda el token al Worker del respaldo, en su hilo. */
     fun enviarTokenAlServidor(context: Context) {
+        if (ClaveRespaldoAuto.sincronizacionPausada()) return
         val token = token(context)
         if (token.isEmpty()) return
         val contexto = context.applicationContext

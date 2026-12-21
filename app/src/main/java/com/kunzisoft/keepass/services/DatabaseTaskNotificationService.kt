@@ -909,10 +909,14 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             databaseToMergeMainCredential = intent.getParcelableExtraCompat(MAIN_CREDENTIAL_KEY)
         }
         val saveDatabase = intent.getBooleanExtra(SAVE_DATABASE_KEY, false)
+        val mergeOperationId = intent.getStringExtra(
+            com.kunzisoft.keepass.database.action.MergeDatabaseRunnable.MERGE_OPERATION_ID_KEY
+        )
         return MergeDatabaseRunnable(
             context = this,
             mDatabaseToMergeUri = databaseToMergeUri,
             mDatabaseToMergeMainCredential = databaseToMergeMainCredential,
+            mergeOperationId = mergeOperationId,
             mDatabaseToMergeChallengeResponseRetriever = { hardwareKey, seed ->
                 retrieveResponseFromChallenge(hardwareKey, seed)
             },

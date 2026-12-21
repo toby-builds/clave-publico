@@ -1,0 +1,123 @@
+# La entrada sin www y la pagina con www: tiene que salir sola, sin pregunta.
+# Ademas deja dos apps distintas en pages.dev, que no se tienen que ofrecer la
+# una en la otra (eso se comprueba en las pruebas del criterio).
+#
+# Datos ficticios. El sitio es una pagina publica de prueba (saucedemo.com).
+appId: ${APP_ID}
+---
+- launchApp
+
+- runFlow:
+    when:
+      visible: "Escribe tu contraseña"
+    commands:
+      - tapOn: "Contraseña"
+      - inputText: "ClavePrueba2026"
+      - tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Buscar en todos los elementos"
+    timeout: 60000
+
+# Guardada sin www: la pagina es https://www.saucedemo.com
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
+# form_titulo es la etiqueta pequena del tipo ("Inicio de sesion"), no el
+# campo del nombre: el nombre se toca por su texto de dentro, "Sin titulo".
+- tapOn: "Sin título"
+- inputText: "Saucedemo"
+- extendedWaitUntil:
+    visible: "Saucedemo"
+    timeout: 10000
+- tapOn: "Nombre de usuario"
+- inputText: "standard_user"
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Sitio web"
+- inputText: "https://saucedemo.com"
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Saucedemo"
+    timeout: 30000
+
+# Dos apps distintas bajo el mismo techo.
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
+# form_titulo es la etiqueta pequena del tipo ("Inicio de sesion"), no el
+# campo del nombre: el nombre se toca por su texto de dentro, "Sin titulo".
+- tapOn: "Sin título"
+- inputText: "Notas Toby"
+- extendedWaitUntil:
+    visible: "Notas Toby"
+    timeout: 10000
+- tapOn: "Sitio web"
+- inputText: "https://notas-toby.pages.dev"
+- waitForAnimationToEnd
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Notas Toby"
+    timeout: 30000
+
+- tapOn:
+    id: "nav_add"
+- extendedWaitUntil:
+    visible: "Inicio de sesión"
+    timeout: 20000
+- tapOn: "Inicio de sesión"
+- extendedWaitUntil:
+    visible: "Sin título"
+    timeout: 20000
+- waitForAnimationToEnd
+# form_titulo es la etiqueta pequena del tipo ("Inicio de sesion"), no el
+# campo del nombre: el nombre se toca por su texto de dentro, "Sin titulo".
+- tapOn: "Sin título"
+- inputText: "Otra App"
+- extendedWaitUntil:
+    visible: "Otra App"
+    timeout: 10000
+- tapOn: "Sitio web"
+- inputText: "https://otra-app.pages.dev"
+- waitForAnimationToEnd
+- tapOn:
+    id: "form_guardar"
+- extendedWaitUntil:
+    visible: "Otra App"
+    timeout: 30000
+- takeScreenshot: evidencia/sitios-lista
+
+# El navegador: la entrada de saucedemo.com sale sola en www.saucedemo.com.
+- openLink: https://www.saucedemo.com/
+# La pagina de prueba carga en el navegador de la imagen (WebView Shell). El
+# campo de usuario se toca por su id del formulario, no por el texto de dentro.
+- extendedWaitUntil:
+    visible:
+      id: "user-name"
+    timeout: 90000
+- waitForAnimationToEnd
+- tapOn:
+    id: "user-name"
+# La lista de sugerencias se cierra sola al segundo o dos: la captura va justo
+# despues del toque, sin nada en medio, y las comprobaciones van detras.
+- takeScreenshot: evidencia/sitios-sin-www
+- extendedWaitUntil:
+    visible: ".*Saucedemo.*"
+    timeout: 30000
+- assertNotVisible: ".*Parece el mismo sitio.*"

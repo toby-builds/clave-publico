@@ -38,6 +38,14 @@ class App : MultiDexApplication() {
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver)
 
+        if (ClaveRespaldoAuto.sincronizacionPausada()) {
+            try {
+                ClaveRespaldoAuto.cancelar(this)
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveRespaldoAuto", "no se pudieron cancelar tareas pendientes", e)
+            }
+        }
+
         // La cola de ordenes de Instinct tiene su propio trabajo de cada 15
         // minutos, aparte del respaldo: asi se mira aunque el respaldo este
         // apagado. Programarlo dos veces no lo duplica.

@@ -3,6 +3,7 @@ package com.kunzisoft.keepass.app
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.Mac
@@ -96,30 +97,65 @@ object ClaveRespaldo {
         val url: String,
         val clave: String,
         val fecha: String,
-        /** Cuando se subio, en ISO y en UTC. Vacio si el servidor no lo dice. */
-        val actualizado: String = ""
+        /** Hora de subida del objeto R2, en ISO UTC. Vacía si no viene. */
+        val actualizado: String = "",
+        /** ETag del objeto R2; es una identidad opaca, no se ordena. */
+        val etag: String = "",
+        /** SHA-256 del KDBX local, guardado como metadata del objeto R2. */
+        val sha256: String = ""
     )
 
-    /** Pide al servidor la firma para subir la copia de hoy. */
-    fun pedirSubida(permiso: String): Copia {
+    /** Pide al servidor una subida condicional con huella de contenido. */
+    fun pedirSubida(permiso: String, sha256: String, etagEsperado: String): Copia {
+        val consulta = buildString {
+            append("?sha256=")
+            append(java.net.URLEncoder.encode(sha256, "UTF-8"))
+            if (etagEsperado.isNotEmpty()) {
+                append("&version=")
+                append(java.net.URLEncoder.encode(etagEsperado, "UTF-8"))
+            } else {
+                append("&nueva=1")
+            }
+        }
         // "origen=telefono": el servidor no avisa al telefono de su propia subida.
         val texto = llamar(
-            "$SERVIDOR/subir", permiso, "POST",
+            "$SERVIDOR/subir$consulta", permiso, "POST",
             mapOf("X-Clave-Origen" to "telefono")
         )
-        val url = campo(texto, "url")
-        return Copia(url, campo(texto, "clave"), campo(texto, "fecha"), campo(texto, "actualizado"))
+        return Copia(
+            url = campo(texto, "url"),
+            clave = campo(texto, "clave"),
+            fecha = campo(texto, "fecha"),
+            sha256 = campo(texto, "sha256")
+        )
     }
 
     /** Pide la firma para bajar la copia más reciente. Null si no hay ninguna. */
     fun pedirUltima(permiso: String): Copia? {
         return try {
             val texto = llamar("$SERVIDOR/ultimo", permiso, "GET")
-            Copia(campo(texto, "url"), campo(texto, "clave"), campo(texto, "fecha"), campo(texto, "actualizado"))
+            Copia(
+                url = campo(texto, "url"),
+                clave = campo(texto, "clave"),
+                fecha = campo(texto, "fecha"),
+                actualizado = campo(texto, "actualizado"),
+                etag = campo(texto, "etag"),
+                sha256 = campo(texto, "sha256")
+            )
         } catch (e: Exception) {
             android.util.Log.i("ClaveRespaldo", "sin copia previa: " + e.message)
             null
         }
+    }
+
+    /** Pide al Worker que recorte copias viejas solo tras verificar el PUT. */
+    fun confirmarSubida(permiso: String, clave: String, etag: String, sha256: String) {
+        val consulta = buildString {
+            append("?clave=").append(java.net.URLEncoder.encode(clave, "UTF-8"))
+            append("&version=").append(java.net.URLEncoder.encode(etag, "UTF-8"))
+            append("&sha256=").append(java.net.URLEncoder.encode(sha256, "UTF-8"))
+        }
+        llamar("$SERVIDOR/confirmar$consulta", permiso, "POST")
     }
 
     /**
@@ -142,11 +178,23 @@ object ClaveRespaldo {
     }
 
     /** Sube los bytes ya cifrados a la dirección firmada. Devuelve el código. */
-    fun subir(urlFirmada: String, cifrado: ByteArray): Int {
+    fun subir(
+        urlFirmada: String,
+        cifrado: ByteArray,
+        sha256: String,
+        etagEsperado: String,
+        nueva: Boolean
+    ): Int {
         val conexion = URL(urlFirmada).openConnection() as HttpURLConnection
         conexion.requestMethod = "PUT"
         conexion.doOutput = true
         conexion.setRequestProperty("Content-Type", "application/octet-stream")
+        conexion.setRequestProperty("x-amz-meta-clave-sha256", sha256)
+        if (etagEsperado.isNotEmpty()) {
+            conexion.setRequestProperty("If-Match", etagEsperado)
+        } else if (nueva) {
+            conexion.setRequestProperty("If-None-Match", "*")
+        }
         conexion.connectTimeout = 20000
         conexion.readTimeout = 30000
         conexion.outputStream.use { it.write(cifrado) }
@@ -156,9 +204,12 @@ object ClaveRespaldo {
     }
 
     /** Baja los bytes cifrados de la dirección firmada. */
-    fun bajar(urlFirmada: String): ByteArray {
+    fun bajar(urlFirmada: String, etagEsperado: String = ""): ByteArray {
         val conexion = URL(urlFirmada).openConnection() as HttpURLConnection
         conexion.requestMethod = "GET"
+        if (etagEsperado.isNotEmpty()) {
+            conexion.setRequestProperty("If-Match", etagEsperado)
+        }
         conexion.connectTimeout = 20000
         conexion.readTimeout = 60000
         return conexion.inputStream.use { it.readBytes() }
@@ -187,14 +238,16 @@ object ClaveRespaldo {
         return texto
     }
 
+    /** SHA-256 hexadecimal del archivo KDBX cifrado localmente. */
+    fun sha256Hex(datos: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(datos)
+        .joinToString("") { String.format("%02x", it) }
+
     /** Saca un campo de texto del JSON que devuelve el servidor. */
-    private fun campo(json: String, nombre: String): String {
-        val marca = "\"" + nombre + "\":\""
-        val desde = json.indexOf(marca)
-        if (desde < 0) return ""
-        val inicio = desde + marca.length
-        val fin = json.indexOf('"', inicio)
-        if (fin < 0) return ""
-        return json.substring(inicio, fin)
-    }
+    private fun campo(json: String, nombre: String): String =
+        try {
+            org.json.JSONObject(json).optString(nombre, "")
+        } catch (_: Exception) {
+            ""
+        }
 }
