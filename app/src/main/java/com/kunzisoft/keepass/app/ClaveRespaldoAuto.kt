@@ -11,9 +11,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
@@ -29,6 +31,14 @@ import java.util.concurrent.TimeUnit
  * y el trabajo se reintenta más tarde; nunca se avisa al usuario por esto.
  */
 object ClaveRespaldoAuto {
+
+    /** El ciclo y los guardados directos usan un mismo candado reentrante. */
+    fun intentarBloquearCiclo(): Boolean = ClaveGuardado.intentarBloquearEscritura()
+
+    fun desbloquearCiclo() = ClaveGuardado.desbloquearEscritura()
+
+    private fun <T> conCicloBloqueado(accion: () -> T): T =
+        ClaveGuardado.conEscrituraBloqueada(accion)
 
     private const val TRABAJO = "clave-respaldo-diario"
     private const val TRABAJO_RED = "clave-respaldo-cada-15"
@@ -47,8 +57,8 @@ object ClaveRespaldoAuto {
         val ok: Boolean,
         val mensaje: String,
         val reintentar: Boolean,
-        /** Cierto si no se subio nada porque se puso la copia del portal. */
-        val aplicadaDelPortal: Boolean = false
+        /** Cierto si hay que fusionar una copia del portal en la bóveda abierta. */
+        val fusionPendiente: Boolean = false
     )
 
     /**
@@ -137,22 +147,104 @@ object ClaveRespaldoAuto {
 
     // ---------------------------------------------------------------- nota del portal
 
-    /**
-     * Cuando el respaldo pone la copia del portal en el archivo, la boveda que
-     * esta abierta en la pantalla se queda con lo viejo. Esta nota dice "hay
-     * copia nueva puesta, falta enseñarla": la lista la mira al volver y
-     * recarga con la llave que ya tiene en memoria.
-     */
+    /** Estado pendiente de fusionar de una versión distinta del portal. */
     private fun prefsPortal(context: Context) =
         context.getSharedPreferences("clave_portal", Context.MODE_PRIVATE)
 
-    /**
-     * @param aparte ruta de la copia del telefono que se guardo aparte justo
-     * antes de poner la del portal. Vacia si no hay ninguna (por ejemplo al
-     * restaurar una copia a mano).
-     */
+    private const val MAX_CHOQUES = 3
+    private const val CHOQUES_PREF = "choques_reintento"
+    private const val CHOQUES_ULTIMO_MS_PREF = "choques_ultimo_ms"
+    private const val CHOQUES_AVISADO_PREF = "choques_limite_avisado"
+    private const val PENDIENTE_OPERACION_PREF = "pendiente_operacion_id"
+    private const val PAUSA_CHOQUES_MS = 15L * 60L * 1000L
+
+    private fun registrarChoque(context: Context): Int {
+        val prefs = prefsPortal(context)
+        val cuenta = prefs.getInt(CHOQUES_PREF, 0) + 1
+        prefs.edit()
+            .putInt(CHOQUES_PREF, cuenta)
+            .putLong(CHOQUES_ULTIMO_MS_PREF, System.currentTimeMillis())
+            .apply()
+        return cuenta
+    }
+
+    /** El tope frena una racha, no deja bloqueada la sincronización para siempre. */
+    private fun reiniciarChoquesSiVencioLaPausa(context: Context) {
+        val prefs = prefsPortal(context)
+        val cuenta = prefs.getInt(CHOQUES_PREF, 0)
+        val ultimo = prefs.getLong(CHOQUES_ULTIMO_MS_PREF, 0L)
+        if (cuenta > MAX_CHOQUES && (ultimo <= 0L ||
+            System.currentTimeMillis() - ultimo >= PAUSA_CHOQUES_MS)
+        ) {
+            reiniciarChoques(context)
+        }
+    }
+
+    /** Un intento manual de "Subir ahora" permite volver a probar inmediatamente. */
+    fun reiniciarChoques(context: Context) {
+        prefsPortal(context).edit()
+            .remove(CHOQUES_PREF)
+            .remove(CHOQUES_ULTIMO_MS_PREF)
+            .remove(CHOQUES_AVISADO_PREF)
+            .apply()
+    }
+
+    private fun avisarTopeChoques(context: Context, mensaje: String) {
+        val prefs = prefsPortal(context)
+        if (prefs.getBoolean(CHOQUES_AVISADO_PREF, false)) return
+        avisar(context, "Sincronización detenida", mensaje)
+        prefs.edit().putBoolean(CHOQUES_AVISADO_PREF, true).apply()
+    }
+
+    private fun registrarPortalPendiente(
+        context: Context,
+        copiaApartada: File,
+        copia: ClaveRespaldo.Copia
+    ): String {
+        val operacion = UUID.randomUUID().toString()
+        prefsPortal(context).edit()
+            .putString("pendiente", copiaApartada.absolutePath)
+            .putString("pendiente_fecha", copia.fecha)
+            .putString("pendiente_actualizado", copia.actualizado)
+            .putString("pendiente_etag", copia.etag)
+            .putString("pendiente_sha256", copia.sha256)
+            .putString(PENDIENTE_OPERACION_PREF, operacion)
+            .apply()
+        return operacion
+    }
+
+    fun idFusionPendiente(context: Context): String =
+        prefsPortal(context).getString(PENDIENTE_OPERACION_PREF, "").orEmpty()
+
+    /** Acepta el ETag solo si este callback corresponde a la fusión pendiente. */
+    fun confirmarFusionDelPortal(context: Context, operacion: String): Boolean {
+        val prefs = prefsPortal(context)
+        if (operacion.isEmpty() || idFusionPendiente(context) != operacion) return false
+        val guardada = ClaveRespaldoLlave.cargar(context) ?: return false
+        val archivo = File(guardada.archivo)
+        val etag = prefs.getString("pendiente_etag", "").orEmpty()
+        val sha256 = prefs.getString("pendiente_sha256", "").orEmpty()
+        if (!archivo.isFile || etag.isEmpty() || sha256.isEmpty()) return false
+        ClaveRespaldoLlave.marcarSubida(
+            context,
+            prefs.getString("pendiente_fecha", "").orEmpty(),
+            archivo.lastModified(),
+            prefs.getString("pendiente_actualizado", "").orEmpty(),
+            etag,
+            sha256
+        )
+        prefs.edit().remove("pendiente_fecha").remove("pendiente_actualizado")
+            .remove("pendiente_etag").remove("pendiente_sha256")
+            .remove(PENDIENTE_OPERACION_PREF).remove("pendiente")
+            .apply()
+        return true
+    }
+
     fun marcarPendienteDeRecargar(context: Context, aparte: String = "") {
-        prefsPortal(context).edit().putString("pendiente", aparte).apply()
+        prefsPortal(context).edit().putString("pendiente", aparte)
+            .remove(PENDIENTE_OPERACION_PREF).remove("pendiente_fecha")
+            .remove("pendiente_actualizado").remove("pendiente_etag")
+            .remove("pendiente_sha256").apply()
     }
 
     fun hayPendienteDeRecargar(context: Context): Boolean =
@@ -163,7 +255,9 @@ object ClaveRespaldoAuto {
         prefsPortal(context).getString("pendiente", "").orEmpty()
 
     fun olvidarPendienteDeRecargar(context: Context) {
-        prefsPortal(context).edit().remove("pendiente").apply()
+        prefsPortal(context).edit().remove("pendiente").remove("pendiente_fecha")
+            .remove("pendiente_actualizado").remove("pendiente_etag")
+            .remove("pendiente_sha256").remove(PENDIENTE_OPERACION_PREF).apply()
     }
 
     /** La fecha del archivo la ultima vez que la app lo miro. */
@@ -232,163 +326,197 @@ object ClaveRespaldoAuto {
      * "Subir ahora"; devuelve qué pasó, con números, sin tocar la pantalla.
      */
     fun subir(context: Context): Resultado {
+        val resultado = conCicloBloqueado { subirBloqueado(context) }
+        if (resultado.fusionPendiente) {
+            try {
+                context.sendInternalBroadcast(
+                    com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION
+                )
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar a la pantalla", e)
+            }
+        }
+        return resultado
+    }
+
+    private fun subirBloqueado(context: Context): Resultado {
         val guardada = ClaveRespaldoLlave.cargar(context)
             ?: return Resultado(false, "Falta la llave guardada en el teléfono", false)
+        if (hayPendienteDeRecargar(context)) {
+            return Resultado(false, "Hay un choque pendiente de fusionar; no se sube hasta terminar la fusión", true)
+        }
+        reiniciarChoquesSiVencioLaPausa(context)
+        if (prefsPortal(context).getInt(CHOQUES_PREF, 0) > MAX_CHOQUES) {
+            val mensaje = "Se alcanzó el límite tras varios choques. La subida se pausó; vuelve a probar con ‘Subir ahora’ o espera al siguiente ciclo."
+            avisarTopeChoques(context, mensaje)
+            return Resultado(false, mensaje, false)
+        }
         val archivo = File(guardada.archivo)
         if (!archivo.exists()) {
             return Resultado(false, "La bóveda no está en el teléfono", false)
         }
         return try {
-            // Antes de subir, se mira que hay arriba: la copia del portal puede
-            // ser mas nueva que el archivo del telefono, y entonces no se pisa.
+            val original = archivo.readBytes()
+            val huellaLocal = ClaveRespaldo.sha256Hex(original)
             val delServidor = ClaveRespaldo.pedirUltima(guardada.permiso)
             val horaServidor = delServidor?.actualizado.orEmpty()
-            val diaServidor = delServidor?.fecha.orEmpty()
+            val etagServidor = delServidor?.etag.orEmpty()
             val horaUltima = ClaveRespaldoLlave.horaSubida(context)
-            // Lo que de verdad dice quien cambio es la copia del servidor: si
-            // no es la misma que el telefono tenia la ultima vez que se puso al
-            // dia, la cambio el portal. En ese caso gana el portal y no se sube
-            // nada. Comparar fechas de archivo no sirve: la app guarda la
-            // boveda al abrir y cambia la fecha aunque no haya nada nuevo, y
-            // asi el telefono se creyo mas nuevo y piso la copia del portal
-            // (paso el 17 dic por la noche).
-            val portalCambio = horaServidor.isNotEmpty() && horaUltima.isNotEmpty() &&
-                horaServidor != horaUltima
-            // Un telefono que nunca ha subido no tiene nada propio que defender:
-            // si arriba hay una copia, se baja y se pone. Sin esto, al instalar
-            // la app y abrirla con la misma contrasena la boveda nueva (vacia)
-            // es mas reciente que la copia del servidor, la regla dice SUBIR y
-            // el respaldo bueno queda pisado por una boveda vacia. La del
-            // telefono se guarda aparte y se fusiona, como en los demas casos.
-            val decision = when {
-                delServidor != null && horaUltima.isEmpty() ->
-                    ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
-                portalCambio -> ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL
-                else -> ClaveRespaldoConflicto.decidir(
+            val etagUltima = ClaveRespaldoLlave.etagSubida(context)
+            val huellaUltima = ClaveRespaldoLlave.huellaSubida(context)
+            val decision = if (delServidor == null) {
+                ClaveRespaldoConflicto.Decision.SUBIR
+            } else {
+                ClaveRespaldoConflicto.decidir(
+                    huellaLocal = huellaLocal,
+                    huellaLocalSubida = huellaUltima,
+                    huellaServidor = delServidor.sha256,
+                    etagServidor = etagServidor,
+                    etagSubida = etagUltima,
                     horaServidor = horaServidor,
-                    mtimeArchivo = archivo.lastModified()
+                    horaServidorSubida = horaUltima
                 )
+            }
+
+            if (decision == ClaveRespaldoConflicto.Decision.SIN_CAMBIOS) {
+                val copiaIgual = delServidor
+                    ?: return Resultado(false, "No pude confirmar cuál copia coincide", true)
+                if (copiaIgual.etag.isNotEmpty() && copiaIgual.sha256 == huellaLocal) {
+                    ClaveRespaldo.confirmarSubida(
+                        guardada.permiso, copiaIgual.clave, copiaIgual.etag, huellaLocal
+                    )
+                }
+                ClaveRespaldoLlave.marcarSubida(
+                    context, copiaIgual.fecha, archivo.lastModified(), horaServidor,
+                    etagServidor, huellaLocal
+                )
+                return Resultado(true, "Las copias coinciden; no hizo falta bajar ni subir nada", false)
             }
 
             if (decision == ClaveRespaldoConflicto.Decision.APLICAR_DEL_PORTAL) {
-                val mensaje = aplicarDelPortal(context, archivo, guardada, delServidor!!)
-                return Resultado(true, mensaje, false, aplicadaDelPortal = true)
+                val mensaje = aplicarDelPortal(context, guardada, delServidor!!)
+                return Resultado(true, mensaje, false, fusionPendiente = true)
             }
 
-            // Si el telefono no cambio y el servidor no tiene nada mas nuevo,
-            // no hay nada que hacer: asi el trabajo de cada 15 minutos puede
-            // preguntar siempre sin volver a subir la misma boveda.
-            if (decision == ClaveRespaldoConflicto.Decision.SUBIR &&
-                archivo.lastModified() <= ClaveRespaldoLlave.subidaMtime(context)
+            if (delServidor != null && decision ==
+                ClaveRespaldoConflicto.Decision.SUBIR_Y_GUARDAR_PORTAL_INCIERTA
             ) {
-                return Resultado(true, "La boveda no cambio: no hay nada que subir", false)
+                // Sin una base común fiable, no sobrescribimos ninguno de los
+                // lados: se aparta el portal y se intenta una fusión explícita.
+                val mensaje = aplicarDelPortal(context, guardada, delServidor)
+                return Resultado(true, mensaje, false, fusionPendiente = true)
             }
 
-            // Nunca se pisa una copia del servidor que no sea la nuestra sin
-            // dejar antes una copia aparte. Se cumple en los dos casos: cuando
-            // no se puede decidir y cuando gana el telefono.
-            val delServidorNoEsNuestra = delServidor != null &&
-                horaServidor.isNotEmpty() && horaServidor != horaUltima
-            if (delServidorNoEsNuestra) {
-                // Si no se puede guardar, no se sube: mejor reintentar despues
-                // que perder lo que escribio el portal.
+            if (delServidor != null && decision != ClaveRespaldoConflicto.Decision.SUBIR) {
                 val aparte = guardarPortalAparte(context, guardada, delServidor)
-                avisar(
-                    context,
-                    "Copia del portal guardada aparte",
-                    "La copia del portal (" + diaServidor + ") no es la que subio el telefono. " +
-                        "Se guardo como " + aparte + " y se sube la del telefono."
+                val masAntigua = decision ==
+                    ClaveRespaldoConflicto.Decision.SUBIR_Y_GUARDAR_PORTAL_ANTIGUA
+                val detalle = if (masAntigua) {
+                    "La copia del servidor es más antigua que la del teléfono."
+                } else {
+                    "No pude confirmar cuál copia es más nueva; conservé la del teléfono."
+                }
+                val aviso = detalle + " Guardé la del servidor aparte como " + aparte +
+                    " y voy a subir la del teléfono, sin mezclar las copias."
+                avisar(context, "Copia del servidor guardada aparte", aviso)
+                android.util.Log.i("ClaveRespaldoAuto", aviso)
+            }
+
+            val cifrado = ClaveRespaldo.cifrar(original, guardada.llave)
+            val copia = ClaveRespaldo.pedirSubida(
+                guardada.permiso, huellaLocal, delServidor?.etag.orEmpty()
+            )
+            val codigo = ClaveRespaldo.subir(
+                copia.url,
+                cifrado,
+                huellaLocal,
+                etagEsperado = delServidor?.etag.orEmpty(),
+                nueva = delServidor == null
+            )
+            if (codigo == 412) {
+                val masReciente = ClaveRespaldo.pedirUltima(guardada.permiso)
+                    ?: run {
+                        val mensaje = "El portal rechazó la subida por versión, pero no pude leer una copia para fusionar. Conservé la bóveda del teléfono y detuve la subida automática."
+                        avisar(context, "Sincronización detenida", mensaje)
+                        return Resultado(false, mensaje, false)
+                    }
+                val aparte = guardarPortalAparte(context, guardada, masReciente, paraFusion = true)
+                val reintentos = registrarChoque(context)
+                val texto = "El portal cambió mientras subía. Guardé su versión aparte y la voy a fusionar " +
+                    "con la del teléfono antes de reintentar (choque " + reintentos + "/" + MAX_CHOQUES + ")."
+                if (reintentos <= MAX_CHOQUES) {
+                    avisar(context, "Choque de copias", texto)
+                } else {
+                    avisarTopeChoques(
+                        context,
+                        "Tras " + reintentos + " choques, pausé las subidas automáticas. Fusionaré esta copia y volveré a probar en el próximo ciclo o cuando pulses ‘Subir ahora’."
+                    )
+                }
+                return Resultado(
+                    false,
+                    if (reintentos <= MAX_CHOQUES) texto else texto + " La subida quedó pausada con un aviso visible.",
+                    reintentos <= MAX_CHOQUES,
+                    fusionPendiente = true
                 )
             }
-
-            val original = archivo.readBytes()
-            val cifrado = ClaveRespaldo.cifrar(original, guardada.llave)
-            val copia = ClaveRespaldo.pedirSubida(guardada.permiso)
-            val codigo = ClaveRespaldo.subir(copia.url, cifrado)
             if (codigo !in 200..299) {
                 return Resultado(false, "El servidor no aceptó la subida (" + codigo + ")", true)
             }
-            // La respuesta de /subir no trae la hora exacta: se vuelve a
-            // preguntar por la ultima copia para apuntarla. Si esa consulta
-            // falla, se guarda sin hora y la proxima vez se compara por dia.
+
+            // La subida es condicional al ETag que se comparó antes; se vuelve a
+            // leer el estado confirmado para guardar juntos el ETag y la huella local.
             val confirmada = try {
                 ClaveRespaldo.pedirUltima(guardada.permiso)
             } catch (e: Exception) {
-                android.util.Log.i("ClaveRespaldoAuto", "sin hora del servidor: " + e.message)
+                android.util.Log.i("ClaveRespaldoAuto", "sin confirmación del servidor: " + e.message)
                 null
             }
-            ClaveRespaldoLlave.marcarSubida(
-                context, copia.fecha, archivo.lastModified(), confirmada?.actualizado.orEmpty()
+            if (confirmada == null || confirmada.etag.isEmpty() ||
+                confirmada.sha256 != huellaLocal || confirmada.clave != copia.clave
+            ) {
+                return Resultado(
+                    false,
+                    "Se subió, pero no pude comprobar la huella y versión del servidor; volveré a verificar antes de sincronizar",
+                    true
+                )
+            }
+            ClaveRespaldo.confirmarSubida(
+                guardada.permiso, copia.clave, confirmada.etag, huellaLocal
             )
-            val hora = SimpleDateFormat("HH:mm", Locale.US).format(java.util.Date())
+            ClaveRespaldoLlave.marcarSubida(
+                context, copia.fecha, archivo.lastModified(), confirmada.actualizado,
+                confirmada.etag, huellaLocal
+            )
+            reiniciarChoques(context)
+            val hora = SimpleDateFormat("HH:mm", Locale.US).format(Date())
             val mensaje = "Subida la copia del " + copia.fecha + " a las " + hora + ": " +
                 cifrado.size + " bytes cifrados (la bóveda pesa " + original.size + ")"
             android.util.Log.i("ClaveRespaldoAuto", mensaje)
             Resultado(true, mensaje, false)
         } catch (e: ClaveRespaldo.SinPermiso) {
-            // La contraseña de la bóveda cambió: la llave guardada ya no vale.
-            // Se tira para que se vuelva a envolver en el próximo desbloqueo.
             ClaveRespaldoLlave.borrar(context)
             android.util.Log.w("ClaveRespaldoAuto", "permiso rechazado; se borra la llave", e)
             Resultado(false, "La contraseña de la bóveda cambió: hay que volver a preparar el respaldo", false)
         } catch (e: Exception) {
-            android.util.Log.e("ClaveRespaldoAuto", "no se pudo subir", e)
+            android.util.Log.e("ClaveRespaldoAuto", "no se pudo sincronizar", e)
             Resultado(false, "No se pudo: " + (e.message ?: "error"), true)
         }
     }
 
     /**
-     * Pone en el teléfono la copia del portal. Solo se llama cuando el servidor
-     * tiene algo mas nuevo y el archivo del telefono no cambio desde la ultima
-     * subida, o sea, cuando no hay nada del telefono que se pueda perder.
-     *
-     * Antes de escribir, la boveda que hay en el telefono se guarda aparte: si
-     * algo sale mal, esta ahi. Despues se escribe a un archivo temporal y se
-     * cambia de nombre, para no dejar la boveda a medias.
+     * Aparta la versión remota y solicita su fusión. La bóveda activa del
+     * teléfono no se reemplaza antes de que KeePass valide y fusione la copia.
      */
     private fun aplicarDelPortal(
         context: Context,
-        archivo: File,
         guardada: ClaveRespaldoLlave.Guardada,
         copia: ClaveRespaldo.Copia
     ): String {
-        val cifrado = ClaveRespaldo.bajar(copia.url)
-        val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
-        if (!esBoveda(claro)) {
-            throw IllegalStateException("lo que bajo del portal no es una boveda")
-        }
-        val aparte = guardarAparte(archivo, "clave-telefono-")
-        val temporal = File(archivo.parentFile, archivo.name + ".nuevo")
-        temporal.writeBytes(claro)
-        if (!temporal.renameTo(archivo)) {
-            temporal.delete()
-            throw IllegalStateException("no se pudo poner la copia del portal")
-        }
-        // Lo que acaba de quedar en el telefono es la copia del servidor: se
-        // apunta como subida para no volver a subirla en la siguiente pasada.
-        ClaveRespaldoLlave.marcarSubida(
-            context, copia.fecha, archivo.lastModified(), copia.actualizado
-        )
-        val mensaje = "Copia del portal aplicada (" + copia.fecha + "): " + claro.size +
-            " bytes. La del telefono quedo en " + aparte.name + ". No se subio nada."
-        // Queda anotado para que la pantalla recargue la boveda abierta en
-        // cuanto pueda, sin pedir la contrasena otra vez. Se apunta tambien la
-        // copia del telefono que se guardo aparte: con ella se fusionan las dos
-        // en cuanto la boveda este abierta.
-        marcarPendienteDeRecargar(context, aparte.absolutePath)
+        val aparte = guardarPortalAparte(context, guardada, copia, paraFusion = true)
+        val mensaje = "La copia del portal (" + copia.fecha + ") quedó guardada aparte como " +
+            aparte.name + ". Se fusionará con la bóveda del teléfono antes de subir."
+        avisar(context, "Choque de copias", mensaje)
         android.util.Log.i("ClaveRespaldoAuto", mensaje)
-        // Se avisa a la pantalla para que recargue la boveda sin cerrarla, si
-        // esta abierta.
-        try {
-            context.sendInternalBroadcast(
-                com.kunzisoft.keepass.utils.RESPALDO_APLICADO_ACTION
-            )
-        } catch (e: Exception) {
-            android.util.Log.w("ClaveRespaldoAuto", "no se pudo avisar a la pantalla", e)
-        }
-        // Sin aviso en pantalla: cuando el cambio lo hace el sistema, la app lo
-        // aplica y ya. Queda la senal interna de arriba para que la pantalla
-        // recargue, y el registro, pero al usuario no se le enseña nada.
         return mensaje
     }
 
@@ -399,12 +527,16 @@ object ClaveRespaldoAuto {
     private fun guardarPortalAparte(
         context: Context,
         guardada: ClaveRespaldoLlave.Guardada,
-        copia: ClaveRespaldo.Copia?
-    ): String {
-        if (copia == null) return "sin copia en el portal"
+        copia: ClaveRespaldo.Copia,
+        paraFusion: Boolean = false
+    ): File {
         val archivo = File(guardada.archivo)
-        val cifrado = ClaveRespaldo.bajar(copia.url)
+        val cifrado = ClaveRespaldo.bajar(copia.url, copia.etag)
         val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
+        val huella = ClaveRespaldo.sha256Hex(claro)
+        if (copia.sha256.isNotEmpty() && copia.sha256 != huella) {
+            throw IllegalStateException("la huella del servidor no coincide con la bóveda descargada")
+        }
         if (!esBoveda(claro)) throw IllegalStateException("lo que bajo del portal no es una boveda")
         val dia = if (copia.fecha.isNotEmpty()) copia.fecha else hoy()
         var destino = File(archivo.parentFile, "clave-portal-" + dia + ".kdbx")
@@ -413,9 +545,24 @@ object ClaveRespaldoAuto {
             destino = File(archivo.parentFile, "clave-portal-" + dia + "-" + numero + ".kdbx")
             numero++
         }
-        destino.writeBytes(claro)
+        val temporal = File.createTempFile(".portal-", ".tmp", archivo.parentFile)
+        try {
+            FileOutputStream(temporal).use { salida ->
+                salida.write(claro)
+                salida.fd.sync()
+            }
+            if (!temporal.renameTo(destino)) {
+                throw IllegalStateException("no se pudo guardar aparte la copia del portal")
+            }
+        } finally {
+            if (temporal.exists()) temporal.delete()
+        }
+        if (paraFusion) {
+            val copiaConHuella = if (copia.sha256.isEmpty()) copia.copy(sha256 = huella) else copia
+            registrarPortalPendiente(context, destino, copiaConHuella)
+        }
         android.util.Log.i("ClaveRespaldoAuto", "copia del portal guardada aparte: " + destino.name)
-        return destino.name
+        return destino
     }
 
     /** Copia la boveda que hay ahora mismo, con fecha y hora en el nombre. */
@@ -488,7 +635,10 @@ object ClaveRespaldoAuto {
      * Pone una copia aparte en el sitio de la boveda. Antes deja la boveda que
      * hay ahora guardada aparte: nunca se sustituye nada sin dejar copia.
      */
-    fun restaurarAparte(context: Context, elegida: File): Resultado {
+    fun restaurarAparte(context: Context, elegida: File): Resultado =
+        conCicloBloqueado { restaurarAparteBloqueado(context, elegida) }
+
+    private fun restaurarAparteBloqueado(context: Context, elegida: File): Resultado {
         if (!elegida.exists()) return Resultado(false, "Esa copia ya no esta", false)
         val guardada = ClaveRespaldoLlave.cargar(context)
         val archivo = if (guardada != null) File(guardada.archivo)
@@ -507,8 +657,11 @@ object ClaveRespaldoAuto {
                 context,
                 hoy(),
                 archivo.lastModified(),
-                ""
+                "",
+                "",
+                ClaveRespaldo.sha256Hex(archivo.readBytes())
             )
+            reiniciarChoques(context)
             val mensaje = "Copia puesta: " + elegida.name
             android.util.Log.i("ClaveRespaldoAuto", mensaje)
             // La boveda abierta se recarga sola: no hay que cerrar y abrir.
@@ -531,14 +684,34 @@ object ClaveRespaldoAuto {
         return ClaveRespaldo.pedirUltima(guardada.permiso)
     }
 
-    /** Baja la última copia y la deja descifrada en la caché. Null si no hay. */
-    fun bajarUltima(context: Context): Pair<File, String>? {
+    /** Baja la última copia y la deja descifrada en la caché, con el candado común. */
+    fun bajarUltima(context: Context): Pair<File, String>? =
+        conCicloBloqueado { bajarUltimaSinBloqueo(context) }
+
+    /** Se llama solo cuando quien invoca ya mantiene el candado común. */
+    fun bajarUltimaSinBloqueo(context: Context): Pair<File, String>? {
         val guardada = ClaveRespaldoLlave.cargar(context) ?: return null
         val copia = ClaveRespaldo.pedirUltima(guardada.permiso) ?: return null
-        val cifrado = ClaveRespaldo.bajar(copia.url)
+        val cifrado = ClaveRespaldo.bajar(copia.url, copia.etag)
         val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
+        val huella = ClaveRespaldo.sha256Hex(claro)
+        if (copia.sha256.isNotEmpty() && copia.sha256 != huella) {
+            throw IllegalStateException("la huella del portal no coincide con la copia descargada")
+        }
+        if (!esBoveda(claro)) throw IllegalStateException("la copia del portal no tiene formato de bóveda")
         val destino = File(context.cacheDir, "restaurada-" + copia.fecha + ".kdbx")
-        destino.writeBytes(claro)
+        val temporal = File.createTempFile(".restaurada-", ".tmp", context.cacheDir)
+        try {
+            temporal.writeBytes(claro)
+            FileOutputStream(temporal, true).use { it.fd.sync() }
+            if (!temporal.renameTo(destino)) {
+                throw IllegalStateException("no se pudo guardar la descarga temporal")
+            }
+        } finally {
+            if (temporal.exists()) temporal.delete()
+        }
+        val copiaConHuella = if (copia.sha256.isEmpty()) copia.copy(sha256 = huella) else copia
+        registrarPortalPendiente(context, destino, copiaConHuella)
         return destino to copia.fecha
     }
 }

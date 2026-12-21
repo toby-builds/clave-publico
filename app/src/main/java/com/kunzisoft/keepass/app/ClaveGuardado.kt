@@ -21,11 +21,17 @@ package com.kunzisoft.keepass.app
 
 import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.exception.DatabaseException
+import com.kunzisoft.keepass.database.exception.DatabaseOutputException
 import com.kunzisoft.keepass.database.element.Group
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 import com.kunzisoft.keepass.utils.getBinaryDir
 import java.io.File
 import java.io.FileOutputStream
+import java.io.FileInputStream
+import java.io.FilterOutputStream
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Escribe la bóveda en su archivo, directamente.
@@ -43,10 +49,22 @@ import java.io.FileOutputStream
  */
 object ClaveGuardado {
 
+    private val candadoEscritura = ReentrantLock(true)
+
+    /** Comparte el mismo candado con los ciclos de sincronización y restauración. */
+    fun intentarBloquearEscritura(): Boolean = candadoEscritura.tryLock()
+
+    fun desbloquearEscritura() = candadoEscritura.unlock()
+
+    fun <T> conEscrituraBloqueada(accion: () -> T): T = candadoEscritura.withLock(accion)
+
     /** Sufijo del archivo de copia que se deja antes de cambiar la contraseña. */
     private const val SUFIJO_COPIA = ".antes"
 
-    fun guardar(context: Context, database: ContextualDatabase): Boolean {
+    fun guardar(context: Context, database: ContextualDatabase): Boolean =
+        conEscrituraBloqueada { guardarBloqueado(context, database) }
+
+    private fun guardarBloqueado(context: Context, database: ContextualDatabase): Boolean {
         val ruta = database.fileUri?.path
         if (ruta.isNullOrEmpty()) {
             android.util.Log.e("ClaveGuardado", "La boveda no tiene archivo")
@@ -54,12 +72,11 @@ object ClaveGuardado {
         }
         val archivo = File(ruta)
         return try {
-            database.saveData(
-                cacheFile = File.createTempFile("clave_", ".tmp", context.cacheDir),
-                databaseOutputStream = { FileOutputStream(archivo) },
-                masterCredential = null,
-                challengeResponseRetriever = { _, _ -> ByteArray(0) },
-                limits = context.getLimits()
+            serializarAbrirYReemplazar(
+                context = context,
+                database = database,
+                archivo = archivo,
+                masterCredential = null
             )
             val entradas = database.rootGroup?.getChildEntries()?.size ?: -1
             android.util.Log.i(
@@ -105,6 +122,14 @@ object ClaveGuardado {
         context: Context,
         database: ContextualDatabase,
         contrasena: CharArray
+    ): Boolean = conEscrituraBloqueada {
+        guardarConContrasenaBloqueado(context, database, contrasena)
+    }
+
+    private fun guardarConContrasenaBloqueado(
+        context: Context,
+        database: ContextualDatabase,
+        contrasena: CharArray
     ): Boolean {
         val ruta = database.fileUri?.path
         if (ruta.isNullOrEmpty()) {
@@ -117,12 +142,11 @@ object ClaveGuardado {
                 password = contrasena.copyOf()
             ).toMasterCredential(context.contentResolver)
             try {
-                database.saveData(
-                    cacheFile = File.createTempFile("clave_", ".tmp", context.cacheDir),
-                    databaseOutputStream = { FileOutputStream(archivo) },
-                    masterCredential = credencial,
-                    challengeResponseRetriever = { _, _ -> ByteArray(0) },
-                    limits = context.getLimits()
+                serializarAbrirYReemplazar(
+                    context = context,
+                    database = database,
+                    archivo = archivo,
+                    masterCredential = credencial
                 )
             } finally {
                 credencial.clear()
@@ -138,10 +162,112 @@ object ClaveGuardado {
     }
 
     /**
+     * Serializa a un temporal hermano, fuerza sus bytes a disco, vuelve a abrir
+     * ese KDBX con la clave que ya tiene la base cargada y solo entonces lo
+     * renombra sobre el archivo bueno. Si guardar o abrir falla, el anterior
+     * queda intacto.
+     */
+    fun serializarAbrirYReemplazar(
+        context: Context,
+        database: ContextualDatabase,
+        archivo: File,
+        masterCredential: com.kunzisoft.keepass.database.element.MasterCredential?,
+        challengeResponseRetriever: (com.kunzisoft.keepass.hardware.HardwareKey, ByteArray?) -> ByteArray =
+            { _, _ -> ByteArray(0) }
+    ) {
+        val directorio = archivo.parentFile ?: throw java.io.IOException("la bóveda no tiene carpeta")
+        val temporal = File.createTempFile(".clave-", ".tmp", directorio)
+        val respaldo = if (archivo.exists()) File.createTempFile(".clave-original-", ".bak", directorio) else null
+        var salida: FileOutputStream? = null
+        var archivoReemplazado = false
+        var conservarRespaldo = false
+        val llaveAnterior = database.masterKey.copyOf()
+        var llaveNueva = llaveAnterior.copyOf()
+        try {
+            if (respaldo != null) {
+                FileOutputStream(respaldo).use { destino ->
+                    FileInputStream(archivo).use { origen -> origen.copyTo(destino) }
+                    destino.fd.sync()
+                }
+            }
+
+            val archivoSalida = FileOutputStream(temporal)
+            salida = archivoSalida
+            val salidaSinCerrar = object : FilterOutputStream(archivoSalida) {
+                override fun close() {
+                    flush()
+                    archivoSalida.fd.sync()
+                }
+            }
+            database.saveData(
+                cacheFile = File.createTempFile("clave_", ".tmp", context.cacheDir),
+                databaseOutputStream = { salidaSinCerrar },
+                masterCredential = masterCredential,
+                challengeResponseRetriever = challengeResponseRetriever,
+                limits = context.getLimits()
+            )
+            archivoSalida.fd.sync()
+            archivoSalida.close()
+            salida = null
+            if (!temporal.isFile || temporal.length() == 0L) {
+                throw java.io.IOException("el archivo temporal de la bóveda quedó vacío")
+            }
+
+            // saveData puede cambiar la clave en memoria al guardar una contraseña nueva.
+            // Mantén la clave activa anterior hasta que el archivo nuevo ya esté instalado.
+            llaveNueva = database.masterKey.copyOf()
+            database.masterKey = llaveAnterior.copyOf()
+            if (!temporal.renameTo(archivo)) {
+                throw java.io.IOException("no se pudo reemplazar la bóveda de forma atómica")
+            }
+            archivoReemplazado = true
+
+            // Solo ahora se cambia la clave activa y se abre el archivo ya instalado.
+            database.masterKey = llaveNueva.copyOf()
+            FileInputStream(archivo).use { flujo ->
+                database.reloadData(flujo, context.getLimits(), null)
+            }
+            archivoReemplazado = false
+        } catch (e: Exception) {
+            if (archivoReemplazado) {
+                if (respaldo != null && respaldo.exists()) {
+                    if (!respaldo.renameTo(archivo)) {
+                        conservarRespaldo = true
+                        e.addSuppressed(java.io.IOException("la copia anterior queda en " + respaldo.name))
+                        throw DatabaseOutputException("no se pudo restaurar la bóveda anterior", e)
+                    }
+                } else {
+                    archivo.delete()
+                }
+            }
+            try {
+                database.masterKey = llaveAnterior.copyOf()
+                if (archivo.isFile) {
+                    FileInputStream(archivo).use { flujo ->
+                        database.reloadData(flujo, context.getLimits(), null)
+                    }
+                }
+            } catch (restaurar: Exception) {
+                conservarRespaldo = respaldo?.exists() == true
+                e.addSuppressed(restaurar)
+                throw DatabaseOutputException("falló el guardado y no se pudo reabrir la copia anterior", e)
+            }
+            if (e is DatabaseException) throw e
+            throw DatabaseOutputException(e)
+        } finally {
+            try { salida?.close() } catch (_: Exception) {}
+            if (temporal.exists()) temporal.delete()
+            if (!conservarRespaldo && respaldo?.exists() == true) respaldo.delete()
+            llaveAnterior.fill(0)
+            llaveNueva.fill(0)
+        }
+    }
+
+    /**
      * Deja una copia del archivo tal como está (cifrado con la contraseña de
      * ahora) al lado de la bóveda. Sirve para volver si el cambio falla a mitad.
      */
-    fun copiarCopiaAnterior(database: ContextualDatabase): File? {
+    fun copiarCopiaAnterior(database: ContextualDatabase): File? = conEscrituraBloqueada {
         val ruta = database.fileUri?.path
         if (ruta.isNullOrEmpty()) return null
         val archivo = File(ruta)
@@ -160,25 +286,30 @@ object ClaveGuardado {
     }
 
     /** Devuelve la copia a su sitio. Solo se llama cuando el cambio falló. */
-    fun restaurarCopiaAnterior(database: ContextualDatabase): Boolean {
-        val ruta = database.fileUri?.path ?: return false
+    fun restaurarCopiaAnterior(database: ContextualDatabase): Boolean = conEscrituraBloqueada {
+        val ruta = database.fileUri?.path ?: return@conEscrituraBloqueada false
         val archivo = File(ruta)
         val copia = File(archivo.parentFile, archivo.name + SUFIJO_COPIA)
-        if (!copia.exists()) return false
-        return try {
-            copia.inputStream().use { entrada ->
-                archivo.outputStream().use { salida -> entrada.copyTo(salida) }
+        if (!copia.exists()) return@conEscrituraBloqueada false
+        val temporal = File.createTempFile(".clave-restore-", ".tmp", archivo.parentFile)
+        try {
+            FileOutputStream(temporal).use { salida ->
+                copia.inputStream().use { entrada -> entrada.copyTo(salida) }
+                salida.fd.sync()
             }
+            if (!temporal.renameTo(archivo)) throw java.io.IOException("no se pudo reemplazar la bóveda")
             android.util.Log.i("ClaveGuardado", "Vuelta a la copia: ${describir(archivo)}")
             true
         } catch (e: Exception) {
             android.util.Log.e("ClaveGuardado", "No se pudo volver a la copia", e)
             false
+        } finally {
+            if (temporal.exists()) temporal.delete()
         }
     }
 
     /** La copia se borra en cuanto la contraseña nueva está probada. */
-    fun borrarCopiaAnterior(database: ContextualDatabase) {
+    fun borrarCopiaAnterior(database: ContextualDatabase) = conEscrituraBloqueada {
         val ruta = database.fileUri?.path ?: return
         val archivo = File(ruta)
         val copia = File(archivo.parentFile, archivo.name + SUFIJO_COPIA)

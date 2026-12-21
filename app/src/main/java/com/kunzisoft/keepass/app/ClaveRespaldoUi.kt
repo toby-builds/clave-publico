@@ -166,6 +166,7 @@ object ClaveRespaldoUi {
             subir.isEnabled = false
             ultima.text = "Subiendo…"
             Thread {
+                ClaveRespaldoAuto.reiniciarChoques(contexto)
                 val salida = try {
                     ClaveRespaldoAuto.subir(contexto).mensaje
                 } catch (e: Exception) {

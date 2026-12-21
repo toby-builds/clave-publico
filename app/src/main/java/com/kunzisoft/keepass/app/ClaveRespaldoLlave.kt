@@ -40,6 +40,10 @@ object ClaveRespaldoLlave {
     private const val SUBIDA_MTIME = "subida_mtime"
     /** Cuando se subio la copia, en ISO UTC, tal como lo dijo el servidor. */
     private const val HORA_SUBIDA = "subida_hora"
+    /** Versión del objeto remoto que acompañaba a la última copia aceptada. */
+    private const val ETAG_SUBIDA = "subida_etag"
+    /** Huella de la bóveda local que se sincronizó con esa versión. */
+    private const val HUELLA_SUBIDA = "subida_sha256"
     /** Cuando se intento subir por ultima vez y que paso. */
     private const val ULTIMO_INTENTO = "ultimo_intento"
     private const val ULTIMO_RESULTADO = "ultimo_resultado"
@@ -112,6 +116,8 @@ object ClaveRespaldoLlave {
                 .remove(ULTIMA)
                 .remove(SUBIDA_MTIME)
                 .remove(HORA_SUBIDA)
+                .remove(ETAG_SUBIDA)
+                .remove(HUELLA_SUBIDA)
                 .apply()
             android.util.Log.i("ClaveRespaldoLlave", "llave envuelta y guardada")
             true
@@ -162,11 +168,11 @@ object ClaveRespaldoLlave {
         } catch (e: Exception) {
             android.util.Log.w("ClaveRespaldoLlave", "no se pudo borrar la llave", e)
         }
-        // También se borra la fecha de la última subida: si la llave cambia el
-        // mismo día que ya subió, la app creería que la copia de hoy está hecha
-        // y la nube se quedaría con la llave vieja hasta mañana.
+        // También se borra la huella y el ETag aceptados: pertenecían a la
+        // llave anterior y no sirven para comparar la siguiente bóveda.
         prefs(context).edit().remove(ENVUELTA).remove(ARCHIVO).remove(ULTIMA)
-            .remove(SUBIDA_MTIME).remove(HORA_SUBIDA).apply()
+            .remove(SUBIDA_MTIME).remove(HORA_SUBIDA).remove(ETAG_SUBIDA)
+            .remove(HUELLA_SUBIDA).apply()
     }
 
     /** El día de la última copia subida, como 2026-12-16. Vacío si no hay. */
@@ -174,22 +180,26 @@ object ClaveRespaldoLlave {
         prefs(context).getString(ULTIMA, "").orEmpty()
 
     /**
-     * Apunta lo que se acaba de subir: el día, cuándo cambió el archivo y la
-     * hora exacta que dio el servidor. La hora hace falta para saber si la
-     * copia del portal es posterior a la nuestra sin depender de que el reloj
-     * del teléfono y el del servidor coincidan.
+     * Apunta la versión local y el ETag que quedaron sincronizados. La hora del
+     * servidor sirve solo para desempatar cuando cambió alguna de las huellas.
      */
     fun marcarSubida(
         context: Context,
         dia: String,
         archivoMtime: Long = 0L,
-        horaServidor: String = ""
+        horaServidor: String = "",
+        etag: String = "",
+        huellaLocal: String = ""
     ) {
-        prefs(context).edit()
+        val editor = prefs(context).edit()
             .putString(ULTIMA, dia)
             .putLong(SUBIDA_MTIME, archivoMtime)
             .putString(HORA_SUBIDA, horaServidor)
-            .apply()
+        if (etag.isNotEmpty()) editor.putString(ETAG_SUBIDA, etag)
+        else editor.remove(ETAG_SUBIDA)
+        if (huellaLocal.isNotEmpty()) editor.putString(HUELLA_SUBIDA, huellaLocal)
+        else editor.remove(HUELLA_SUBIDA)
+        editor.apply()
     }
 
     /** Cuándo cambió por última vez el archivo que se subió. */
@@ -199,6 +209,14 @@ object ClaveRespaldoLlave {
     /** La hora ISO UTC de la copia que subimos la última vez. Vacío si no se sabe. */
     fun horaSubida(context: Context): String =
         prefs(context).getString(HORA_SUBIDA, "").orEmpty()
+
+    /** ETag remoto de la última copia conocida. */
+    fun etagSubida(context: Context): String =
+        prefs(context).getString(ETAG_SUBIDA, "").orEmpty()
+
+    /** SHA-256 local de la bóveda que se sincronizó con el ETag guardado. */
+    fun huellaSubida(context: Context): String =
+        prefs(context).getString(HUELLA_SUBIDA, "").orEmpty()
 
     /**
      * Dónde está la bóveda, sin abrir la llave del Keystore. Sirve para decidir
