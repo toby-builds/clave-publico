@@ -269,11 +269,11 @@ object ClaveGuardado {
      */
     fun copiarCopiaAnterior(database: ContextualDatabase): File? = conEscrituraBloqueada {
         val ruta = database.fileUri?.path
-        if (ruta.isNullOrEmpty()) return null
+        if (ruta.isNullOrEmpty()) return@conEscrituraBloqueada null
         val archivo = File(ruta)
-        if (!archivo.exists() || archivo.length() == 0L) return null
+        if (!archivo.exists() || archivo.length() == 0L) return@conEscrituraBloqueada null
         val copia = File(archivo.parentFile, archivo.name + SUFIJO_COPIA)
-        return try {
+        try {
             archivo.inputStream().use { entrada ->
                 copia.outputStream().use { salida -> entrada.copyTo(salida) }
             }
@@ -310,7 +310,7 @@ object ClaveGuardado {
 
     /** La copia se borra en cuanto la contraseña nueva está probada. */
     fun borrarCopiaAnterior(database: ContextualDatabase) = conEscrituraBloqueada {
-        val ruta = database.fileUri?.path ?: return
+        val ruta = database.fileUri?.path ?: return@conEscrituraBloqueada
         val archivo = File(ruta)
         val copia = File(archivo.parentFile, archivo.name + SUFIJO_COPIA)
         if (copia.exists()) {
