@@ -49,6 +49,9 @@ object ClaveRespaldoAuto {
     private const val ESPERA_TRAS_CAMBIO = 3L
     private const val PREFS = "clave_respaldo"
     private const val ACTIVO = "activo"
+    // Este candidato mantiene todo intercambio con R2 apagado hasta comparar
+    // la bóveda local y la del servidor y recibir autorización para sincronizar.
+    private const val SINCRONIZACION_PAUSADA = true
     private const val CANAL_AVISOS = "clave_respaldo_avisos"
     private const val ID_AVISO = 4101
 
@@ -70,11 +73,20 @@ object ClaveRespaldoAuto {
     private val ENCENDIDO_DE_FABRICA =
         com.kunzisoft.keepass.BuildConfig.BUILD_VERSION != "prueba"
 
+    fun sincronizacionPausada(): Boolean = SINCRONIZACION_PAUSADA
+
     fun activo(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        !SINCRONIZACION_PAUSADA && context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(ACTIVO, ENCENDIDO_DE_FABRICA)
 
     fun activar(context: Context, encendido: Boolean) {
+        if (SINCRONIZACION_PAUSADA) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(ACTIVO, false).apply()
+            cancelar(context)
+            android.util.Log.i("ClaveRespaldoAuto", "sincronización pausada hasta comparar las bóvedas")
+            return
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(ACTIVO, encendido).apply()
         if (encendido) {
@@ -123,6 +135,7 @@ object ClaveRespaldoAuto {
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO)
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO_RED)
         WorkManager.getInstance(context).cancelUniqueWork(TRABAJO_YA)
+        WorkManager.getInstance(context).cancelUniqueWork(TRABAJO_OTRA)
     }
 
     /**
@@ -326,6 +339,13 @@ object ClaveRespaldoAuto {
      * "Subir ahora"; devuelve qué pasó, con números, sin tocar la pantalla.
      */
     fun subir(context: Context): Resultado {
+        if (SINCRONIZACION_PAUSADA) {
+            return Resultado(
+                false,
+                "Sincronización pausada hasta comparar las dos bóvedas. No se consultó ni cambió el servidor.",
+                false
+            )
+        }
         val resultado = conCicloBloqueado { subirBloqueado(context) }
         if (resultado.fusionPendiente) {
             try {
@@ -635,8 +655,12 @@ object ClaveRespaldoAuto {
      * Pone una copia aparte en el sitio de la boveda. Antes deja la boveda que
      * hay ahora guardada aparte: nunca se sustituye nada sin dejar copia.
      */
-    fun restaurarAparte(context: Context, elegida: File): Resultado =
-        conCicloBloqueado { restaurarAparteBloqueado(context, elegida) }
+    fun restaurarAparte(context: Context, elegida: File): Resultado {
+        if (SINCRONIZACION_PAUSADA) {
+            return Resultado(false, "La restauración está pausada hasta comparar las dos bóvedas.", false)
+        }
+        return conCicloBloqueado { restaurarAparteBloqueado(context, elegida) }
+    }
 
     private fun restaurarAparteBloqueado(context: Context, elegida: File): Resultado {
         if (!elegida.exists()) return Resultado(false, "Esa copia ya no esta", false)
@@ -680,17 +704,20 @@ object ClaveRespaldoAuto {
 
     /** Lo que hay en el servidor: la copia más reciente, si la hay. */
     fun ultimaCopia(context: Context): ClaveRespaldo.Copia? {
+        if (SINCRONIZACION_PAUSADA) return null
         val guardada = ClaveRespaldoLlave.cargar(context) ?: return null
         return ClaveRespaldo.pedirUltima(guardada.permiso)
     }
 
     /** Baja la última copia y la deja descifrada en la caché, con el candado común. */
-    fun bajarUltima(context: Context): Pair<File, String>? =
-        conCicloBloqueado { bajarUltimaSinBloqueo(context) }
+    fun bajarUltima(context: Context): Pair<File, String>? {
+        if (SINCRONIZACION_PAUSADA) return null
+        return conCicloBloqueado { bajarUltimaSinBloqueo(context) }
+    }
 
     /** Se llama solo cuando quien invoca ya mantiene el candado común. */
     fun bajarUltimaSinBloqueo(context: Context): Pair<File, String>? {
-        val guardada = ClaveRespaldoLlave.cargar(context) ?: return null
+        if (SINCRONIZACION_PAUSADA) return null
         val copia = ClaveRespaldo.pedirUltima(guardada.permiso) ?: return null
         val cifrado = ClaveRespaldo.bajar(copia.url, copia.etag)
         val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)

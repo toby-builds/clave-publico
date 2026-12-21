@@ -34,6 +34,37 @@ object ClaveRespaldoUi {
         titulo.setTypeface(titulo.typeface, android.graphics.Typeface.BOLD)
         caja.addView(titulo)
 
+        if (ClaveRespaldoAuto.sincronizacionPausada()) {
+            val aviso = TextView(contexto)
+            aviso.text = "Sincronización en pausa hasta comparar la bóveda del teléfono y la del servidor. " +
+                "Esta versión no consulta R2, no descarga ni fusiona copias, y no sube nada."
+            aviso.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text2))
+            aviso.textSize = 14f
+            aviso.setPadding(0, dp(16), 0, dp(20))
+            caja.addView(aviso)
+
+            val cerrarEnPausa = TextView(contexto)
+            cerrarEnPausa.text = "Cerrar"
+            cerrarEnPausa.setTextColor(ContextCompat.getColor(contexto, R.color.clave_text2))
+            cerrarEnPausa.textSize = 13f
+            cerrarEnPausa.setPadding(dp(4), dp(4), 0, dp(4))
+            caja.addView(cerrarEnPausa)
+
+            val dialogoEnPausa = android.app.Dialog(
+                contexto, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar
+            )
+            cerrarEnPausa.setOnClickListener { dialogoEnPausa.dismiss() }
+            dialogoEnPausa.setContentView(caja)
+            dialogoEnPausa.window?.setLayout(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            dialogoEnPausa.window?.setBackgroundDrawableResource(R.drawable.clave_dialog_fondo)
+            dialogoEnPausa.window?.setGravity(android.view.Gravity.BOTTOM)
+            dialogoEnPausa.show()
+            return
+        }
+
         // El interruptor, con su nombre y nada mas alrededor.
         val automatico = Switch(contexto)
         automatico.text = "Respaldo automático"

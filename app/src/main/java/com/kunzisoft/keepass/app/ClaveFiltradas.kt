@@ -43,7 +43,12 @@ object ClaveFiltradas {
     private const val PENDIENTES = "pendientes"
 
     /** Una entrada de la bóveda, con el nombre que se enseña si sale filtrada. */
-    data class Entrada(val nombre: String, val contrasena: String)
+    data class Entrada(
+        val uuid: String,
+        val nombre: String,
+        val usuario: String,
+        val contrasena: String
+    )
 
     /**
      * Si ya hay una pasada en marcha. Al abrir la bóveda se llama dos veces
@@ -112,11 +117,11 @@ object ClaveFiltradas {
             try {
                 val vivas = entradas.filter { it.contrasena.isNotEmpty() }
                 if (vivas.isEmpty()) return@Thread
-                val nombresPorHash = HashMap<String, MutableList<String>>()
-                for (e in vivas) {
-                    nombresPorHash.getOrPut(sha1(e.contrasena)) { mutableListOf() }.add(e.nombre)
+                val entradasPorHash = HashMap<String, MutableList<Entrada>>()
+                for (entrada in vivas) {
+                    entradasPorHash.getOrPut(sha1(entrada.contrasena)) { mutableListOf() }.add(entrada)
                 }
-                val hashes = nombresPorHash.keys.toList()
+                val hashes = entradasPorHash.keys.toList()
                 val pendientes = hashes.filter { vecesDeCache(contexto, it) == null }
                 val espera = if (pendientes.isEmpty()) DIAS_CACHE * 24 else 6L
                 if (ultima > 0L && horas < espera) return@Thread
@@ -125,19 +130,23 @@ object ClaveFiltradas {
                     prefs.edit().putLong("ultima_pasada", System.currentTimeMillis()).apply()
                     return@Thread
                 }
-                val vistos = mutableSetOf<String>()
                 val hallazgos = mutableListOf<Hallazgo>()
                 var hechos = 0
-                for (sha in pendientes) {
+                for ((prefijo, hashesPrefijo) in pendientes.groupBy { it.substring(0, 5) }) {
                     if (hechos >= 10) break
-                    val prefijo = sha.substring(0, 5)
-                    if (!vistos.add(prefijo)) continue
-                    val cuantas = veces(contexto, sha)
+                    val tabla = tablaDelPrefijo(contexto, prefijo)
                     hechos++
-                    if (cuantas > 0 && !prefs.getBoolean(AVISADO + sha, false)) {
-                        val nombre = nombresPorHash[sha]?.firstOrNull().orEmpty()
-                        hallazgos.add(Hallazgo(nombre.ifEmpty { "Una contraseña" }, cuantas))
-                        prefs.edit().putBoolean(AVISADO + sha, true).apply()
+                    for (sha in hashesPrefijo) {
+                        val cuantas = tabla[sha.substring(5)] ?: 0
+                        if (cuantas <= 0) continue
+                        for (entrada in entradasPorHash[sha].orEmpty()) {
+                            val avisoId = AVISADO + sha + "_" + entrada.uuid
+                            if (prefs.getBoolean(avisoId, false)) continue
+                            hallazgos.add(
+                                Hallazgo(entrada.uuid, entrada.nombre, entrada.usuario, cuantas)
+                            )
+                            prefs.edit().putBoolean(avisoId, true).apply()
+                        }
                     }
                 }
                 if (hechos > 0) {
@@ -160,7 +169,12 @@ object ClaveFiltradas {
 
     /** Lo guardado de un prefijo, si está fresco. Sin red. */
     /** Lo que hay que avisar: el nombre de la entrada y cuántas veces aparece. */
-    data class Hallazgo(val nombre: String, val veces: Int)
+    data class Hallazgo(
+        val uuid: String,
+        val nombre: String,
+        val usuario: String,
+        val veces: Int
+    )
 
     /**
      * Un aviso por hallazgo NUEVO, con el nombre de la entrada. Si no hay nada
@@ -191,7 +205,7 @@ object ClaveFiltradas {
         val gestor = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         for (h in pendientes) {
             try {
-                gestor?.cancel(idDe(h.nombre))
+                gestor?.cancel(idDe(h))
             } catch (e: Exception) {
                 // nada que hacer
             }
@@ -200,13 +214,30 @@ object ClaveFiltradas {
             .remove(PENDIENTES).apply()
     }
 
-    private fun idDe(nombre: String): Int = ("clave-filtrada-" + nombre).hashCode()
+    private fun idDe(h: Hallazgo): Int =
+        ("clave-filtrada-" + h.uuid.ifEmpty { h.nombre }).hashCode()
+
+    fun olvidarPendiente(context: Context, uuid: String) {
+        if (uuid.isEmpty()) return
+        val pendientes = leerPendientes(context).filterNot { it.uuid == uuid }
+        val gestor = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        gestor?.cancel(("clave-filtrada-" + uuid).hashCode())
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(PENDIENTES, pendientes.joinToString("\n") {
+                it.uuid + "\u0001" + it.nombre + "\u0001" + it.usuario + "\u0001" + it.veces
+            })
+            .apply()
+    }
 
     private fun guardarPendientes(context: Context, hallazgos: List<Hallazgo>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val ya = leerPendientes(context).associateBy { it.nombre }.toMutableMap()
-        for (h in hallazgos) ya[h.nombre] = h
-        val texto = ya.values.take(20).joinToString("\n") { it.nombre + "\u0001" + it.veces }
+        val porId = leerPendientes(context).associateBy {
+            it.uuid.ifEmpty { it.nombre }
+        }.toMutableMap()
+        for (h in hallazgos) porId[h.uuid.ifEmpty { h.nombre }] = h
+        val texto = porId.values.take(20).joinToString("\n") {
+            it.uuid + "\u0001" + it.nombre + "\u0001" + it.usuario + "\u0001" + it.veces
+        }
         prefs.edit().putString(PENDIENTES, texto).apply()
     }
 
@@ -214,11 +245,16 @@ object ClaveFiltradas {
         val texto = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(PENDIENTES, null) ?: return emptyList()
         return texto.split("\n").mapNotNull { linea ->
-            val corte = linea.indexOf('\u0001')
-            if (corte <= 0) return@mapNotNull null
-            val nombre = linea.substring(0, corte)
-            val veces = linea.substring(corte + 1).toIntOrNull() ?: return@mapNotNull null
-            Hallazgo(nombre, veces)
+            val partes = linea.split('\u0001', limit = 4)
+            if (partes.size == 2) {
+                val veces = partes[1].toIntOrNull() ?: return@mapNotNull null
+                Hallazgo("", partes[0], "", veces)
+            } else if (partes.size == 4) {
+                val veces = partes[3].toIntOrNull() ?: return@mapNotNull null
+                Hallazgo(partes[0], partes[1], partes[2], veces)
+            } else {
+                null
+            }
         }
     }
 
@@ -232,26 +268,30 @@ object ClaveFiltradas {
                     CANAL, CANAL_NOMBRE, NotificationManager.IMPORTANCE_DEFAULT
                 )
                 canal.description =
-                    "Avisa cuando una contraseña de la bóveda aparece en una filtración conocida."
+                    "Cuenta las apariciones de cada contraseña en el conjunto expuesto de HIBP; no son filtraciones distintas."
                 gestor.createNotificationChannel(canal)
             }
-            val abre = PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, com.kunzisoft.keepass.activities.StartActivity::class.java)
-                    .putExtra(ABRIR_SEGURIDAD, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
             for (h in hallazgos) {
-                val texto = if (h.veces == 1) {
-                    "Aparece en una filtración conocida"
+                val id = idDe(h)
+                val texto = (if (h.usuario.isEmpty()) "" else "Cuenta: " + h.usuario + ". ") +
+                    h.veces + " apariciones en el conjunto de contraseñas expuestas de HIBP; " +
+                    "no es un conteo de filtraciones distintas."
+                val destino = Intent(context, com.kunzisoft.keepass.activities.StartActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                if (h.uuid.isNotEmpty()) {
+                    destino.putExtra(ABRIR_UUID, h.uuid)
                 } else {
-                    "Aparece " + h.veces + " veces en filtraciones conocidas"
+                    destino.putExtra(ABRIR_SEGURIDAD, true)
                 }
+                val abre = PendingIntent.getActivity(
+                    context,
+                    id,
+                    destino,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
                 val aviso = NotificationCompat.Builder(context, CANAL)
                     .setSmallIcon(com.kunzisoft.keepass.R.drawable.notification_ic_clipboard_key_24dp)
-                    .setContentTitle(h.nombre)
+                    .setContentTitle("Contraseña: " + h.nombre)
                     .setContentText(texto)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
                     .setContentIntent(abre)
@@ -259,7 +299,7 @@ object ClaveFiltradas {
                     .setOnlyAlertOnce(true)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
-                gestor.notify(idDe(h.nombre), aviso)
+                gestor.notify(id, aviso)
                 android.util.Log.i("ClaveFiltradas", "aviso puesto: " + h.nombre + " x" + h.veces)
             }
         } catch (e: Exception) {
@@ -270,6 +310,20 @@ object ClaveFiltradas {
 
     /** La clave del extra con el que el aviso pide abrir la pantalla Seguridad. */
     const val ABRIR_SEGURIDAD = "abrir_seguridad"
+    const val ABRIR_UUID = "abrir_entrada_filtrada_uuid"
+
+    @Volatile
+    private var pedidoEntradaUuid: String = ""
+
+    fun pedirAbrirEntrada(uuid: String) {
+        pedidoEntradaUuid = uuid
+    }
+
+    fun consumirPedidoDeEntrada(): String {
+        val uuid = pedidoEntradaUuid
+        pedidoEntradaUuid = ""
+        return uuid
+    }
 
     /**
      * El aviso pide abrir Seguridad. Se pasa por aquí y no por un extra nuevo
