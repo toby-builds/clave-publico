@@ -528,6 +528,7 @@ class VaultListActivity : DatabaseActivity() {
         if (allRows.isNotEmpty()) {
             com.kunzisoft.keepass.app.ClaveFiltradas.revisarSiToca(this, entradasParaFiltradas())
         }
+        if (allRows.isNotEmpty()) abrirEntradaFiltradaPendiente()
         // Solo se recorre la boveda si se ha creado o editado algo, o si la ultima vez
         // se pinto vacia porque la boveda aun no habia cargado.
         if (!hayQueRecargar && allRows.isNotEmpty()) return
@@ -564,8 +565,9 @@ class VaultListActivity : DatabaseActivity() {
      * archivo, por si lo escribio otro camino (el trabajo diario, por ejemplo).
      */
     private fun revisarCopiaDelPortal() {
-        if (fusionFallidaPendiente) return
         val respaldo = com.kunzisoft.keepass.app.ClaveRespaldoAuto
+        if (respaldo.sincronizacionPausada()) return
+        if (fusionFallidaPendiente) return
         // El candado no puede quedarse puesto para siempre: si la tarea de
         // juntar no llega a avisar (se cae el servicio, la app se va a segundo
         // plano a mitad, se cancela), antes se quedaba cerrado y desde ahi la
@@ -882,6 +884,7 @@ class VaultListActivity : DatabaseActivity() {
         allRows.addAll(rows)
         buildDrawer(database)
         applyFilter()
+        abrirEntradaFiltradaPendiente()
 
         // Con la bóveda ya leída se puede hacer la pasada de filtradas, que va por
         // detrás y no frena la lista.
@@ -948,7 +951,26 @@ class VaultListActivity : DatabaseActivity() {
     /** Nombre y contraseña de cada entrada viva, para la revisión de filtradas. */
     private fun entradasParaFiltradas(): List<com.kunzisoft.keepass.app.ClaveFiltradas.Entrada> =
         allRows.filter { !it.enPapelera }
-            .map { com.kunzisoft.keepass.app.ClaveFiltradas.Entrada(it.title, it.password) }
+            .map {
+                com.kunzisoft.keepass.app.ClaveFiltradas.Entrada(
+                    it.entrada(), it.title, it.username, it.password
+                )
+            }
+
+    /** Abre desde un aviso la fila exacta identificada por el UUID de KeePass. */
+    private fun abrirEntradaFiltradaPendiente() {
+        val uuid = com.kunzisoft.keepass.app.ClaveFiltradas.consumirPedidoDeEntrada()
+        if (uuid.isEmpty()) return
+        val fila = allRows.firstOrNull { !it.enPapelera && it.entrada() == uuid }
+        if (fila == null) {
+            android.widget.Toast.makeText(
+                this, "La entrada del aviso ya no está en esta bóveda.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        abrirFicha(fila)
+    }
 
     /**
      * KeePassDX pregunta "la base de datos cambio fuera de la app" cuando ve el
