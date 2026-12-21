@@ -1,0 +1,91 @@
+/*
+ * Copyright 2019 Jeremy Jamet / Kunzisoft.
+ *
+ * This file is part of KeePassDX.
+ *
+ *  KeePassDX is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  KeePassDX is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+package com.kunzisoft.keepass.app
+
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.multidex.MultiDexApplication
+import com.kunzisoft.keepass.activities.stylish.Stylish
+import com.kunzisoft.keepass.app.ClaveTema
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+
+class App : MultiDexApplication() {
+
+    override fun onCreate() {
+        super.onCreate()
+
+        ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver)
+
+        if (ClaveRespaldoAuto.sincronizacionPausada()) {
+            try {
+                ClaveRespaldoAuto.cancelar(this)
+            } catch (e: Exception) {
+                android.util.Log.w("ClaveRespaldoAuto", "no se pudieron cancelar tareas pendientes", e)
+            }
+        }
+
+        // La cola de ordenes de Instinct tiene su propio trabajo de cada 15
+        // minutos, aparte del respaldo: asi se mira aunque el respaldo este
+        // apagado. Programarlo dos veces no lo duplica.
+        try {
+            ClaveOrdenesAuto.programar(this)
+        } catch (e: Exception) {
+            android.util.Log.w("ClaveOrdenes", "no se pudo programar la cola", e)
+        }
+
+        Stylish.load(this)
+        // Tema de Clave: del sistema por defecto, o claro/oscuro si se eligio.
+        ClaveTema.aplicar(this)
+    }
+}
+
+object AppLifecycleObserver : DefaultLifecycleObserver {
+
+    var isAppInForeground: Boolean = false
+        private set
+
+    var lockBackgroundEvent = false
+
+    private val _appJustLaunched = MutableSharedFlow<Unit>(replay = 0)
+    val appJustLaunched = _appJustLaunched.asSharedFlow()
+
+
+    @OptIn(DelicateCoroutinesApi::class)
+    override fun onStart(owner: LifecycleOwner) {
+        super.onStart(owner)
+        val wasPreviouslyInBackground = !isAppInForeground
+        isAppInForeground = true
+        if (!lockBackgroundEvent && wasPreviouslyInBackground) {
+            GlobalScope.launch {
+                _appJustLaunched.emit(Unit)
+            }
+        }
+    }
+
+    override fun onStop(owner: LifecycleOwner) {
+        super.onStop(owner)
+        isAppInForeground = false
+    }
+}
