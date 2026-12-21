@@ -109,7 +109,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         if (!ClaveAjustes.filtradas(this)) return
         if (candidatas.isEmpty()) {
             numeroFiltradas.text = "0"
-            fraseFiltradas.text = "Ninguna aparece en filtraciones conocidas"
+            fraseFiltradas.text = "Ninguna aparece en la colección expuesta de HIBP"
             return
         }
         val contexto = this
@@ -132,7 +132,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                     encontradas.add(
                         partes.getOrElse(0) { "" } + "|" + partes.getOrElse(1) { "" } + "|" +
                             partes.getOrElse(2) { "" } + "|" +
-                            (if (veces == 1) "1 vez" else "$veces veces") + "|" +
+                            (if (veces == 1) "1 aparición" else "$veces apariciones") + "|" +
                             partes.getOrElse(4) { "" }
                     )
                 }
@@ -148,8 +148,8 @@ class ClaveSeguridadActivity : AppCompatActivity() {
                 numeroFiltradas.text = if (sinRed) "—" else encontradas.size.toString()
                 fraseFiltradas.text = when {
                     sinRed -> "Sin revisar todavía: se revisa sola, poco a poco"
-                    encontradas.isEmpty() -> "Ninguna aparece en filtraciones conocidas"
-                    else -> "Aparecen en filtraciones conocidas"
+                    encontradas.isEmpty() -> "Ninguna aparece en la colección expuesta de HIBP"
+                    else -> "Apariciones en la colección expuesta de HIBP, no filtraciones distintas"
                 }
             }
         }.start()
@@ -188,7 +188,7 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         // rellenando cuando llega la respuesta.
         val (numeroComprometidas, fraseComprometidas) = filaResumen(
             "Contraseñas comprometidas",
-            "Contraseñas comunes encontradas en vulneraciones de datos",
+            "Colección expuesta de HIBP; el número no cuenta filtraciones distintas",
             0, R.drawable.ic_nav_shield
         ) {
             // Sin el "si hay algo": esa guarda dejaba la fila muerta al tocarla
@@ -224,9 +224,10 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         container.addView(conCodigoFila)
 
         val aviso = TextView(this)
-        aviso.text = "La revisión de filtraciones consulta internet: solo envía los cinco " +
-            "primeros caracteres de un código derivado de cada contraseña. La contraseña " +
-            "no sale del teléfono. Se puede apagar en Configuración."
+        aviso.text = "HIBP cuenta las apariciones de una contraseña en su colección expuesta; " +
+            "ese total no representa filtraciones distintas. La contraseña no sale del " +
+            "teléfono: solo se envían los cinco primeros caracteres de su hash. " +
+            "Se puede apagar en Configuración."
         aviso.setTextColor(ContextCompat.getColor(this, R.color.clave_text2))
         aviso.textSize = 11f
         aviso.setPadding(dp(4), dp(2), dp(4), dp(14))
@@ -255,9 +256,9 @@ class ClaveSeguridadActivity : AppCompatActivity() {
         "Contraseñas reusadas" ->
             "Genere contraseñas únicas para cada cuenta y mejore su seguridad."
         "Contraseñas comprometidas" ->
-            "Las contraseñas comprometidas son las que se han expuesto en filtraciones " +
-                "de datos. Nunca reutilice contraseñas para limitar el impacto de una " +
-                "filtración."
+            "El número indica cuántas apariciones tuvo la contraseña en la colección de " +
+                "contraseñas expuestas de HIBP. No indica cuántas filtraciones distintas " +
+                "la incluyeron."
         "2FA inactiva" ->
             "Para añadir seguridad, configure la autenticación de dos factores en las " +
                 "siguientes cuentas."
