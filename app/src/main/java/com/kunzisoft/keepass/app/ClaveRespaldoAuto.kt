@@ -51,7 +51,7 @@ object ClaveRespaldoAuto {
     private const val ACTIVO = "activo"
     // Este candidato mantiene todo intercambio con R2 apagado hasta comparar
     // la bóveda local y la del servidor y recibir autorización para sincronizar.
-    private const val SINCRONIZACION_PAUSADA = true
+    private const val SINCRONIZACION_PAUSADA = false
     private const val CANAL_AVISOS = "clave_respaldo_avisos"
     private const val ID_AVISO = 4101
 
