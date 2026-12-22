@@ -1,0 +1,44 @@
+Running on test
+ > Flow humo-fusion
+Launch app "${APP_ID}"... COMPLETED
+Run flow when ".*isn't responding.*" is visible...
+Run flow when ".*isn't responding.*" is visible... SKIPPED
+Run flow when ".*isn't responding.*" is visible...
+Run flow when ".*isn't responding.*" is visible... SKIPPED
+Run flow when ".*isn't responding.*" is visible...
+Run flow when ".*isn't responding.*" is visible... SKIPPED
+Assert that "Crea tu contraseña maestra|Escribe tu contraseña|Buscar en todos los elementos" is visible... COMPLETED
+Run flow when "Crea tu contraseña maestra" is visible...
+Run flow when "Crea tu contraseña maestra" is visible... SKIPPED
+Run flow when "Escribe tu contraseña" is visible...
+  Tap on "Contraseña"... COMPLETED
+  Input text ClavePrueba2026... COMPLETED
+  Tap on "Entrar"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible... COMPLETED
+Assert that "Buscar en todos los elementos" is visible... COMPLETED
+Take screenshot evidencia/fusion-lista... COMPLETED
+Run flow when "Facebook" is not visible...
+  Tap on id: nav_add... COMPLETED
+  Tap on "Inicio de sesión"... COMPLETED
+  Tap on id: form_titulo... COMPLETED
+  Input text Facebook... COMPLETED
+  Tap on "Nombre de usuario"... COMPLETED
+  Input text toby@example.invalid... COMPLETED
+  Tap on "Sitio web"... COMPLETED
+  Input text facebook.com... COMPLETED
+  Tap on id: form_guardar... COMPLETED
+Run flow when "Facebook" is not visible... COMPLETED
+Assert that "Facebook" is visible... FAILED
+
+Assertion is false: "Facebook" is visible
+
+Assertion '"Facebook" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-22_025732
