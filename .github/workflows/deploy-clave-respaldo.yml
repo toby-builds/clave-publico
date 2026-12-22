@@ -1,7 +1,9 @@
 name: Deploy Clave backup Worker
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [clon-proton]
+    paths: ['.github/workflows/deploy-clave-respaldo.yml']
 
 jobs:
   deploy:
