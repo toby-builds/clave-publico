@@ -1,0 +1,29 @@
+Running on test
+ > Flow visual-c1-lista
+Stop ${APP_ID}... COMPLETED
+Launch app "${APP_ID}"... COMPLETED
+Run flow when "Escribe tu contraseña" is visible...
+Run flow when "Escribe tu contraseña" is visible... SKIPPED
+Run flow when "isn't responding" is visible...
+Run flow when "isn't responding" is visible... SKIPPED
+Assert that ".*(Crea tu contraseña maestra|Buscar en todos los elementos).*" is visible... COMPLETED
+Run flow when "Crea tu contraseña maestra" is visible...
+  Tap on "Contraseña", Index: 0... COMPLETED
+  Input text ClavePrueba2026... COMPLETED
+  Tap on "Repite la contraseña"... COMPLETED
+  Input text ClavePrueba2026... COMPLETED
+  Tap on "Crear"... COMPLETED
+Run flow when "Crea tu contraseña maestra" is visible... COMPLETED
+Assert that "Buscar en todos los elementos" is visible... COMPLETED
+Tap on id: nav_add... COMPLETED
+Tap on "Inicio de sesión"... COMPLETED
+Tap on "^Título$"... COMPLETED
+Input text Netflix... COMPLETED
+Tap on "Nombre de usuario"... COMPLETED
+Input text toby@example.invalid... COMPLETED
+Tap on "Contraseña"... COMPLETED
+Input text Clave-Netflix-2026... COMPLETED
+Tap on "Sitio web"... COMPLETED
+Input text netflix.com... COMPLETED
+Tap on id: form_guardar... COMPLETED
+Assert that "Netflix" is visible... COMPLETED
