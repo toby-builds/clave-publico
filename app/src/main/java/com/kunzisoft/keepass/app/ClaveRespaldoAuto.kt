@@ -718,6 +718,7 @@ object ClaveRespaldoAuto {
     /** Se llama solo cuando quien invoca ya mantiene el candado común. */
     fun bajarUltimaSinBloqueo(context: Context): Pair<File, String>? {
         if (SINCRONIZACION_PAUSADA) return null
+        val guardada = ClaveRespaldoLlave.cargar(context) ?: return null
         val copia = ClaveRespaldo.pedirUltima(guardada.permiso) ?: return null
         val cifrado = ClaveRespaldo.bajar(copia.url, copia.etag)
         val claro = ClaveRespaldo.descifrar(cifrado, guardada.llave)
