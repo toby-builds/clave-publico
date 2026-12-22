@@ -46,8 +46,34 @@ let accesoGuardado = { valor: '', hasta: 0 };
 const REGION = 'auto';
 const SERVICIO = 's3';
 
+class ErrorListaR2 extends Error {
+  constructor(status = 0) {
+    super('No se pudo listar las copias de R2');
+    this.name = 'ErrorListaR2';
+    this.status = status;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
+    try {
+      return await atender(request, env, ctx);
+    } catch (error) {
+      if (error && error.name === 'ErrorListaR2') {
+        return json(
+          {
+            error: 'No se pudo consultar la lista de respaldos en R2',
+            upstream_status: error.status,
+          },
+          502
+        );
+      }
+      throw error;
+    }
+  },
+};
+
+async function atender(request, env, ctx) {
     const url = new URL(request.url);
     const token = (request.headers.get('Authorization') || '').replace('Bearer ', '').trim();
     if (!token || token.length < 32) {
@@ -160,8 +186,7 @@ export default {
     }
 
     return json({ error: 'no existe' }, 404);
-  },
-};
+}
 
 /** El nombre del usuario: la huella de su clave, nunca la clave. */
 async function huella(texto) {
@@ -172,12 +197,18 @@ async function huella(texto) {
 
 /** Lo que hay en la carpeta del usuario, de la copia más vieja a la más nueva. */
 async function listar(env, carpeta) {
-  const respuesta = await firmada(env, 'GET', '', { 'list-type': '2', prefix: carpeta });
-  if (!respuesta.ok) {
-    console.log('lista fallo', respuesta.status, (await respuesta.text()).slice(0, 400));
-    return [];
+  try {
+    const respuesta = await firmada(env, 'GET', '', { 'list-type': '2', prefix: carpeta });
+    if (!respuesta.ok) {
+      console.log('lista fallo', respuesta.status);
+      throw new ErrorListaR2(respuesta.status);
+    }
+    return leerLista(await respuesta.text());
+  } catch (error) {
+    if (error instanceof ErrorListaR2) throw error;
+    console.log('lista fallo de red o lectura', error && error.name ? error.name : 'Error');
+    throw new ErrorListaR2(0);
   }
-  return leerLista(await respuesta.text());
 }
 
 /** Lee el XML de la lista de S3 y se queda con las copias, en orden de fecha. */
